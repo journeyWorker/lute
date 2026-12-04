@@ -4,7 +4,7 @@ use lute_syntax::ast::{Node, Objective, Quest};
 
 use crate::cel_expand::DefTable;
 use crate::decide::{analyze_literal_comparisons, decide_slot, DecideCtx, Decided};
-use crate::solution::{disjoint, solution_set, SolutionSet};
+use crate::solution::{disjoint, SolutionSet};
 
 use super::diagnostics::{diag, push_literal_cmp_diags};
 use super::{
@@ -447,8 +447,7 @@ pub(crate) fn comparison_set_polar(
         _ => return None,
     };
     let opname = if negated { complement(opname)? } else { opname };
-    let declared = crate::set_op::resolve_type(&path, schema)?;
-    let set = solution_set(declared, opname, lit)?;
+    let set = crate::solution::path_solution_set(&path, schema, opname, lit)?;
     Some((path, set))
 }
 

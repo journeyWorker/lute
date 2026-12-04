@@ -381,10 +381,25 @@ pub(crate) fn subset(a: &SolutionSet, b: &SolutionSet) -> bool {
     }
 }
 
+/// The satisfying set of `path <opname> lit` over `path`'s declared type, or
+/// `None` when the path is undeclared or the pair is out of domain. A
+/// `{ domain: K }` path reads as an enum of K's members (dsl 0.27.0 §2).
+pub(crate) fn path_solution_set(
+    path: &str,
+    schema: &crate::StateView,
+    opname: &str,
+    lit: &Val,
+) -> Option<SolutionSet> {
+    if let Some((_, members)) = schema.domain_members(path) {
+        return enum_set(members, opname, lit);
+    }
+    solution_set(crate::set_op::resolve_type(path, schema)?, opname, lit)
+}
+
 /// The satisfying set of `path <opname> lit` over the declared type, or
 /// `None` when the pair is out of domain (an ordering on an unordered type,
 /// a literal of the wrong type, a non-scalar declaration).
-pub(crate) fn solution_set(declared: &Type, opname: &str, lit: &Val) -> Option<SolutionSet> {
+fn solution_set(declared: &Type, opname: &str, lit: &Val) -> Option<SolutionSet> {
     match declared {
         Type::Int => {
             let Val::Int(v) = lit else { return None };
@@ -402,14 +417,7 @@ pub(crate) fn solution_set(declared: &Type, opname: &str, lit: &Val) -> Option<S
             let all = [DomainValue::Bool(true), DomainValue::Bool(false)];
             finite_set(&all, &DomainValue::Bool(*b), opname)
         }
-        Type::Enum(members) => {
-            let Val::String(s) = lit else { return None };
-            if !members.iter().any(|m| m == s.as_str()) {
-                return None; // a foreign member is its own diagnostic's problem
-            }
-            let all: Vec<DomainValue> = members.iter().cloned().map(DomainValue::Str).collect();
-            finite_set(&all, &DomainValue::Str(s.clone()), opname)
-        }
+        Type::Enum(members) => enum_set(members, opname, lit),
         // §5.2: equality/inequality only for `string`.
         Type::Str => {
             let Val::String(s) = lit else { return None };
@@ -423,6 +431,17 @@ pub(crate) fn solution_set(declared: &Type, opname: &str, lit: &Val) -> Option<S
         }
         _ => None,
     }
+}
+
+/// `x <opname> lit` over an enum's `members`; `None` for a non-string or a
+/// foreign member (a foreign member is its own diagnostic's problem).
+fn enum_set(members: &[String], opname: &str, lit: &Val) -> Option<SolutionSet> {
+    let Val::String(s) = lit else { return None };
+    if !members.iter().any(|m| m == s.as_str()) {
+        return None;
+    }
+    let all: Vec<DomainValue> = members.iter().cloned().map(DomainValue::Str).collect();
+    finite_set(&all, &DomainValue::Str(s.clone()), opname)
 }
 
 /// `x <opname> v` over the numbers; `None` for a non-comparison.

@@ -4,7 +4,7 @@ use lute_manifest::types::Type;
 
 use crate::cel_expand::DefTable;
 use crate::match_check::DomainValue;
-use crate::solution::{disjoint, solution_set, SolutionSet};
+use crate::solution::{disjoint, path_solution_set, SolutionSet};
 
 use super::{comparison_set, comparison_set_polar};
 
@@ -28,13 +28,12 @@ fn membership_sets_polar(
     let Expr::List(list) = &c.args[1].expr else {
         return None;
     };
-    let declared = crate::set_op::resolve_type(&path, schema)?;
     let opname = if negated { op::NOT_EQUALS } else { op::EQUALS };
     let sets = list
         .elements
         .iter()
         .map(|el| match &el.expr {
-            Expr::Literal(v) => solution_set(declared, opname, v),
+            Expr::Literal(v) => path_solution_set(&path, schema, opname, v),
             _ => None,
         })
         .collect::<Option<Vec<_>>>()?;

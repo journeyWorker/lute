@@ -576,6 +576,37 @@ fn exclusive_whens_different_priorities_targets_or_select_all_do_not_tie() {
 }
 
 #[test]
+fn complementary_whens_over_a_domain_typed_path_do_not_tie() {
+    // #247: a `{ domain: K }` path reads as K's members, as an inline enum does.
+    let schema = "enums:\n  level: [ask, auto]\n";
+    let level = "  user.level: { type: { domain: level }, default: auto }\n  \
+                 run.outside: { type: bool, default: false }\n";
+    let fm = |when: &str| format!("on: hubVisit\nwhen: \"{when}\"\n{schema}");
+    let doc = |id: &str, when: &str| {
+        scene(
+            id,
+            &format!("{}{STATE}{level}", fm(when)),
+            "@narrator: Hi.\n",
+        )
+    };
+    let out = project_beats(&[
+        &doc("a.one", "user.level == 'ask' || run.outside"),
+        &doc("a.two", "!(user.level == 'ask' || run.outside)"),
+    ]);
+    assert_eq!(codes(&out, "W-BEAT-PRIORITY-TIE"), 0, "{out:?}");
+    let expanded = project_beats(&[
+        &doc("a.one", "user.level == 'ask' || run.outside"),
+        &doc("a.two", "user.level != 'ask' && !run.outside"),
+    ]);
+    assert_eq!(codes(&expanded, "W-BEAT-PRIORITY-TIE"), 0, "{expanded:?}");
+    let overlap = project_beats(&[
+        &doc("a.one", "user.level == 'ask'"),
+        &doc("a.two", "run.outside"),
+    ]);
+    assert_eq!(codes(&overlap, "W-BEAT-PRIORITY-TIE"), 1, "{overlap:?}");
+}
+
+#[test]
 fn a_shadowed_beat_reports_shadowing_not_a_tie() {
     let out = project_beats(&[
         &beat("a.one", "on: hubVisit\nonce: false\n"),
