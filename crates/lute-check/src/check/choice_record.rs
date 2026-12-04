@@ -98,6 +98,14 @@ pub(crate) fn check_choice_record(
         ));
         return;
     };
+    // `into=` is exactly a `::set` (§2), so the `::set` write policy applies:
+    // an `owner: engine` path (dsl 0.22.0 §1.2) is the engine's to write.
+    // A policy fault short-circuits as it does for `::set`.
+    if let Some((code, message)) = crate::set_op::write_fault(into_path, &ctx.env.state, "`into=`")
+    {
+        diags.push(into_diag(code, message, choice.span, Severity::Error));
+        return;
+    }
     // §2.2 rule 4: the `value` policy depends on the declared type — a
     // `{ domain: K }` path's is K's members (dsl 0.27.0 §2).
     let resolved = ctx
