@@ -15,3 +15,29 @@ __pycache__/
 
 # external review reports (local only)
 /reports/
+# canon's sqlite file for task/handoff/run -- db file + WAL/SHM sidecars.
+.canon/hot.db*
+# canon's read-access audit log (canon query/export/purge) -- local, never committed.
+.canon/audit/
+# canon's scenario index -- derived from the .feature files, rebuilt by every reader.
+.canon/ledger/kind=scenario/
+# the archive of superseded scenario index versions -- derived like the index, never committed.
+.canon/archive/kind=scenario/
+# the lock that serializes scenario index rebuilds -- local process state.
+.canon/scenario-index.lock
+# the lock that serializes artifact store writes -- local process state.
+.canon/artifact-store.lock
+# the lock a committed destructive command and every writer of what its plan reads hold -- local process state.
+.canon/repo-write.lock
+# the snapshot `canon dashboard` and `canon report snapshot` regenerate -- derived, never committed.
+.canon/dashboard-snapshot/
+# canon's learn scratch area -- rebuildable, never committed.
+.canon/learn/
+# the copies `canon migrate` keeps so `--revert` can restore them -- local, never committed.
+.canon/migrate-backup/
+# the index `canon search` and `canon trace` build from the records -- derived, rebuilt when stale, never committed.
+.canon/index/
+# the canon skill copies and their install lock -- written by `canon skills install`, checked by `canon skills check`.
+.claude/skills/canon/
+.omp/skills/canon/
+.canon/skills/
