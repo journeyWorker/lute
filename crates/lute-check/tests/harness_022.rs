@@ -146,6 +146,28 @@ fn content_set_of_an_engine_owned_path_is_an_error_and_reads_are_free() {
 }
 
 #[test]
+fn choice_into_an_engine_owned_path_is_an_error() {
+    // `into=` is a `::set` (dsl 0.6.0 §2): it obeys the same write policy.
+    let src = scene(
+        "a.into",
+        "state:\n  run.card: { type: { enum: [pending, yes] }, default: pending, owner: engine }\n  \
+         run.mood: { type: { enum: [calm, glad] }, default: calm }\n",
+        "<branch id=\"pick\">\n  <choice id=\"yes\" text=\"Yes\" into=\"run.card\" value=\"yes\">\n    \
+         @narrator: Yes.\n  </choice>\n  <choice id=\"glad\" text=\"Glad\" into=\"run.mood\" \
+         value=\"glad\">\n    @narrator: Glad.\n  </choice>\n</branch>\n",
+    );
+    let ds = diags(&src);
+    let hits = with_code(&ds, "E-ENGINE-OWNED-WRITE");
+    assert_eq!(hits.len(), 1, "{ds:?}");
+    assert_eq!(hits[0].severity, Severity::Error);
+    assert!(
+        hits[0].message.contains("`into=` cannot write `run.card`"),
+        "{}",
+        hits[0].message
+    );
+}
+
+#[test]
 fn owner_other_than_engine_is_a_state_decl_error() {
     let src = scene(
         "a.two",
