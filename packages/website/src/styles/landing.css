@@ -133,7 +133,7 @@ html:has(.gb-book) main {
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--motion-enter) var(--motion-ease-out);
 }
 
 .gb-nav a:hover::after,
@@ -308,7 +308,7 @@ html:has(.gb-book) main {
 .gb-box.is-ticked [data-value] {
   color: var(--gb-green);
   font-weight: 700;
-  animation: gb-write 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: gb-write var(--motion-write) var(--motion-ease-out) both;
 }
 
 @keyframes gb-write {
@@ -421,7 +421,7 @@ html:has(.gb-book) main {
 }
 
 .gb-seal.is-stamped {
-  animation: gb-stamp 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: gb-stamp var(--motion-settle) var(--motion-ease-out);
 }
 
 @keyframes gb-stamp {
@@ -510,7 +510,7 @@ html:has(.gb-book) main {
   border: max(1px, calc(1.5 * var(--u))) solid var(--gb-ink);
   text-decoration: none;
   background: var(--gb-paper);
-  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color var(--motion-enter) var(--motion-ease-out);
 }
 
 .gb-turn__n {
@@ -558,7 +558,7 @@ html:has(.gb-book) main {
 }
 
 .gb-arrow {
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--motion-enter) var(--motion-ease-out);
 }
 
 .gb-cta {
@@ -608,8 +608,14 @@ html:has(.gb-book) main {
   padding: 0;
 }
 
+.gb-install__cmd code {
+  transition: color var(--motion-exit) var(--motion-ease-in);
+}
+
 .gb-install__cmd.is-copied code {
   color: #9fd5b3;
+  transition-duration: var(--motion-enter);
+  transition-timing-function: var(--motion-ease-out);
 }
 
 .gb-install__divider {
@@ -748,12 +754,14 @@ html:has(.gb-book) main {
 .gb-chapter .sl-anchor-link {
   color: var(--spot);
   opacity: 0;
-  transition: opacity 160ms ease-out;
+  transition: opacity var(--motion-exit) var(--motion-ease-in);
 }
 
 .gb-chapter .sl-heading-wrapper:hover .sl-anchor-link,
 .gb-chapter .sl-anchor-link:focus-visible {
   opacity: 1;
+  transition-duration: var(--motion-enter);
+  transition-timing-function: var(--motion-ease-out);
 }
 
 .gb-chapter .sl-anchor-link svg {
@@ -987,7 +995,11 @@ html:has(.gb-book) main {
   }
 }
 
-/* ---------- Motion: the page-turn cut ---------- */
+/* ---------- Motion: the page-turn cut ----------
+   Durations are the tokens in motion.css. Leaving the landing for a docs
+   page wipes the old page away (the new page is already underneath);
+   arriving on the landing from a docs page dissolves in like any other
+   navigation. Reduced motion: the wipe becomes a fade. */
 
 ::view-transition-group(gb-page) {
   animation-duration: 0s;
@@ -995,11 +1007,16 @@ html:has(.gb-book) main {
 
 ::view-transition-old(gb-page) {
   z-index: 1;
-  animation: gb-turn-page 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: gb-turn-page var(--motion-turn) var(--motion-ease-out) both;
 }
 
 ::view-transition-new(gb-page) {
   animation: none;
+}
+
+/* Only one side exists (a navigation, not the in-page turn): plain fades. */
+::view-transition-new(gb-page):only-child {
+  animation: lute-fade-in var(--motion-enter) var(--motion-ease-out) both;
 }
 
 @keyframes gb-turn-page {
@@ -1012,10 +1029,29 @@ html:has(.gb-book) main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gb-book *,
-  .gb-book *::after {
-    animation: none !important;
-    transition: none !important;
+  ::view-transition-old(gb-page) {
+    animation: lute-fade-out var(--motion-turn) var(--motion-ease-in) both;
+  }
+
+  /* Movement becomes a short fade. */
+  .gb-nav a::after {
+    transform: none;
+    opacity: 0;
+    transition-property: opacity;
+  }
+
+  .gb-nav a:hover::after,
+  .gb-nav a[aria-current]::after {
+    opacity: 1;
+  }
+
+  .gb-turn:hover .gb-arrow {
+    transform: none;
+  }
+
+  .gb-box.is-ticked [data-value],
+  .gb-seal.is-stamped {
+    animation-name: lute-fade-in;
   }
 }
 
@@ -1223,10 +1259,27 @@ html:has(.gb-book) main {
     display: none;
     background: var(--gb-paper);
     border-top: 1px solid var(--gb-ink);
+    opacity: 0;
+    transform: translateY(calc(var(--motion-shift) * 6));
+    transition:
+      opacity var(--motion-exit) var(--motion-ease-in),
+      transform var(--motion-exit) var(--motion-ease-in),
+      display var(--motion-exit) allow-discrete;
   }
 
   .gb-book[data-in-view]:not([data-in-view="1"]) .gb-sheet {
     display: block;
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--motion-enter);
+    transition-timing-function: var(--motion-ease-out);
+  }
+
+  @starting-style {
+    .gb-book[data-in-view]:not([data-in-view="1"]) .gb-sheet {
+      opacity: 0;
+      transform: translateY(calc(var(--motion-shift) * 6));
+    }
   }
 
   .gb-sheet__inner {

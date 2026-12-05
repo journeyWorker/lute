@@ -234,9 +234,14 @@ Square corners throughout (0px, enforced on search, selects, code, kbd, asides, 
 - Expressive Code, 0 radius, 1px border, no shadow, mono UI at 0.6875rem. Light theme (`gamebook-light`, paper-2 ground: one black ink, green keywords, red strings, blue data) is the default; `gamebook-dark` applies only on `:root[data-theme="dark"]` docs, never on the landing.
 
 ### Motion
-- **Page turn:** the `gb-page` view transition wipes the old page away left-to-right (`clip-path`, 300ms, `cubic-bezier(0.16, 1, 0.3, 1)`).
-- **Write-in tick:** sheet values reveal by clip (520ms). **Re-stamp:** seal settles from 1.08 scale (360ms).
-- **Reduced motion:** all landing animation and transition off.
+One rule: nothing appears or disappears in a single frame. Every enter has an exit, the exit is shorter than the enter, and anything that moves animates the move. `src/styles/motion.css` is the one place durations live (`--motion-enter` 240ms, `--motion-exit` 140ms, `--motion-turn` 220ms, `--motion-settle` 360ms, `--motion-write` 520ms, `--motion-hold` 1800ms, `--motion-shift` 0.5rem; curves `--motion-ease-out` for entering, `--motion-ease-in` for leaving); scripts read the same tokens through `src/lib/motion.ts`.
+- **Navigation:** every internal link, the language switch and the back button run a cross-document view transition (`@view-transition { navigation: auto }`). The new page dissolves in over the old one, which leaves a beat later and quicker; the header and sidebar are named so they hold still. Where the browser skips the transition, or has none (Firefox), `src/lib/page-reveal.mjs` does the same job: the new page fades in, and a plain same-tab link click or the language select fades the page out (`--motion-exit`, never longer) and then navigates; back and forward show the page, not the fade.
+- **Page turn:** leaving the landing wipes the old page away left-to-right (`clip-path`, `--motion-turn`, `cubic-bezier(0.16, 1, 0.3, 1)`); the turn-to choices use the same wipe in place.
+- **Theme:** the select changes the theme inside a same-document view transition: the page dissolves between the inks.
+- **Dialogs and drawers:** search, the mobile menu, the mobile "On this page" list, the landing's mobile sheet bar and the skip link fade and rise in (`@starting-style`, `transition-behavior: allow-discrete`) and leave quicker. Sidebar groups and docs `<details>` animate their height from the summary (`src/lib/disclosure.ts`). The search results that give way fade out as a copy while the new ones fade in.
+- **Write-in tick:** sheet values reveal by clip (`--motion-write`). **Re-stamp:** the seal settles from 1.08 scale (`--motion-settle`). The sheet's section number, seal lines and note swap by fading the old text out and the new in.
+- **Anchors:** in-page links scroll smoothly; the heading reached is marked, then released (`--motion-hold`).
+- **Reduced motion:** nothing slides, scales, wipes or scrolls. Enter and exit drop to 120ms and 80ms and every change is a fade (the wipe, the stamp, the write-in, the underline, the sheet bar, the menu icon).
 
 ### Browser surfaces
 - Selection: green ground, paper text (spine selection inverts). Focus: 2px outline, 3px offset in the accent (landing: currentColor, 4px offset). Scrollbar: gray-4 thumb on transparent.

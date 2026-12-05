@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest"
 import type { ChoiceView } from "@lute-lang/player"
 import type { Theme } from "../../../src/engine/types.js"
 import { ChoiceMenu } from "../../../src/choice/choiceMenu.js"
+import { instantWorld } from "../../support/instantWorld.js"
 
 const theme: Theme = {
   font: "sans-serif",
@@ -30,12 +31,12 @@ const menu: ChoiceView = {
 describe("ChoiceMenu browser scene", () => {
 
   it("shows disabled options without selecting them", () => {
-    const entity = new ChoiceMenu(new Container(), theme)
+    const entity = new ChoiceMenu(new Container(), theme, instantWorld())
     expect(entity.target.visible).toBe(false)
   })
 
   it("renders the prompt and the authored option text, not option ids", async () => {
-    const entity = new ChoiceMenu(new Container(), theme)
+    const entity = new ChoiceMenu(new Container(), theme, instantWorld())
     const result = Effect.runPromise(entity.show(menu, Stream.empty))
     const texts: string[] = []
     const collect = (node: Container): void => {
@@ -50,7 +51,7 @@ describe("ChoiceMenu browser scene", () => {
   })
 
   it("supports keyboard navigation and enter", async () => {
-    const entity = new ChoiceMenu(new Container(), theme)
+    const entity = new ChoiceMenu(new Container(), theme, instantWorld())
     const result = Effect.runPromise(entity.show(menu, Stream.empty))
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }))
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }))
@@ -58,13 +59,27 @@ describe("ChoiceMenu browser scene", () => {
   })
 
   it("supports digit selection", async () => {
-    const entity = new ChoiceMenu(new Container(), theme)
+    const entity = new ChoiceMenu(new Container(), theme, instantWorld())
     const result = Effect.runPromise(entity.show(menu, Stream.empty))
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "3" }))
     await expect(result).resolves.toBe("third")
   })
+  it("takes no input while it leaves, and takes it again when shown again", async () => {
+    // Behaviours that never end: the exit stays in flight.
+    const entity = new ChoiceMenu(new Container(), theme, { ...instantWorld(), run: () => Effect.never })
+    const first = Effect.runPromise(entity.show(menu, Stream.empty))
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "1" }))
+    await expect(first).resolves.toBe("first")
+    expect(entity.target.visible).toBe(true)
+    expect(entity.target.eventMode).toBe("none")
+    const second = Effect.runPromise(entity.show(menu, Stream.empty))
+    expect(entity.target.eventMode).toBe("static")
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "3" }))
+    await expect(second).resolves.toBe("third")
+  })
+
   it("selects by keyboard and ignores disabled options", async () => {
-    const menuEntity = new ChoiceMenu(new Container(), theme)
+    const menuEntity = new ChoiceMenu(new Container(), theme, instantWorld())
     const result = Effect.runPromise(menuEntity.show(menu, Stream.make(10, 3)))
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }))
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }))
@@ -72,7 +87,7 @@ describe("ChoiceMenu browser scene", () => {
   })
 
   it("selects by digit and follows countdown remaining", async () => {
-    const menuEntity = new ChoiceMenu(new Container(), theme)
+    const menuEntity = new ChoiceMenu(new Container(), theme, instantWorld())
     const result = Effect.runPromise(menuEntity.show(menu, Stream.make(10)))
     menuEntity.setRemaining(5)
     menuEntity.setRemaining(2)
@@ -83,7 +98,7 @@ describe("ChoiceMenu browser scene", () => {
   })
 
   it("resolves a pointer click on an enabled option", async () => {
-    const menuEntity = new ChoiceMenu(new Container(), theme)
+    const menuEntity = new ChoiceMenu(new Container(), theme, instantWorld())
     const result = Effect.runPromise(menuEntity.show(menu, Stream.empty))
     const tap = new FederatedPointerEvent(new EventBoundary(menuEntity.target))
     tap.global.copyFrom(new Point(100, 170))

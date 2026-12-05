@@ -68,7 +68,10 @@ export class World extends Context.Service<World, WorldShape>()("Lute.Web.World"
             index -= 1
             continue
           }
-          if (entry.behaviour.update(dt) === "done") {
+          // A behaviour on something already destroyed (an actor removed while it
+          // was still arriving, say) has nothing left to move: it ends here
+          // instead of throwing and stopping the world for everything else.
+          if (entry.target.destroyed || entry.behaviour.update(dt) === "done") {
             entry.behaviour.dispose()
             complete(entry)
             const last = entries.pop()

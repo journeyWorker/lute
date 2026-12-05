@@ -36,7 +36,9 @@ describe("CG layer over the compiled cg-stage fixture", () => {
   it("draws a CG over the actors on stage and under the dialogue window", async () => {
     player = await mountProject("cg-stage")
     const { layers } = player.pixi
-    await playUntil(player, () => layers.cg.children.some(isDrawn) && layers.actors.children.some(isDrawn))
+    // The CG and the actor arrive with a fade: stop when they are on stage (their alpha is still
+    // rising), before the reader's next line release can hide the CG again.
+    await playUntil(player, () => layers.cg.children.length > 0 && layers.actors.children.length > 0)
     const [cgs, actors] = await waitFor(() => {
       const cg = settledBounds(layers.cg)
       const actor = settledBounds(layers.actors)

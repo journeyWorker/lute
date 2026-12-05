@@ -4,9 +4,12 @@
  * Choosing a "turn to" line in section 1 jumps to that section with a
  * page-turn cut and writes the choice's real outcome onto the adventure sheet
  * (the values `lute trace scene.lute --choose number=<id>` reports). The
- * sheet's seal and note follow the section in view. Reduced motion: the jump
- * and the ticks happen with no transition.
+ * sheet's seal and note follow the section in view. Durations are the tokens
+ * in styles/motion.css (read through lib/motion.ts). Reduced motion: the page
+ * turn and the ticks become short fades.
  */
+
+import { motion } from "../../lib/motion";
 
 /** Final scene state per choice, from the `lute trace` transcripts. */
 const OUTCOMES = {
@@ -32,7 +35,7 @@ export function mountBook(book: HTMLElement): void {
     const n = section.dataset.section ?? "1";
     if (n === current) return;
     current = n;
-    if (sheetSection) sheetSection.textContent = n;
+    if (sheetSection) swapText(sheetSection, n);
     book.dataset.inView = n;
     navLinks.forEach((a, i) => {
       if (String(i + 1) === n) a.setAttribute("aria-current", "location");
@@ -42,20 +45,39 @@ export function mountBook(book: HTMLElement): void {
     const noteLines: string[] = section.dataset.proofNote ? JSON.parse(section.dataset.proofNote) : firstNote;
     if (seal) {
       seal.querySelectorAll<HTMLElement>("[data-seal-line]").forEach((line, i) => {
-        line.textContent = sealLines[i] ?? "";
+        swapText(line, sealLines[i] ?? "");
       });
       seal.setAttribute("aria-label", `${seal.dataset.top}: ${sealLines.join(" ")}, ${seal.dataset.bottom}`);
       restamp(seal);
     }
     if (note) {
       [...note.children].forEach((line, i) => {
-        line.textContent = noteLines[i] ?? "";
+        swapText(line as HTMLElement, noteLines[i] ?? "");
       });
     }
   };
 
+  /** Replace an element's text: the old text fades out, the new fades in. */
+  const swapping = new WeakMap<HTMLElement, { text: string; animation: Animation }>();
+  const swapText = (el: HTMLElement, text: string) => {
+    const pending = swapping.get(el);
+    if ((pending?.text ?? el.textContent) === text) return;
+    pending?.animation.cancel();
+    const { enter, exit, easeIn, easeOut } = motion();
+    const out = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: exit, easing: easeIn, fill: "forwards" });
+    swapping.set(el, { text, animation: out });
+    out.finished.then(
+      () => {
+        el.textContent = text;
+        out.cancel();
+        swapping.delete(el);
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: enter, easing: easeOut });
+      },
+      () => undefined,
+    );
+  };
+
   const restamp = (el: HTMLElement) => {
-    if (reduced.matches) return;
     el.classList.remove("is-stamped");
     void el.offsetWidth;
     el.classList.add("is-stamped");
@@ -91,12 +113,31 @@ export function mountBook(book: HTMLElement): void {
       wasEl.textContent = before;
       box.querySelector("[data-default]")?.remove();
       valueEl.textContent = value;
-      if (!reduced.matches) {
-        box.classList.remove("is-ticked");
-        void box.offsetWidth;
-      }
+      box.classList.remove("is-ticked");
+      void box.offsetWidth;
       box.classList.add("is-ticked");
     }
+  };
+
+  /**
+   * Run `update` as a page turn: a view transition (the wipe, or under reduced
+   * motion a fade), and where view transitions are missing the page itself
+   * fades out and back in.
+   */
+  const turnPage = (update: () => void) => {
+    if (document.startViewTransition) {
+      document.startViewTransition(update);
+      return;
+    }
+    const page = book.querySelector<HTMLElement>(".gb-page");
+    if (!page) return update();
+    const { enter, exit, easeIn, easeOut } = motion();
+    const out = page.animate([{ opacity: 1 }, { opacity: 0 }], { duration: exit, easing: easeIn, fill: "forwards" });
+    out.finished.then(() => {
+      update();
+      out.cancel();
+      page.animate([{ opacity: 0 }, { opacity: 1 }], { duration: enter, easing: easeOut });
+    });
   };
 
   book.querySelectorAll<HTMLAnchorElement>("a[data-choose]").forEach((link) => {
@@ -105,15 +146,30 @@ export function mountBook(book: HTMLElement): void {
       const choice = link.dataset.choose as Choice | undefined;
       if (!target || !choice) return;
       event.preventDefault();
-      const turn = () => {
+      turnPage(() => {
         window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
         target.focus({ preventScroll: true });
         history.pushState(null, "", link.hash);
         show(target);
         tick(choice);
-      };
-      if (reduced.matches || !document.startViewTransition) turn();
-      else document.startViewTransition(turn);
+      });
+    });
+  });
+
+  // The spine's section links scroll smoothly (styles/motion.css); with
+  // reduced motion they turn the page with a fade instead of jumping.
+  navLinks.forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (!reduced.matches) return;
+      const target = document.querySelector<HTMLElement>(link.hash);
+      if (!target) return;
+      event.preventDefault();
+      turnPage(() => {
+        window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
+        target.focus({ preventScroll: true });
+        history.pushState(null, "", link.hash);
+        show(target);
+      });
     });
   });
 

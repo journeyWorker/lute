@@ -3,6 +3,10 @@ import { Container, Graphics, Texture } from "pixi.js"
 import { Button } from "./widgets/index.js"
 import type { PlayerAction, ScreenModel } from "@lute-lang/player"
 import type { WorldShape, Theme } from "../engine/types.js"
+import { tween } from "../engine/behaviours.js"
+import { quadOut } from "../engine/easing.js"
+import { appear, launch, vanish } from "../engine/presence.js"
+import { uiMotion } from "../motion.js"
 import { BacklogScreen, HudScreen } from "./screens/backlog.js"
 import { ConfirmScreen, EndedScreen, HaltedScreen, IdleScreen, LoadingScreen, MenuScreen, TitleScreen, ScreenView, type EmitAction } from "./screens/common.js"
 import { SaveLoadScreen } from "./screens/save-load.js"
@@ -28,14 +32,23 @@ export class Ui implements UiShape {
   private current: ScreenView | undefined
   private base: ScreenView | undefined
   private overlay: Container | undefined
+  /** The modal panel inside `overlay` (a modal replaced by another swaps only this). */
+  private overlayPanel: ScreenView | undefined
   private hud: HudScreen | undefined
+  private hudShown = false
+  private readonly world: WorldShape | undefined
   private hudState = ""
   private design = { width: 1280, height: 720 }
   private titleName: string | undefined
   private push: (action: PlayerAction) => void = () => {}
 
-  constructor(root: Container, theme: Theme, _world?: WorldShape, textureFor?: (file: string) => Texture | undefined) {
+  /**
+   * `world` steps the screens' enter and exit motion (durations: `../motion.ts`).
+   * A standalone Ui without one changes at once.
+   */
+  constructor(root: Container, theme: Theme, world?: WorldShape, textureFor?: (file: string) => Texture | undefined) {
     this.root = root
+    this.world = world
     this.theme = theme
     this.textureFor = textureFor
     this.actions = Stream.callback<PlayerAction>((queue) => Effect.sync(() => {
@@ -43,66 +56,76 @@ export class Ui implements UiShape {
     }))
   }
 
-  /** Replace a screen or the topmost modal without leaving old scene children. */
+  /**
+   * Replace a screen or the topmost modal. What was shown fades out where it
+   * stands while the new screen arrives; a modal opened over a modal keeps
+   * the dim and swaps only its panel.
+   */
   show(screen: ScreenModel): Effect.Effect<void> {
     return Effect.sync(() => {
       const modal = ["Menu", "Backlog", "SaveLoad", "Settings", "Confirm"].includes(screen._tag)
-      if (this.overlay) {
-        this.overlay.removeFromParent()
-        this.overlay.visible = false
-        this.overlay = undefined
-      }
       const next = this.build(screen)
       if (modal) {
-        const overlay = new Container()
-        const dim = new Graphics().rect(0, 0, this.design.width, this.design.height).fill({ color: 0x000000, alpha: 0.6 })
-        dim.eventMode = "static"
-        overlay.eventMode = "static"
-        overlay.on("pointerdown", (event) => {
-          if ("preventDefault" in event.nativeEvent) event.nativeEvent.preventDefault()
-          if ("stopImmediatePropagation" in event.nativeEvent) event.nativeEvent.stopImmediatePropagation()
-          event.stopPropagation()
-        })
-        overlay.on("pointerup", (event) => {
-          if ("preventDefault" in event.nativeEvent) event.nativeEvent.preventDefault()
-          if ("stopImmediatePropagation" in event.nativeEvent) event.nativeEvent.stopImmediatePropagation()
-          event.stopPropagation()
-          if (event.button === 2) this.push({ type: "close" })
-        })
         next.layout(this.design, false)
-        overlay.addChild(dim, next)
-        this.root.addChild(overlay)
-        this.overlay = overlay
-      } else {
-        if (this.base) {
-          this.base.removeFromParent()
-          this.base.visible = false
+        const existing = this.overlay
+        const previousPanel = this.overlayPanel
+        if (existing !== undefined && previousPanel !== undefined) {
+          existing.addChild(next)
+          this.arrive(next, true)
+          this.leave(previousPanel, true)
+        } else {
+          const overlay = new Container()
+          const dim = new Graphics().rect(0, 0, this.design.width, this.design.height).fill({ color: 0x000000, alpha: 0.6 })
+          dim.eventMode = "static"
+          overlay.eventMode = "static"
+          overlay.on("pointerdown", (event) => {
+            if ("preventDefault" in event.nativeEvent) event.nativeEvent.preventDefault()
+            if ("stopImmediatePropagation" in event.nativeEvent) event.nativeEvent.stopImmediatePropagation()
+            event.stopPropagation()
+          })
+          overlay.on("pointerup", (event) => {
+            if ("preventDefault" in event.nativeEvent) event.nativeEvent.preventDefault()
+            if ("stopImmediatePropagation" in event.nativeEvent) event.nativeEvent.stopImmediatePropagation()
+            event.stopPropagation()
+            if (event.button === 2) this.push({ type: "close" })
+          })
+          overlay.addChild(dim, next)
+          this.root.addChild(overlay)
+          this.overlay = overlay
+          this.arrive(overlay, false)
+          this.slideIn(next)
         }
+        this.overlayPanel = next
+      } else {
+        if (this.overlay) {
+          this.leave(this.overlay, false)
+          this.overlay = undefined
+          this.overlayPanel = undefined
+        }
+        if (this.base) this.leave(this.base, false)
         next.layout(this.design, true)
         this.root.addChild(next)
+        this.arrive(next, false)
         this.base = next
       }
       this.current = next
-      if (this.hud) this.hud.visible = !this.current
+      this.syncHud(!this.current)
     })
   }
 
   /** Close a modal back to its base screen, or remove the full screen for gameplay. */
   readonly hide: Effect.Effect<void> = Effect.sync(() => {
     if (this.overlay) {
-      this.overlay.removeFromParent()
-      this.overlay.visible = false
+      this.leave(this.overlay, false)
       this.overlay = undefined
+      this.overlayPanel = undefined
       this.current = this.base
     } else {
-      if (this.base) {
-        this.base.removeFromParent()
-        this.base.visible = false
-      }
+      if (this.base) this.leave(this.base, false)
       this.base = undefined
       this.current = undefined
     }
-    if (this.hud) this.hud.visible = !this.current
+    this.syncHud(!this.current)
   })
 
   /** Replace theme for future screens. */
@@ -123,26 +146,63 @@ export class Ui implements UiShape {
 
   /** Render the quick menu independently from modal screen ownership. */
   showHud(state: { readonly auto: boolean; readonly skip: boolean; readonly hidden?: boolean }): void {
-    if (this.hud) {
-      this.hud.removeFromParent()
-      this.hud.visible = false
+    const previous = this.hud
+    const hud = new HudScreen(this.theme, this.push, state)
+    hud.position.set(Math.max(16, this.design.width - HudScreen.totalWidth - 20), this.design.height - 32)
+    // A rebuilt bar (a label changed) takes over exactly what the old one was doing on screen.
+    hud.visible = previous?.visible ?? false
+    hud.alpha = previous?.alpha ?? 1
+    if (previous) {
+      if (this.world) Effect.runSync(this.world.cancel(previous))
+      previous.removeFromParent()
+      previous.visible = false
     }
-    this.hud = new HudScreen(this.theme, this.push, state)
-    this.hud.position.set(Math.max(16, this.design.width - HudScreen.totalWidth - 20), this.design.height - 32)
-    this.root.addChild(this.hud)
+    this.hud = hud
+    this.root.addChild(hud)
+    this.syncHud(this.hudShown || previous === undefined)
   }
 
   /** Synchronize gameplay chrome without rebuilding controls on every frame. */
   setPlaying(playing: boolean, state: { readonly auto: boolean; readonly skip: boolean; readonly hidden?: boolean }): void {
     if (playing && this.base) {
-      this.base.removeFromParent()
-      this.base.visible = false
+      this.leave(this.base, false)
       if (this.current === this.base) this.current = undefined
       this.base = undefined
     }
     const key = `${state.auto}:${state.skip}:${state.hidden}`
     if (playing && key !== this.hudState) { this.showHud(state); this.hudState = key }
-    if (this.hud) this.hud.visible = playing && !state.hidden && !this.current
+    this.syncHud(playing && !state.hidden && !this.current)
+  }
+
+  /** The bar fades in when it is meant to show and out when it is not. */
+  private syncHud(show: boolean): void {
+    this.hudShown = show
+    const hud = this.hud
+    if (hud === undefined) return
+    if (this.world === undefined) {
+      hud.visible = show
+      hud.alpha = 1
+      return
+    }
+    if (show) {
+      if (hud.visible && hud.alpha >= 1) return
+      Effect.runSync(this.world.cancel(hud))
+      const resuming = hud.visible && hud.alpha > 0
+      hud.visible = true
+      launch(this.world, hud, appear(hud, { duration: uiMotion().enter, restY: hud.y, resume: resuming }))
+      return
+    }
+    if (!hud.visible) return
+    Effect.runSync(this.world.cancel(hud))
+    launch(this.world, hud, vanish(hud, {
+      duration: uiMotion().exit,
+      restY: hud.y,
+      onGone: () => {
+        if (this.hudShown) return
+        hud.visible = false
+        hud.alpha = 1
+      }
+    }))
   }
 
   /** Whether a screen, rather than the story, owns keyboard focus. */
@@ -167,10 +227,34 @@ export class Ui implements UiShape {
     return this.current?.handleKey(key) ?? false
   }
 
-  /** Detach display objects without leaving a stale frame or screen remnant. */
-  private disposeLater(node: Container): void {
-    node.removeFromParent()
-    node.visible = false
+  /** A screen (or the dim and panel of a modal) fades in, rising a little when `slide`. */
+  private arrive(node: Container, slide: boolean): void {
+    if (this.world === undefined) return
+    const motion = uiMotion()
+    launch(this.world, node, appear(node, { duration: motion.enter, slide: slide ? motion.slide : 0, restY: node.y }))
+  }
+
+  /** A modal panel rises into place over the already fading dim. */
+  private slideIn(node: Container): void {
+    if (this.world === undefined) return
+    const motion = uiMotion()
+    if (motion.slide === 0) return
+    const restY = node.y
+    node.y = restY + motion.slide
+    launch(this.world, node, tween(node, { y: node.y }, { y: restY }, motion.enter, quadOut))
+  }
+
+  /** Detach a screen: it stops taking input at once, fades out where it stands, and is removed when gone. */
+  private leave(node: Container, slide: boolean): void {
+    const remove = (): void => {
+      node.removeFromParent()
+      node.visible = false
+    }
+    if (this.world === undefined) return remove()
+    node.eventMode = "none"
+    node.interactiveChildren = false
+    const motion = uiMotion()
+    launch(this.world, node, vanish(node, { duration: motion.exit, slide: slide ? motion.slide : 0, restY: node.y, onGone: remove }))
   }
 
   private build(screen: ScreenModel): ScreenView {

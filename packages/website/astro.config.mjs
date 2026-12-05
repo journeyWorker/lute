@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import remarkCjkFriendly from "remark-cjk-friendly";
+import { pageReveal } from "./src/lib/page-reveal.mjs";
 
 // The SAME TextMate grammar the VS Code extension ships — read, not copied, so
 // the site can never highlight a dialect the editor does not. `editors/vscode`
@@ -64,7 +65,8 @@ export default defineConfig({
           href: "https://github.com/journeyWorker/lute",
         },
       ],
-      customCss: ["./src/styles/theme.css", "./src/styles/docs.css"],
+      head: [{ tag: "script", content: pageReveal }],
+      customCss: ["./src/styles/theme.css", "./src/styles/motion.css", "./src/styles/docs.css"],
       components: {
         PageFrame: "./src/components/overrides/PageFrame.astro",
         ContentPanel: "./src/components/overrides/ContentPanel.astro",

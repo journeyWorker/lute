@@ -1,6 +1,7 @@
 ---
 import Default from "@astrojs/starlight/components/PageFrame.astro";
 import { isLanding } from "../../lib/route";
+import Motion from "./Motion.astro";
 
 const landing = isLanding(Astro.locals.starlightRoute);
 ---
@@ -18,3 +19,4 @@ const landing = isLanding(Astro.locals.starlightRoute);
     </Default>
   )
 }
+<Motion />

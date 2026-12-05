@@ -1,5 +1,11 @@
 import { Container, Graphics, Rectangle, Text } from "pixi.js"
 import type { Theme } from "../../engine/types.js"
+import { quadOut } from "../../engine/easing.js"
+import { uiMotion } from "../../motion.js"
+
+interface Box { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
+
+const lerp = (from: number, to: number, progress: number): number => from + (to - from) * progress
 
 /** A callback-free focusable scene node used by FocusManager. */
 export interface Focusable {
@@ -15,6 +21,8 @@ export class FocusManager {
   private readonly items: Focusable[] = []
   private index = -1
   private ring: Graphics | undefined
+  /** Where the ring is drawn now (mid-flight while it moves). */
+  private ringBox: Box | undefined
 
   /** Register a focusable widget in tab order. */
   register(item: Focusable): void {
@@ -85,16 +93,49 @@ export class FocusManager {
     return this.items[this.index]
   }
 
+  /**
+   * The focus ring glides to the focused widget (it fades in place under
+   * reduced motion), and fades in when it first appears. It is drawn on the
+   * render clock, so a screen needs no world to move it.
+   */
   private drawRing(item: Focusable): void {
     const parent = item.focusNode.parent
     if (!parent) return
-    this.ring?.removeFromParent()
     const bounds = item.focusNode.getLocalBounds()
-    const ring = new Graphics()
-      .roundRect(item.focusNode.x + bounds.x * item.focusNode.scale.x - 3, item.focusNode.y + bounds.y * item.focusNode.scale.y - 3, bounds.width * item.focusNode.scale.x + 6, bounds.height * item.focusNode.scale.y + 6, 5)
-      .stroke({ color: 0xffffff, width: 2, alpha: 0.9 })
-    parent.addChild(ring)
-    this.ring = ring
+    const to: Box = {
+      x: item.focusNode.x + bounds.x * item.focusNode.scale.x - 3,
+      y: item.focusNode.y + bounds.y * item.focusNode.scale.y - 3,
+      width: bounds.width * item.focusNode.scale.x + 6,
+      height: bounds.height * item.focusNode.scale.y + 6
+    }
+    const motion = uiMotion()
+    const gliding = this.ring !== undefined && this.ring.parent === parent && this.ringBox !== undefined && motion.slide > 0
+    const from: Box = gliding && this.ringBox !== undefined ? this.ringBox : to
+    // Reduced motion: the ring does not travel, it fades back in at the new place.
+    const fromAlpha = gliding ? (this.ring?.alpha ?? 0) : 0
+    if (this.ring === undefined || this.ring.parent !== parent) {
+      this.ring?.removeFromParent()
+      this.ring = new Graphics()
+      parent.addChild(this.ring)
+    }
+    const ring = this.ring
+    const start = performance.now()
+    const seconds = motion.enter
+    const paint = (box: Box, alpha: number): void => {
+      this.ringBox = box
+      ring.clear().roundRect(box.x, box.y, box.width, box.height, 5).stroke({ color: 0xffffff, width: 2, alpha: 0.9 })
+      ring.alpha = alpha
+    }
+    paint(from, fromAlpha)
+    ring.onRender = () => {
+      const progress = Math.min(1, (performance.now() - start) / (seconds * 1000))
+      const eased = quadOut(progress)
+      paint(
+        { x: lerp(from.x, to.x, eased), y: lerp(from.y, to.y, eased), width: lerp(from.width, to.width, eased), height: lerp(from.height, to.height, eased) },
+        lerp(fromAlpha, 1, eased)
+      )
+      if (progress >= 1) ring.onRender = null
+    }
   }
 }
 

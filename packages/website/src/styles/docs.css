@@ -804,7 +804,9 @@ mobile-starlight-toc .dropdown > ul {
   color: var(--sl-color-white);
 }
 
-.right-sidebar-panel starlight-toc a[aria-current="true"]::after {
+/* The place marker moves with the reader: it fades out of the section left
+   and into the one reached (tokens: motion.css). */
+.right-sidebar-panel starlight-toc a::after {
   content: "";
   position: absolute;
   inset-inline-start: -0.875rem;
@@ -812,6 +814,24 @@ mobile-starlight-toc .dropdown > ul {
   width: 0.4375rem;
   height: 0.4375rem;
   background-color: var(--gb-mark);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity var(--motion-exit) var(--motion-ease-in),
+    transform var(--motion-exit) var(--motion-ease-in);
+}
+
+.right-sidebar-panel starlight-toc a[aria-current="true"]::after {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--motion-enter);
+  transition-timing-function: var(--motion-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .right-sidebar-panel starlight-toc a::after {
+    transform: none;
+  }
 }
 
 mobile-starlight-toc nav {

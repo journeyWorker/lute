@@ -1,7 +1,9 @@
 import { Deferred, Effect, Stream } from "effect"
 import { Container, Graphics, Text, TextStyle } from "pixi.js"
 import type { ChoiceView } from "@lute-lang/player"
-import type { Theme } from "../engine/types.js"
+import type { Theme, WorldShape } from "../engine/types.js"
+import { appear, launch, vanish } from "../engine/presence.js"
+import { uiMotion } from "../motion.js"
 
 /** A menu option with the runtime's visibility verdict and authored display text. */
 export interface ChoiceOption {
@@ -64,6 +66,7 @@ const hasLabel = (option: ChoiceOption): option is ChoiceOption & { readonly tex
 export class ChoiceMenu {
   readonly target: Container
   private readonly theme: Theme
+  private readonly world: WorldShape
   private readonly panel: Graphics
   private readonly prompt: Text
   private readonly optionsLayer: Container
@@ -75,9 +78,11 @@ export class ChoiceMenu {
   private maxRemaining = 0
   private remainingValue = 0
   private pulsePhase = 0
+  private leaving = false
 
-  constructor(parent: Container, theme: Theme) {
+  constructor(parent: Container, theme: Theme, world: WorldShape) {
     this.theme = theme
+    this.world = world
     this.target = new Container()
     this.target.label = "ChoiceMenu"
     this.panel = new Graphics()
@@ -108,8 +113,10 @@ export class ChoiceMenu {
     (() => {
       const self = this
       return Effect.gen(function* () {
-        yield* self.hide
+        yield* self.reset
         self.target.visible = true
+        self.target.eventMode = "static"
+        self.enter()
         const options: ChoiceOption[] = choice.options
           .filter((option) => option.verdict !== "spent")
           .map((option) => ({ ...option, text: "text" in option && typeof option.text === "string" ? option.text : option.id }))
@@ -132,9 +139,28 @@ export class ChoiceMenu {
       }).pipe(Effect.ensuring(self.hide))
     })()
 
-  /** Hides the menu and removes all option children. */
-  readonly hide: Effect.Effect<void> = Effect.sync(() => {
+  /** The menu arrives: it fades in and rises a little. */
+  private enter = (): void => {
+    const motion = uiMotion()
+    launch(this.world, this.target, appear(this.target, { duration: motion.enter, slide: motion.slide, restY: 0 }))
+  }
+
+  /** Back to the empty, hidden state at once (before the next menu is built). */
+  private readonly reset: Effect.Effect<void> = Effect.sync(() => {
+    Effect.runSync(this.world.cancel(this.target))
+    this.empty()
+  })
+
+  /**
+   * The empty, hidden state itself. Kept apart from `reset` because the exit
+   * runs this from inside the world's frame step, which must not be asked to
+   * cancel behaviours while it is stepping them.
+   */
+  private readonly empty = (): void => {
+    this.leaving = false
     this.target.visible = false
+    this.target.alpha = 1
+    this.target.y = 0
     this.resolveChoice = undefined
     this.deferred = undefined
     this.maxRemaining = 0
@@ -147,6 +173,21 @@ export class ChoiceMenu {
     }
     this.rendered.length = 0
     this.optionsLayer.removeChildren()
+  }
+
+  /**
+   * Closes the menu: it stops taking answers at once, fades out and sinks a
+   * little, and is emptied and hidden when it has left.
+   */
+  readonly hide: Effect.Effect<void> = Effect.sync(() => {
+    this.resolveChoice = undefined
+    this.deferred = undefined
+    if (!this.target.visible || this.leaving) return
+    this.leaving = true
+    this.target.eventMode = "none"
+    Effect.runSync(this.world.cancel(this.target))
+    const motion = uiMotion()
+    launch(this.world, this.target, vanish(this.target, { duration: motion.exit, slide: motion.slide, restY: 0, onGone: this.empty }))
   })
 
   /** Updates the countdown from a test or host without consuming a stream. */
@@ -163,7 +204,7 @@ export class ChoiceMenu {
   }
 
   private readonly keydown = (event: KeyboardEvent): void => {
-    if (!this.target.visible) return
+    if (!this.target.visible || this.leaving) return
     const key = event.key === "ArrowUp" ? "up" : event.key === "ArrowDown" ? "down" : event.key === "Enter" ? "enter" : event.key
     const result = navigateChoice(this.navigation, key)
     if (typeof result === "string") this.resolveChoice?.(result)
