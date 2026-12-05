@@ -446,7 +446,7 @@ defs:
 | 구문 | 규칙 |
 |---|---|
 | `<branch id>` | 메뉴입니다. 고른 값은 `scene.choices.<id>`에 기록되고(산출물의 `selectionKey`), 씬이 끝나면 지워집니다. 가드 없는 선택지가 하나 이상 있어야 합니다(`E-BRANCH-ALL-GUARDED`). `prompt=`와 `timeout="N"`은 선택입니다. |
-| `<choice id text>` | `text=`는 보여 줄 선택지 텍스트입니다. `when=` 가드. `into="run.x"`는 `true`를 쓰고, number나 enum 경로에는 `value=`를 함께 써서 이후 씬이 읽을 수 있게 합니다. |
+| `<choice id text>` | `text=`는 보여 줄 선택지 텍스트입니다. `when=` 가드. `into="run.x"`는 `true`를 쓰고, number나 enum 경로에는 `value=`를 함께 써서 이후 씬이 읽을 수 있게 합니다. `into=`는 `run.*`만 쓰며(그 밖은 `E-INTO-TARGET`), `user.*` 값은 분기 안에 `::set{user.x = …}`를 쓰세요. |
 | `<hub id>` | `exit`를 고를 때까지 자격 있는 선택지를 다시 보여 줍니다. `once`는 한 번 고른 선택지를 없앱니다. 가드 없는 `exit`가 있거나 모든 선택지가 `once`여야 합니다(`E-HUB-NO-EXIT`). 고를 때마다 `scene.visited.<hub>.<choice>`가 설정됩니다. 선택 속성 `prompt=`(0.23.0)는 선택지와 함께 보여 줄 질문이며, 비어 있으면 `E-BRANCH-PROMPT`입니다. |
 | `::label{name}` | 점프 대상 이름입니다. 문서 전체가 이름공간 하나를 쓰고, 레코드를 내지 않습니다. 줄을 대상으로 삼으려면 그 줄 바로 앞에 둡니다. 섹션의 `{#id}`는 점프 대상이 아닙니다. |
 | `::jump{to when max}` | 같은 문서의 `::label`로 가는 점프입니다. 기본은 앞쪽으로 갑니다. 0.51부터 `max="N"`(1~99의 정수 리터럴)이 있으면 앞선 label로 최대 N번까지 되돌아갈 수 있고, 그다음에는 다음 노드로 넘어갑니다([한도 있는 점프](#한도-있는-점프-선언된-raise-지시어-텍스트-pair-lint-051)). 0.53부터 그 label은 앞선 최상위 `##` 섹션에 있어도 됩니다. `max` 없이 뒤로 가는 점프는 `E-JUMP-BACKWARD`, 앞으로 가는 점프의 `max`는 `E-JUMP-MAX`입니다. `when`도 `max`도 없으면 그 뒤의 콘텐츠는 죽은 코드입니다(`W-CODE-AFTER-JUMP`). 0.26.0부터 `lute trace`와 `lute test`도 `lute play`처럼 실행된 점프를 따라 label로 갑니다(트랜스크립트에 `<jump -> outro>`). |

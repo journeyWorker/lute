@@ -796,7 +796,7 @@ flag 속성(`<choice once>`/`exit`, `<objective optional>`, `<beat also>`)에 `t
 
 ### E-INTO-TARGET
 
-`<choice>`의 `into=` 속성이 없거나, `run.<path>` 문자열 리터럴이 아니거나, 단독 `run`이나 `run.*`가 아닌 경로를 지정했습니다.
+`<choice>`의 `into=` 속성이 없거나, `run.<path>` 문자열 리터럴이 아니거나, 단독 `run`이나 `run.*`가 아닌 경로를 지정했습니다. 선택지에서 `user.*` 값을 기록하려면 분기 안에 `::set{user.x = …}`를 쓰세요.
 
 명세: [dsl 0.6.0 §2.2](https://github.com/journeyWorker/lute/blob/main/docs/proposals/scenario-dsl/0.6.0.md)
 

@@ -673,7 +673,7 @@ pub(crate) const CODES: &[Code] = &[
     },
     Code {
         code: "E-INTO-TARGET",
-        summary: "A `<choice>`'s `into=` attribute is missing, is not a `run.<path>` string literal, or names a bare `run` or non-`run.*` path.",
+        summary: "A `<choice>`'s `into=` attribute is missing, is not a `run.<path>` string literal, or names a bare `run` or non-`run.*` path. To record a `user.*` value from a choice, write `::set{user.x = …}` in the arm.",
         spec: &["dsl 0.6.0 §2.2"],
     },
     Code {

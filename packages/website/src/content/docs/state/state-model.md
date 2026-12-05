@@ -101,7 +101,7 @@ A condition compares it with a member, `run.stalker == 'ward'`, and in a beat th
 
 ### One path per entity: `per:`
 
-A number kept for each member of a group, such as a companion's approval, is one `int` or `double` declaration with **`per:`** (dsl 0.24.0 §3) rather than one line per member:
+A value kept for each member of a group, such as a companion's approval, is one declaration with **`per:`** (dsl 0.24.0 §3) rather than one line per member. Any scalar type works: `int`, `double`, `bool`, `string`, an `enum`, or a `{ domain: … }` type, as in `run.mood: { type: { domain: mood }, default: calm, per: companion }`. The example below uses `int`:
 
 ```yaml
 state:
