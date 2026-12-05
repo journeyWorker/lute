@@ -94,10 +94,15 @@ export const isDrawn = (node: Container): boolean => {
   return true
 }
 
-/** The text of every drawn text object below `root`, in display order. */
+/**
+ * The text of every drawn text object below `root`, in display order. What is
+ * leaving is a copy labelled `…Ghost` that fades where it stood; it is not
+ * what the reader is being shown, so it is not read.
+ */
 export const drawnTexts = (root: Container): ReadonlyArray<string> => {
   const texts: string[] = []
   const walk = (node: Container): void => {
+    if (node.label?.endsWith("Ghost") === true) return
     if ((node instanceof Text || node instanceof BitmapText || node instanceof HTMLText) && isDrawn(node)) texts.push(node.text)
     for (const child of node.children) walk(child)
   }
