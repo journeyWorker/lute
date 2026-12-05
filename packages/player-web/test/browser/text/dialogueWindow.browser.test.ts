@@ -35,22 +35,31 @@ const line: LineView = {
   read: false
 }
 
+/**
+ * A world that steps each behaviour once by a quarter second when it starts
+ * (enough to finish a 0.16 s exit, not a 0.28 s enter or a typewriter) and
+ * finishes or cancels per target like the real one.
+ */
 const worldFor = (): WorldShape => {
-  let active: Behaviour | undefined
+  const active = new Map<Container, Behaviour[]>()
+  const end = (target: Container | undefined, how: "finish" | "dispose"): Effect.Effect<void> => Effect.sync(() => {
+    for (const [key, behaviours] of [...active]) {
+      if (target !== undefined && key !== target) continue
+      active.delete(key)
+      for (const behaviour of behaviours) {
+        if (how === "finish") behaviour.finish()
+        behaviour.dispose()
+      }
+    }
+  })
   return {
-    run: (_target, behaviour) => Effect.sync(() => {
-      active = behaviour
-      behaviour.update(0.25)
+    run: (target, behaviour) => Effect.sync(() => {
+      if (behaviour.update(0.25) === "done") return behaviour.dispose()
+      active.set(target, [...(active.get(target) ?? []), behaviour])
     }),
-    finishAll: () => Effect.sync(() => {
-      active?.finish()
-      active = undefined
-    }),
-    cancel: () => Effect.sync(() => {
-      active?.dispose()
-      active = undefined
-    }),
-    size: Effect.sync(() => active === undefined ? 0 : 1)
+    finishAll: (target) => end(target, "finish"),
+    cancel: (target) => end(target, "dispose"),
+    size: Effect.sync(() => [...active.values()].reduce((sum, list) => sum + list.length, 0))
   }
 }
 

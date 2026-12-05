@@ -1,0 +1,298 @@
+/* ============================================================
+   Lute — motion tokens and the shared enter/exit vocabulary.
+
+   One rule for the whole site: nothing appears or disappears in a
+   single frame. Every enter has an exit, the exit is shorter than
+   the enter, and anything that moves animates its move. Under
+   `prefers-reduced-motion: reduce` movement becomes a short fade
+   (the travel distance is 0 and the durations drop to the reduced
+   pair below).
+
+   This file is the ONE place durations live. CSS reads the tokens;
+   scripts read them back with `src/lib/motion.ts`.
+   ============================================================ */
+
+:root {
+  /* Durations */
+  --motion-enter: 240ms;
+  --motion-exit: 140ms;
+  /* A layout move (group resize, reflow) takes the enter time. */
+  --motion-move: var(--motion-enter);
+  /* The landing's page-turn wipe: the old page leaving, so exit-class. */
+  --motion-turn: 220ms;
+  /* Settling a stamped value, and writing a ticked value in, on the adventure sheet. */
+  --motion-settle: 360ms;
+  --motion-write: 520ms;
+  /* Feedback that clears itself (copied, highlight) stays this long. */
+  --motion-hold: 1800ms;
+
+  /* Travel of a slide, in place of a fade-only change. */
+  --motion-shift: 0.5rem;
+
+  /* Curves: out for entering, in for leaving. */
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-enter: 120ms;
+    --motion-exit: 80ms;
+    --motion-turn: 120ms;
+    --motion-settle: 120ms;
+    --motion-write: 120ms;
+    --motion-shift: 0px;
+  }
+}
+
+/* ---------- Shared keyframes ---------- */
+
+@keyframes lute-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-shift));
+  }
+}
+
+@keyframes lute-exit {
+  to {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--motion-shift)));
+  }
+}
+
+@keyframes lute-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lute-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- Page navigation: cross-document view transitions ----------
+   Every internal link, the language switch and the back button swap the
+   document; the browser holds the old page and dissolves the new one in.
+   The new page enters over the old one, which leaves a beat later and
+   quicker, so the two never leave a gap showing the ground between them.
+   The header and the sidebar are named so they stay put (they morph if
+   they moved) instead of dissolving with the content. */
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--motion-move);
+  animation-timing-function: var(--motion-ease-out);
+}
+
+::view-transition-new(*) {
+  animation: lute-fade-in var(--motion-enter) var(--motion-ease-out) both;
+}
+
+::view-transition-old(*) {
+  animation: lute-fade-out var(--motion-exit) var(--motion-ease-in)
+    calc(var(--motion-enter) - var(--motion-exit)) both;
+}
+
+header.header {
+  view-transition-name: lute-header;
+}
+
+@media (min-width: 50rem) {
+  .sidebar-pane {
+    view-transition-name: lute-sidebar;
+  }
+}
+
+/* The theme switch is a same-document transition over the whole page;
+   its chrome must change with it, not stay put. */
+:root[data-motion-theme] header.header,
+:root[data-motion-theme] .sidebar-pane {
+  view-transition-name: none;
+}
+
+/* ---------- Disclosures (script: src/lib/disclosure.ts) ---------- */
+
+[data-disclosure-running] {
+  overflow: clip;
+}
+
+/* ---------- Skip link: slides in on focus, out on blur ---------- */
+
+body > a[href="#_top"] {
+  clip: unset;
+  display: block;
+  padding: 0.5rem 1rem;
+  text-decoration: none;
+  color: var(--sl-color-text-invert);
+  background-color: var(--sl-color-text-accent);
+  box-shadow: var(--sl-shadow-lg);
+  /* Never visibility: hidden — a hidden link cannot take the focus that shows it. */
+  opacity: 0;
+  transform: translateY(calc(-1 * var(--motion-shift)));
+  pointer-events: none;
+  transition:
+    opacity var(--motion-exit) var(--motion-ease-in),
+    transform var(--motion-exit) var(--motion-ease-in);
+}
+
+body > a[href="#_top"]:focus {
+  z-index: var(--sl-z-index-skiplink);
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity var(--motion-enter) var(--motion-ease-out),
+    transform var(--motion-enter) var(--motion-ease-out);
+}
+
+/* ---------- Jumping to an anchor ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* The heading you landed on is marked, then released: a fade in and out
+   in place of a scroll position you could lose. */
+@keyframes lute-target {
+  0% {
+    background-color: transparent;
+  }
+  20% {
+    background-color: var(--sl-color-accent-low);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.sl-markdown-content :is(h2, h3, h4, h5, h6):target {
+  animation: lute-target var(--motion-hold) var(--motion-ease-out);
+}
+
+/* ---------- Search dialog: in and out ----------
+   `display` and `overlay` are transitioned discretely so the dialog stays
+   painted (and in the top layer) until its exit has finished. */
+
+site-search dialog {
+  opacity: 0;
+  transform: translateY(var(--motion-shift));
+  transition:
+    opacity var(--motion-exit) var(--motion-ease-in),
+    transform var(--motion-exit) var(--motion-ease-in),
+    overlay var(--motion-exit) allow-discrete,
+    display var(--motion-exit) allow-discrete;
+}
+
+site-search dialog[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--motion-enter);
+  transition-timing-function: var(--motion-ease-out);
+}
+
+@starting-style {
+  site-search dialog[open] {
+    opacity: 0;
+    transform: translateY(var(--motion-shift));
+  }
+}
+
+site-search dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity var(--motion-exit) var(--motion-ease-in),
+    overlay var(--motion-exit) allow-discrete,
+    display var(--motion-exit) allow-discrete;
+}
+
+site-search dialog[open]::backdrop {
+  opacity: 1;
+  transition-duration: var(--motion-enter);
+  transition-timing-function: var(--motion-ease-out);
+}
+
+@starting-style {
+  site-search dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Results arrive with a fade; the ones they replace are faded out by
+   `lib/search-motion.ts` (Pagefind removes its nodes in the same frame). */
+
+#starlight__search {
+  position: relative;
+}
+
+#starlight__search :is(.pagefind-ui__result, .pagefind-ui__message) {
+  animation: lute-enter var(--motion-enter) var(--motion-ease-out) both;
+}
+
+.lute-search-ghost {
+  position: absolute;
+  pointer-events: none;
+  animation: lute-fade-out var(--motion-exit) var(--motion-ease-in) both;
+}
+
+/* ---------- Mobile sidebar menu ---------- */
+
+@media (max-width: 49.99rem) {
+  .sidebar-pane {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--motion-shift)));
+    transition:
+      opacity var(--motion-exit) var(--motion-ease-in),
+      transform var(--motion-exit) var(--motion-ease-in),
+      visibility 0s linear var(--motion-exit);
+  }
+
+  [aria-expanded="true"] ~ .sidebar-pane {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--motion-enter) var(--motion-ease-out),
+      transform var(--motion-enter) var(--motion-ease-out),
+      visibility 0s;
+  }
+
+  /* The menu button's bars and cross trade places instead of swapping. */
+  starlight-menu-button button :is(.open-menu, .close-menu) {
+    display: block;
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    transition:
+      opacity var(--motion-exit) var(--motion-ease-in),
+      transform var(--motion-exit) var(--motion-ease-in);
+  }
+
+  starlight-menu-button button .close-menu,
+  starlight-menu-button[aria-expanded="true"] button .open-menu {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+
+  starlight-menu-button[aria-expanded="true"] button .close-menu {
+    opacity: 1;
+    transform: none;
+  }
+
+  starlight-menu-button[aria-expanded="true"] button :is(.open-menu, .close-menu) {
+    transition-duration: var(--motion-enter);
+    transition-timing-function: var(--motion-ease-out);
+  }
+}
+
+@media (max-width: 49.99rem) and (prefers-reduced-motion: reduce) {
+  starlight-menu-button button :is(.open-menu, .close-menu) {
+    transform: none !important;
+  }
+}

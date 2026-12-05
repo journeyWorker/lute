@@ -15,6 +15,9 @@ import { CgLayer } from "../scene/cgLayer.js"
 import { VideoLayer } from "../scene/videoLayer.js"
 import { Vfx } from "../scene/vfx.js"
 import { clearContainer, type TextureAssets } from "../scene/shared.js"
+import { appear, launch, vanish } from "../engine/presence.js"
+import { sceneMotion } from "../motion.js"
+import { Graphics } from "pixi.js"
 import type { Theme } from "../engine/types.js"
 
 export interface PresenterOptions {
@@ -84,6 +87,8 @@ export class PixiPresenter implements Presenter {
   private readonly missing = new Set<string>()
   private readonly customVfx = new Set<string>()
   private uiHidden = false
+  /** Black cover over the scene (not the UI) while a restored stage is rebuilt. */
+  private readonly curtain = new Graphics()
 
   constructor(options: PresenterOptions) {
     this.pixi = options.pixi
@@ -118,7 +123,7 @@ export class PixiPresenter implements Presenter {
     }]))
     this.dialogue = new DialogueWindow(this.pixi.layers.dialogue, this.world, this.theme, { nameColors, textStyles })
     this.dialogue.relayout(design)
-    this.choice = new ChoiceMenu(this.pixi.layers.choice, this.theme)
+    this.choice = new ChoiceMenu(this.pixi.layers.choice, this.theme, this.world)
     this.choiceActions = Effect.runSync(PubSub.unbounded<PlayerAction>())
     this.actions = Stream.merge(this.ui.actions, Stream.fromPubSub(this.choiceActions))
     this.stage = (cue, mode) => this.stageCue(cue, mode)
@@ -166,11 +171,11 @@ export class PixiPresenter implements Presenter {
       case "ActorShow": return this.upsertActor(cue.actor, cue.action, instant, cue.duration)
       case "ActorExit": return this.exitActor(cue.character, cue.action, instant, cue.duration)
       case "Cg": return this.cg.show(cue.cg, cue.transition, instant, cue.duration)
-      case "Video": return cue.video === null ? this.video.hide() : this.video.show(cue.video, cue.blocking, instant)
+      case "Video": return cue.video === null ? this.video.hide(instant) : this.video.show(cue.video, cue.blocking, instant)
       case "Sequence": {
         const file = cue.video === undefined ? this.bindings.sequences?.[cue.name]?.video : cue.video
         const stageVideo = file === undefined ? null : { assetId: file }
-        return stageVideo === null ? this.video.hide() : this.video.show(stageVideo, true, instant)
+        return stageVideo === null ? this.video.hide(instant) : this.video.show(stageVideo, true, instant)
       }
       case "Camera": return this.camera.stage(cue, instant)
       case "Vfx": return cue.effect.effect === "custom" ? this.logCustomVfx(cue.effect.name ?? "") : this.vfx.play(cue.effect, cue.duration, instant)
@@ -179,12 +184,18 @@ export class PixiPresenter implements Presenter {
 
   private readonly upsertActor = (actor: Stage["actors"][number], action: EffectSpec | undefined, instant: boolean, duration?: number): Effect.Effect<void> => {
     const current = this.actors.get(actor.character)
+    // No author action: the actor arrives (or changes) with the player's default motion.
+    // `cut` and `none` are authored and stay instant.
+    const authored = action !== undefined
     if (current === undefined) {
       const created = new ActorSprite(this.pixi.layers.actors, actor, this.world, this.bindings, this.assets, this.pixi.design, this.theme, (message) => this.logMissing(message))
       this.actors.set(actor.character, created)
+      // An authored `fadeIn` starts from nothing; without this the actor was already opaque and it did nothing.
+      if (!instant && action?.effect === "fadeIn") created.target.alpha = 0
+      if (!instant && !authored) created.arrive()
       return created.play(action, instant, duration)
     }
-    current.updateTexture(actor)
+    current.updateTexture(actor, !instant && action?.effect !== "cut" && action?.effect !== "none")
     return current.play(action, instant, duration)
   }
 
@@ -192,22 +203,68 @@ export class PixiPresenter implements Presenter {
     const actor = this.actors.get(character)
     if (actor === undefined) return Effect.void
     this.actors.delete(character)
+    if (!instant && action === undefined) {
+      actor.depart()
+      return Effect.void
+    }
     return actor.play(action, instant, duration).pipe(Effect.tap(() => Effect.sync(() => actor.destroy())))
   }
 
-  private readonly restoreStage = (stage: Stage): Effect.Effect<void> => Effect.sync(() => {
-    clearContainer(this.pixi.layers.background)
-    clearContainer(this.pixi.layers.cg)
-    clearContainer(this.pixi.layers.video)
-    clearContainer(this.pixi.layers.actors)
-    this.actors.clear()
-  }).pipe(
-    Effect.flatMap(() => this.camera.restore),
-    Effect.flatMap(() => this.background.set(stage.bg, undefined, true)),
-    Effect.flatMap(() => Effect.forEach(stage.actors, (actor) => this.upsertActor(actor, undefined, true), { discard: true })),
-    Effect.flatMap(() => this.cg.show(stage.cg, undefined, true)),
-    Effect.flatMap(() => this.video.show(stage.video, false, true))
-  )
+  /**
+   * Rebuild the whole stage (load, rollback, start). The old scene fades to
+   * black under a curtain, the new one is built behind it, and the curtain
+   * lifts. A stage that is still empty has nothing to fade out: it fades in.
+   */
+  private readonly restoreStage = (stage: Stage): Effect.Effect<void> => {
+    const layers = this.pixi.layers
+    const empty = [layers.background, layers.actors, layers.cg, layers.video].every((layer) => layer.children.length === 0)
+    const rebuild = Effect.sync(() => {
+      clearContainer(layers.background)
+      clearContainer(layers.cg)
+      clearContainer(layers.video)
+      clearContainer(layers.actors)
+      this.actors.clear()
+    }).pipe(
+      Effect.flatMap(() => this.camera.restore),
+      Effect.flatMap(() => this.background.set(stage.bg, undefined, true)),
+      Effect.flatMap(() => Effect.forEach(stage.actors, (actor) => this.upsertActor(actor, undefined, true), { discard: true })),
+      Effect.flatMap(() => this.cg.show(stage.cg, undefined, true)),
+      Effect.flatMap(() => this.video.show(stage.video, false, true))
+    )
+    return Effect.suspend(() => {
+      const curtain = this.curtainOver()
+      const motion = sceneMotion()
+      const covered: Effect.Effect<void> = empty
+        ? Effect.sync(() => { curtain.alpha = 1 })
+        : Effect.suspend(() => {
+            Effect.runSync(this.world.cancel(curtain))
+            curtain.alpha = 0
+            curtain.visible = true
+            return this.world.run(curtain, appear(curtain, { duration: motion.exit, restY: 0, resume: true }))
+          })
+      return covered.pipe(
+        Effect.andThen(rebuild),
+        Effect.andThen(Effect.sync(() => {
+          launch(this.world, curtain, vanish(curtain, { duration: motion.enter, restY: 0, onGone: () => { curtain.visible = false; curtain.alpha = 1 } }))
+        }))
+      )
+    })
+  }
+
+  /** The curtain, placed above the scene layers and below the dialogue window. */
+  private readonly curtainOver = (): Graphics => {
+    const curtain = this.curtain
+    if (curtain.parent === null) {
+      const { width, height } = this.pixi.design
+      curtain.label = "Curtain"
+      curtain.rect(0, 0, width, height).fill(0x000000)
+      curtain.eventMode = "none"
+      const root = this.pixi.layers.video.parent
+      root?.addChildAt(curtain, root.getChildIndex(this.pixi.layers.video) + 1)
+    }
+    curtain.visible = true
+    return curtain
+  }
 
   private readonly showChoiceInternal = (choice: ChoiceView, remaining: Stream.Stream<number>): Effect.Effect<string> =>
     this.choice.show(choice, remaining).pipe(

@@ -155,6 +155,51 @@ whose cue already ended finishes at normal speed until the next camera cue.
 behaviour, sets alpha 1 and no mask, then applies the default framing, so a
 load during a transition never leaves the actors hidden.
 
+## Motion defaults
+
+Nothing the player draws appears or disappears in a single frame: every enter
+has an exit, the exit is shorter than the enter, and a thing that moves
+animates its move. `src/motion.ts` holds every default duration (seconds) and
+`src/engine/presence.ts` the helpers (`appear`, `vanish`, `delayed`, `ending`)
+that play them on the world; nothing else carries a duration.
+
+These are **defaults for what the player changes with no author action**. An
+authored action decides for itself and never reads them: `fadeIn`, `slideOut`
+and the rest of the catalogue, a `transition=`, a camera `move`, an explicit
+`duration=`, and `cut`/`none` (which stay instant). Skip mode and `restore`
+(load, rollback) change nothing slowly except that a restore dips the scene
+under a black curtain (it covers the scene layers, not the UI) and lifts it.
+
+| Change | Default |
+| --- | --- |
+| Dialogue window shown / hidden (screens, Hide) | fades and slides up 16 px in 0.28 s / out in 0.16 s |
+| Speaker name plate in / out; the name replaced | plate fades in / out as a copy; the old name fades under the new one (0.2 s / 0.12 s) |
+| Line replaced by the next | the old text stays and fades (0.12 s) while the next types over it |
+| Advance indicator (▼) | fades in 0.2 s when the line is whole, out 0.12 s when the next begins |
+| Choice menu in / out | fades and slides 16 px, 0.28 s / 0.16 s; it stops taking answers when it starts leaving |
+| Actor with no `action=` enters / leaves | fades in 0.4 s / out 0.24 s |
+| Actor emotion or costume swapped, or moved to another anchor | cross-fade 0.2 s / 0.12 s; a moved sprite walks to its anchor over 0.4 s |
+| Background or CG with no transition | cross-fades (or fades in) 0.4 s; a CG hidden fades out 0.24 s |
+| Video | fades in 0.4 s, out 0.24 s |
+| Camera framing with no move, transition or duration | glides to the framing over 0.4 s |
+| Screens and modals (title, menu, backlog, save/load, settings, confirm, ended…) | fade 0.28 s in / 0.16 s out; a modal opened over a modal keeps the dim and swaps only its panel |
+| HUD bar | fades 0.28 s / 0.16 s |
+| Focus ring | glides to the focused widget (0.28 s) and fades in when it first appears |
+
+An authored `fadeIn` on a new actor now starts from alpha 0 (the actor used to
+be opaque already, so the action did nothing).
+
+**Reduced motion** (`prefers-reduced-motion: reduce`, read at each change):
+nothing slides, scales or travels. Every change above is a fade, enters last
+0.12 s and exits 0.08 s, a moved sprite fades in at its new anchor, the camera
+default becomes a fade through black, and the focus ring fades in at the new
+widget. Authored actions are untouched.
+
+A leaving thing is a copy: the line text, the name plate, a swapped sprite
+and a hidden video fade as `…Ghost` containers that fade where they stood,
+while the state they left is already final (a test or a host that reads the
+window sees the new line and speaker, not the fading ones).
+
 ## Testing
 
 - Unit (no WebGL): easing, tween math, each behaviour's update/finish, pools,

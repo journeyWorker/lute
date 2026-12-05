@@ -9,6 +9,8 @@
 // Scope (v1): ONE self-contained document · core profile (lute.core) ·
 // no `uses:` imports · no plugins/providers. See the note rendered on-page.
 import "../styles/theme.css";
+import "../styles/motion.css";
+import { pageReveal } from "../lib/page-reveal.mjs";
 
 const description =
   "Write Lute in your browser — live diagnostics, compiled JSON IR, and a mock-driven trace, all client-side against the Lute core compiled to WebAssembly.";
@@ -18,6 +20,7 @@ const description =
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
+    <script is:inline set:html={pageReveal} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Try Lute — Playground</title>
     <meta name="description" content={description} />
@@ -118,6 +121,8 @@ const description =
     <div id="load-error" class="pg-load-error" hidden></div>
 
     <script>
+      import { crossfade, setVisible } from "../lib/presence";
+
       // ---- Embedded examples (each verified `lute check`-clean, core profile,
       //      self-contained: no `uses:`) with a matching default trace mock. ----
       type Example = { source: string; mock: string };
@@ -343,6 +348,9 @@ state:
         return "◆";
       }
       function renderDiagnostics(diags: Diagnostic[]) {
+        crossfade(diagList, () => renderDiagnosticsNow(diags));
+      }
+      function renderDiagnosticsNow(diags: Diagnostic[]) {
         diagList.innerHTML = "";
         diagCount.textContent = String(diags.length);
         if (diags.length === 0) {
@@ -391,17 +399,17 @@ state:
       }
       function runCheck() {
         if (!wasm) return;
-        checkStatus.textContent = "checking…";
+        crossfade(checkStatus, () => { checkStatus.textContent = "checking…"; });
         try {
           const res = JSON.parse(wasm.check_source(editor.value)) as CheckResult;
           renderDiagnostics(res.diagnostics || []);
           const errs = (res.diagnostics || []).filter((d) => d.severity === "error").length;
-          checkStatus.textContent = res.ok
-            ? "ok"
-            : `${errs} error${errs === 1 ? "" : "s"}`;
+          crossfade(checkStatus, () => {
+            checkStatus.textContent = res.ok ? "ok" : `${errs} error${errs === 1 ? "" : "s"}`;
+          });
           checkStatus.className = "pg-status " + (res.ok ? "pg-ok" : "pg-err");
         } catch (e) {
-          checkStatus.textContent = "check failed";
+          crossfade(checkStatus, () => { checkStatus.textContent = "check failed"; });
           console.error(e);
         }
       }
@@ -414,12 +422,12 @@ state:
       function renderIr() {
         const lines = irFull.split("\n");
         if (!irExpanded && lines.length > IR_COLLAPSE) {
-          irOut.textContent = lines.slice(0, IR_COLLAPSE).join("\n");
-          irExpand.hidden = false;
+          crossfade(irOut, () => { irOut.textContent = lines.slice(0, IR_COLLAPSE).join("\n"); });
+          void setVisible(irExpand, !(false));
           irExpand.textContent = `Show all ${lines.length} lines`;
         } else {
-          irOut.textContent = irFull;
-          irExpand.hidden = lines.length <= IR_COLLAPSE;
+          crossfade(irOut, () => { irOut.textContent = irFull; });
+          void setVisible(irExpand, !(lines.length <= IR_COLLAPSE));
           irExpand.textContent = "Collapse";
         }
       }
@@ -430,7 +438,7 @@ state:
 
       function runCompile() {
         if (!wasm) return;
-        compileStatus.textContent = "compiling…";
+        crossfade(compileStatus, () => { compileStatus.textContent = "compiling…"; });
         compileStatus.className = "pg-status";
         try {
           const res = JSON.parse(wasm.compile_source(editor.value)) as CompileResult;
@@ -438,13 +446,13 @@ state:
             irFull = JSON.stringify(res.artifact, null, 2);
             irExpanded = false;
             renderIr();
-            compileStatus.textContent = "compiled ✓";
+            crossfade(compileStatus, () => { compileStatus.textContent = "compiled ✓"; });
             compileStatus.className = "pg-status pg-ok";
           } else {
             const diags = res.diagnostics || [];
             irFull = "";
-            irExpand.hidden = true;
-            irOut.innerHTML =
+            void setVisible(irExpand, !(true));
+            const failure =
               `<span class="pg-muted">Cannot compile — fix these first:</span>\n\n` +
               diags
                 .map(
@@ -453,11 +461,12 @@ state:
                     `${escapeHtml(d.code)}  ${escapeHtml(d.message)}`,
                 )
                 .join("\n");
-            compileStatus.textContent = `${diags.length} error${diags.length === 1 ? "" : "s"}`;
+            crossfade(irOut, () => { irOut.innerHTML = failure; });
+            crossfade(compileStatus, () => { compileStatus.textContent = `${diags.length} error${diags.length === 1 ? "" : "s"}`; });
             compileStatus.className = "pg-status pg-err";
           }
         } catch (e) {
-          compileStatus.textContent = "compile failed";
+          crossfade(compileStatus, () => { compileStatus.textContent = "compile failed"; });
           console.error(e);
         }
       }
@@ -512,51 +521,53 @@ state:
 
       function runTrace() {
         if (!wasm) return;
-        traceStatus.textContent = "tracing…";
+        crossfade(traceStatus, () => { traceStatus.textContent = "tracing…"; });
         traceStatus.className = "pg-status";
         try {
           const res = JSON.parse(wasm.trace_source(editor.value, mockEl.value)) as TraceResult;
-          traceOut.innerHTML = "";
-          const head = document.createElement("div");
-          head.className = "pg-trace-exit pg-trace-exit-" + res.exit;
-          head.textContent = `exit: ${res.exit}`;
-          traceOut.appendChild(head);
+          crossfade(traceOut, () => {
+            traceOut.innerHTML = "";
+            const head = document.createElement("div");
+            head.className = "pg-trace-exit pg-trace-exit-" + res.exit;
+            head.textContent = `exit: ${res.exit}`;
+            traceOut.appendChild(head);
 
-          const report = res.report || {};
-          const steps: any[] = Array.isArray(report.steps) ? report.steps : [];
-          if (res.exit === "refused") {
-            // Refusal: the report carries the diagnostics the CLI would print.
-            const diags: Diagnostic[] = report.diagnostics || [];
-            const note = document.createElement("div");
-            note.className = "pg-muted";
-            note.textContent =
-              diags.length > 0
-                ? "Refused — resolve these before tracing:"
-                : "Refused (check the document first).";
-            traceOut.appendChild(note);
-            for (const d of diags) {
-              traceOut.appendChild(
-                transcriptRow("pg-tr-raw", [
-                  `<span class="pg-tr-kind">${escapeHtml(d.severity)}</span>`,
-                  `<code>${d.span ? d.span.line + ":" + d.span.column + " " : ""}${escapeHtml(d.code)}</code>`,
-                  escapeHtml(d.message),
-                ]),
-              );
-            }
-          } else {
-            for (const step of steps) traceOut.appendChild(renderStep(step));
-            if (steps.length === 0) {
+            const report = res.report || {};
+            const steps: any[] = Array.isArray(report.steps) ? report.steps : [];
+            if (res.exit === "refused") {
+              // Refusal: the report carries the diagnostics the CLI would print.
+              const diags: Diagnostic[] = report.diagnostics || [];
               const note = document.createElement("div");
               note.className = "pg-muted";
-              note.textContent = "No steps in the report.";
+              note.textContent =
+                diags.length > 0
+                  ? "Refused — resolve these before tracing:"
+                  : "Refused (check the document first).";
               traceOut.appendChild(note);
+              for (const d of diags) {
+                traceOut.appendChild(
+                  transcriptRow("pg-tr-raw", [
+                    `<span class="pg-tr-kind">${escapeHtml(d.severity)}</span>`,
+                    `<code>${d.span ? d.span.line + ":" + d.span.column + " " : ""}${escapeHtml(d.code)}</code>`,
+                    escapeHtml(d.message),
+                  ]),
+                );
+              }
+            } else {
+              for (const step of steps) traceOut.appendChild(renderStep(step));
+              if (steps.length === 0) {
+                const note = document.createElement("div");
+                note.className = "pg-muted";
+                note.textContent = "No steps in the report.";
+                traceOut.appendChild(note);
+              }
             }
-          }
-          traceStatus.textContent = res.exit;
+          });
+          crossfade(traceStatus, () => { traceStatus.textContent = res.exit; });
           traceStatus.className =
             "pg-status " + (res.exit === "complete" ? "pg-ok" : res.exit === "refused" ? "pg-err" : "");
         } catch (e) {
-          traceStatus.textContent = "trace failed";
+          crossfade(traceStatus, () => { traceStatus.textContent = "trace failed"; });
           console.error(e);
         }
       }
@@ -569,7 +580,12 @@ state:
         tab.addEventListener("click", () => {
           const name = tab.dataset.tab;
           for (const t of tabs) t.setAttribute("aria-selected", String(t === tab));
-          for (const p of panels) p.hidden = p.dataset.panel !== name;
+          // The panel leaving goes first and quicker; the one arriving follows.
+          void (async () => {
+            const arriving = panels.find((p) => p.dataset.panel === name);
+            await Promise.all(panels.filter((p) => p !== arriving).map((p) => setVisible(p, false)));
+            if (arriving !== undefined && tab.getAttribute("aria-selected") === "true") await setVisible(arriving, true);
+          })();
         });
       }
 
@@ -581,11 +597,11 @@ state:
         syncGutter();
         // Reset derived views.
         irFull = "";
-        irOut.innerHTML = '<span class="pg-muted">Press Compile to build the JSON IR artifact.</span>';
-        irExpand.hidden = true;
-        compileStatus.textContent = "";
-        traceOut.innerHTML = '<span class="pg-muted">Run a trace to preview one mock-driven playthrough.</span>';
-        traceStatus.textContent = "";
+        crossfade(irOut, () => { irOut.innerHTML = '<span class="pg-muted">Press Compile to build the JSON IR artifact.</span>'; });
+        void setVisible(irExpand, !(true));
+        crossfade(compileStatus, () => { compileStatus.textContent = ""; });
+        crossfade(traceOut, () => { traceOut.innerHTML = '<span class="pg-muted">Run a trace to preview one mock-driven playthrough.</span>'; });
+        crossfade(traceStatus, () => { traceStatus.textContent = ""; });
         runCheck();
       }
       exampleSel.addEventListener("change", () => loadExample(exampleSel.value));
@@ -593,22 +609,22 @@ state:
 
       // ---- Boot: load the committed wasm pkg, then wire everything ----
       function showLoadError(e: unknown) {
-        loadError.hidden = false;
+        void setVisible(loadError, true);
         loadError.innerHTML =
           `<strong>Couldn’t load the Lute WebAssembly module.</strong> ` +
           `This can happen on an older browser (WebAssembly + ES modules are required) ` +
           `or if the playground build hasn’t been deployed yet. ` +
           `You can still <a href="/getting-started/installation/">install the toolchain</a> and run <code>lute</code> locally.`;
-        versionBadge.textContent = "unavailable";
+        crossfade(versionBadge, () => { versionBadge.textContent = "unavailable"; });
         versionBadge.className = "pg-badge pg-badge-err";
-        checkStatus.textContent = "wasm unavailable";
+        crossfade(checkStatus, () => { checkStatus.textContent = "wasm unavailable"; });
         console.error("wasm load failed", e);
       }
 
       async function boot() {
         // Seed the editor immediately so the page is usable while wasm loads.
         loadExample("dialogue");
-        checkStatus.textContent = "loading wasm…";
+        crossfade(checkStatus, () => { checkStatus.textContent = "loading wasm…"; });
         try {
           const mod = (await import(/* @vite-ignore */ WASM_URL)) as WasmModule;
           await mod.default(); // init()
@@ -618,10 +634,10 @@ state:
             // All three axes: as of language 0.9.0 they no longer share one
             // number (the grammar moved, the IR contract did not), so a badge
             // that omitted the language axis could not show what changed.
-            versionBadge.textContent = `toolchain ${v.toolchain} · language ${v.language} · IR ${v.ir}`;
+            crossfade(versionBadge, () => { versionBadge.textContent = `toolchain ${v.toolchain} · language ${v.language} · IR ${v.ir}`; });
             versionBadge.className = "pg-badge pg-badge-ok";
           } catch {
-            versionBadge.textContent = "ready";
+            crossfade(versionBadge, () => { versionBadge.textContent = "ready"; });
           }
           runCheck();
         } catch (e) {

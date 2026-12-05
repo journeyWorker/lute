@@ -199,3 +199,68 @@ describe("PixiPresenter scene cues", () => {
     expect(pixi.layers.actors.children[0]?.children[0]?.label).toContain("Placeholder:character:missing")
   }))
 })
+
+/** Poll until `done` holds (the real ticker steps the motion). */
+const until = async (done: () => boolean, what: string, timeout = 5000): Promise<void> => {
+  const start = performance.now()
+  while (!done()) {
+    if (performance.now() - start > timeout) throw new Error(`timed out waiting for ${what}`)
+    await new Promise((resolve) => setTimeout(resolve, 16))
+  }
+}
+
+describe("PixiPresenter default motion (nothing authored)", () => {
+  const background = (time: string): Extract<StageCue, { readonly _tag: "Background" }> => ({ _tag: "Background", bg: { location: "foyer", time }, transition: undefined, duration: undefined })
+
+  it("fades an actor in when no action is authored; an authored cut is at once", async () => withPresenter(async (presenter, pixi) => {
+    await Effect.runPromise(presenter.stage(actorCue(), "normal"))
+    const actor = pixi.layers.actors.children[0]
+    expect(actor?.alpha).toBeLessThan(1)
+    await until(() => actor?.alpha === 1, "the actor to finish arriving")
+    await Effect.runPromise(presenter.stage({ ...actorCue({ character: "other" }), action: { effect: "cut", params: {} } }, "normal"))
+    expect(pixi.layers.actors.children.at(-1)?.alpha).toBe(1)
+  }))
+
+  it("starts an authored fadeIn from nothing (a new actor was already opaque, so it did nothing)", async () => withPresenter(async (presenter, pixi) => {
+    const shown = Effect.runPromise(presenter.stage({ ...actorCue(), action: { effect: "fadeIn", params: {} }, duration: 0.4 }, "normal"))
+    expect(pixi.layers.actors.children[0]?.alpha).toBe(0)
+    await shown
+    expect(pixi.layers.actors.children[0]?.alpha).toBe(1)
+  }))
+
+  it("keeps a leaving actor on stage while it fades, then removes it", async () => withPresenter(async (presenter, pixi) => {
+    await Effect.runPromise(presenter.stage(actorCue(), "skip"))
+    await Effect.runPromise(presenter.stage({ _tag: "ActorExit", character: "guide", action: undefined, duration: undefined }, "normal"))
+    expect(pixi.layers.actors.children).toHaveLength(1)
+    await until(() => pixi.layers.actors.children.length === 0, "the actor to leave")
+  }))
+
+  it("cross-fades a background that has no transition; a cut replaces it at once", async () => withPresenter(async (presenter, pixi) => {
+    await Effect.runPromise(presenter.stage(background("night"), "skip"))
+    await Effect.runPromise(presenter.stage({ ...background("day"), transition: undefined }, "normal"))
+    expect(pixi.layers.background.children).toHaveLength(2)
+    await until(() => pixi.layers.background.children.length === 1, "the old background to leave")
+    await Effect.runPromise(presenter.stage({ ...background("night"), transition: { effect: "cut", params: {} } }, "normal"))
+    expect(pixi.layers.background.children).toHaveLength(1)
+  }))
+
+  it("fades a CG out when it is hidden with no transition", async () => withPresenter(async (presenter, pixi) => {
+    await Effect.runPromise(presenter.stage({ _tag: "Cg", cg: { assetId: "cg", layout: "inset" }, transition: undefined, duration: undefined }, "skip"))
+    await Effect.runPromise(presenter.stage({ _tag: "Cg", cg: null, transition: undefined, duration: undefined }, "normal"))
+    expect(pixi.layers.cg.children).toHaveLength(1)
+    await until(() => pixi.layers.cg.children.length === 0, "the CG to leave")
+  }))
+
+  it("shows and hides the dialogue window by fading it, not in one frame", async () => withPresenter(async (presenter, pixi) => {
+    const line = { lineId: "line", voiceKey: "", role: "", speaker: "guide", speakerName: "Guide", segments: [{ _tag: "Text" as const, text: "Hi", styles: [] }], read: false }
+    const shown = Effect.runPromise(presenter.showLine(line, "normal"))
+    const window = pixi.layers.dialogue.children[0]
+    expect(window?.visible).toBe(true)
+    expect(window?.alpha).toBeLessThan(1)
+    await shown
+    await until(() => window?.alpha === 1, "the window to finish arriving")
+    await Effect.runPromise(presenter.setUiHidden(true))
+    expect(window?.visible).toBe(true)
+    await until(() => window?.visible === false, "the window to leave")
+  }))
+})

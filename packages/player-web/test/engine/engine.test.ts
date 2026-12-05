@@ -139,6 +139,34 @@ describe("world", () => {
     )
     await Effect.runPromise(Effect.provideService(program, PixiApp, fake))
   })
+  it("ends a behaviour whose target was destroyed and keeps stepping the others", async () => {
+    const queue = await Effect.runPromise(Queue.unbounded<number>())
+    const layers: Layers = {
+      background: new Container(), cg: new Container(), camera: new Container(), actors: new Container(),
+      video: new Container(), dialogue: new Container(), choice: new Container(), overlay: new Container(),
+      transition: new Container()
+    }
+    const fake = { app: new Application(), layers, design: { width: 100, height: 100 }, frames: Stream.fromQueue(queue) }
+    const gone = new Container()
+    const alive = new Container()
+    const program = Effect.provide(Effect.scoped(Effect.gen(function* () {
+      const world = yield* World
+      const leaving = yield* Effect.forkChild(world.run(gone, tween(gone, { y: 0 }, { y: 10 }, 1)))
+      const staying = yield* Effect.forkChild(world.run(alive, tween(alive, { y: 0 }, { y: 10 }, 1)))
+      yield* Effect.yieldNow
+      gone.destroy()
+      yield* Queue.offer(queue, 0.5)
+      yield* Effect.yieldNow
+      yield* Fiber.join(leaving)
+      expect(alive.y).toBe(5)
+      yield* Queue.offer(queue, 0.5)
+      yield* Fiber.join(staying)
+      expect(alive.y).toBe(10)
+      yield* Effect.yieldNow
+      expect(yield* world.size).toBe(0)
+    })), World.layer)
+    await Effect.runPromise(Effect.provideService(program, PixiApp, fake))
+  })
   it("finishAll(target) preserves other targets and repeated cycles keep stable size", async () => {
     const queue = await Effect.runPromise(Queue.unbounded<number>())
     const layers: Layers = {

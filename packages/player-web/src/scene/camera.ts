@@ -2,7 +2,11 @@ import { Effect, Fiber, type Scope } from "effect"
 import type { Bindings, EffectSpec } from "@lute-lang/player"
 import { Container } from "pixi.js"
 import { EffectCatalogue, type HidingTransition } from "../effects/catalogue.js"
+import { tween } from "../engine/behaviours.js"
+import { cubicOut } from "../engine/easing.js"
+import { ending, launch } from "../engine/presence.js"
 import type { Behaviour, WorldShape } from "../engine/types.js"
+import { MOTION, reducedMotion, sceneMotion } from "../motion.js"
 
 export interface CameraPlacement { readonly scale: number; readonly x: number; readonly y: number }
 
@@ -90,7 +94,10 @@ export class Camera {
    * duration, applies the framing and shows the layer over the second half;
    * any other effect plays after the framing is applied. Either way the cue
    * ends at alpha 1, no mask, the new framing. `cut`, `none`, a zero duration
-   * and an instant cue apply it at once.
+   * and an instant cue apply it at once. A cue that authors neither a move,
+   * a transition nor a duration glides to its framing with the player's
+   * default motion (a short fade under reduced motion) and does not hold
+   * the story.
    */
   readonly stage = (cue: CameraCue, instant: boolean): Effect.Effect<void> =>
     cue.move !== undefined
@@ -98,7 +105,35 @@ export class Camera {
           this.rest()
           this.apply(cue.framing, cue.focus)
         })).pipe(Effect.andThen(this.move(cue.move, cue.duration, instant)))
-      : this.transition(cue, cue.transition, instant)
+      : cue.transition === undefined && cue.duration === undefined && !instant
+        ? this.reframe(cue)
+        : this.transition(cue, cue.transition, instant)
+
+  /** The default change of framing: nothing authored how, so the camera glides (fades, if reduced). */
+  private readonly reframe = (cue: CameraCue): Effect.Effect<void> => Effect.suspend(() => {
+    const framing = cue.framing === undefined ? undefined : this.bindings.framing?.[cue.framing]
+    const focus = cue.focus === undefined ? undefined : this.findActor(cue.focus)
+    const placement = framingPlacement(framing, this.design, focus)
+    const moved = Math.abs(this.target.scale.x - placement.scale) > 1e-3 || Math.abs(this.target.x - placement.x) > 0.5 || Math.abs(this.target.y - placement.y) > 0.5
+    if (!moved || reducedMotion()) {
+      return this.transition(cue, moved ? { effect: "fade", params: { duration: MOTION.reducedEnter + MOTION.reducedExit } } : undefined, false)
+    }
+    return Effect.andThen(this.supersede, Effect.sync(() => {
+      const generation = this.generation
+      this.rest()
+      const glide = tween(
+        this.target,
+        { x: this.target.x, y: this.target.y, scaleX: this.target.scale.x, scaleY: this.target.scale.y },
+        { x: placement.x, y: placement.y, scaleX: placement.scale, scaleY: placement.scale },
+        sceneMotion().enter,
+        cubicOut
+      )
+      // Arrive exactly on the framing, whatever the last frame's rounding.
+      launch(this.world, this.transitions, ending(glide, () => {
+        if (generation === this.generation) this.apply(cue.framing, cue.focus)
+      }))
+    }))
+  })
 
   /** Stop a transition still running from an earlier cue. */
   private readonly supersede: Effect.Effect<void> = Effect.suspend(() => {
