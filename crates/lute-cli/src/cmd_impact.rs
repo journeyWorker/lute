@@ -9,7 +9,7 @@ pub(crate) fn run_impact(
     json: bool,
     providers: Option<&Path>,
 ) -> ExitCode {
-    let target = match impact::ImpactTarget::parse(target) {
+    let query_target = match impact::ImpactTarget::parse(target) {
         Ok(t) => t,
         Err(e) => {
             return envelope::fail(
@@ -28,7 +28,10 @@ pub(crate) fn run_impact(
             return envelope::fail(CliError::io(dir, format!("lute impact: {e}")));
         }
     };
-    let report = impact::query(&model, &target);
+    if let Err(e) = impact::validate(&model, &query_target) {
+        return envelope::fail(CliError::usage(format!("lute impact: {e}")).with_argument(target));
+    }
+    let report = impact::query(&model, &query_target);
     let rendered = if json {
         let payload = match serde_json::to_value(&report) {
             Ok(value) => value,

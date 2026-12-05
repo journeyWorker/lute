@@ -4,7 +4,7 @@ use lute_core_span::{Evidence, Span};
 use lute_manifest::fact::{parse_fact, DatalogError};
 use lute_semantic::{fact_overlap, NodeKey, NodeKind, SemanticGraph};
 use serde::Serialize;
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 /// A user-facing graph target, parsed from `kind:key` or `fact:relation(args)`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -31,17 +31,30 @@ pub enum ImpactTargetError {
     UnknownOrEmpty,
     /// A `state:` path with an empty segment.
     MalformedState,
+    /// A `state:` path no document of the project declares, with the nearest
+    /// declared path when one is close enough.
+    UndeclaredState {
+        path: String,
+        suggestion: Option<String>,
+    },
 }
 
 impl std::fmt::Display for ImpactTargetError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(match self {
-            ImpactTargetError::UnclosedFact => "fact target must end with `)`",
-            ImpactTargetError::MalformedFact(_) => "malformed fact target",
-            ImpactTargetError::NotKindKey => "target must be kind:key",
-            ImpactTargetError::UnknownOrEmpty => "unknown or empty impact target",
-            ImpactTargetError::MalformedState => "malformed state target",
-        })
+        match self {
+            ImpactTargetError::UnclosedFact => f.write_str("fact target must end with `)`"),
+            ImpactTargetError::MalformedFact(_) => f.write_str("malformed fact target"),
+            ImpactTargetError::NotKindKey => f.write_str("target must be kind:key"),
+            ImpactTargetError::UnknownOrEmpty => f.write_str("unknown or empty impact target"),
+            ImpactTargetError::MalformedState => f.write_str("malformed state target"),
+            ImpactTargetError::UndeclaredState { path, suggestion } => {
+                write!(f, "`{path}` is not a declared state path in this project")?;
+                match suggestion {
+                    Some(near) => write!(f, " — did you mean `{near}`?"),
+                    None => Ok(()),
+                }
+            }
+        }
     }
 }
 
@@ -170,31 +183,112 @@ pub struct ImpactReport {
     pub target: ImpactTarget,
     pub root: String,
     pub items: BTreeMap<String, Vec<ImpactItem>>,
+    /// For a `state:` target: the scenes, beats and other owners that write
+    /// it (`::set`, a choice's `into=`, a plugin directive's declared
+    /// effects), each with its `writes` links. A `per:` family target covers
+    /// its members. Absent for every other target kind.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub writers: Option<Vec<ImpactItem>>,
 }
 
-/// Build an impact report from the model's semantic graph.
+/// The declared state paths a `state:` target covers: the path itself and,
+/// for a `per:` family, its members. `None` when no document declares the
+/// path (an engine-owned path such as `quest.<id>.state` counts as declared).
+fn state_paths(model: &ProjectModel, path: &str) -> Option<Vec<String>> {
+    let mut declared = lute_check::cel_paths::is_engine_owned_path(path);
+    let mut covered = BTreeSet::from([path.to_string()]);
+    for document in model.documents() {
+        let state = &document.folded.env.state;
+        if state.is_family(path) {
+            declared = true;
+            covered.extend(
+                state
+                    .members_of(path)
+                    .map(|(member, _)| member.into_owned()),
+            );
+        } else if state.contains(path) {
+            declared = true;
+        }
+    }
+    declared.then(|| covered.into_iter().collect())
+}
+
+/// Check that a `state:` target names a declared path or `per:` family.
+///
+/// # Errors
+///
+/// [`ImpactTargetError::UndeclaredState`] with the nearest declared path.
+pub fn validate(model: &ProjectModel, target: &ImpactTarget) -> Result<(), ImpactTargetError> {
+    let (true, Some(path)) = (target.kind == "state", target.key.as_deref()) else {
+        return Ok(());
+    };
+    if state_paths(model, path).is_some() {
+        return Ok(());
+    }
+    let mut candidates = BTreeSet::new();
+    for document in model.documents() {
+        let state = &document.folded.env.state;
+        for key in state.keys() {
+            if let Some((family, _)) = state.family_of(&key) {
+                candidates.insert(family.to_string());
+            }
+            candidates.insert(key.into_owned());
+        }
+    }
+    let suggestion =
+        lute_manifest::suggest::nearest(path, candidates.iter().map(String::as_str), 3)
+            .map(str::to_string);
+    Err(ImpactTargetError::UndeclaredState {
+        path: path.to_string(),
+        suggestion,
+    })
+}
+
+/// Build an impact report from the model's semantic graph. A `state:` target
+/// that names a `per:` family covers every member; call [`validate`] first to
+/// refuse an undeclared path.
 pub fn query(model: &ProjectModel, target: &ImpactTarget) -> ImpactReport {
-    query_graph(
+    let paths = target
+        .key
+        .as_deref()
+        .filter(|_| target.kind == "state")
+        .and_then(|path| state_paths(model, path));
+    walk(
         model.graph(),
         model.root().to_string_lossy().to_string(),
         target,
+        paths.as_deref(),
     )
 }
 /// Traverse a graph from `target`, retaining the strongest explanation paths.
 pub fn query_graph(graph: &SemanticGraph, root: String, target: &ImpactTarget) -> ImpactReport {
+    walk(graph, root, target, None)
+}
+
+fn walk(
+    graph: &SemanticGraph,
+    root: String,
+    target: &ImpactTarget,
+    state_paths: Option<&[String]>,
+) -> ImpactReport {
     let root_node = target.node();
-    let mut starts = Vec::new();
-    for key in graph.nodes.keys() {
-        if key == &root_node
-            || (key.kind == NodeKind::Fact
-                && root_node.kind == NodeKind::Fact
-                && fact_overlap(&key.key, &root_node.key).is_some())
-        {
-            starts.push(key.clone());
+    let roots: Vec<NodeKey> = match state_paths {
+        Some(paths) => paths
+            .iter()
+            .map(|path| NodeKey::new(NodeKind::State, path.clone()))
+            .collect(),
+        None => vec![root_node.clone()],
+    };
+    let mut starts = roots.clone();
+    if root_node.kind == NodeKind::Fact {
+        for key in graph.nodes.keys() {
+            if key.kind == NodeKind::Fact
+                && key != &root_node
+                && fact_overlap(&key.key, &root_node.key).is_some()
+            {
+                starts.push(key.clone());
+            }
         }
-    }
-    if starts.is_empty() {
-        starts.push(root_node.clone());
     }
     let mut best: BTreeMap<NodeKey, (Evidence, usize, Vec<NodeKey>, Vec<usize>)> = BTreeMap::new();
     let mut queue = VecDeque::new();
@@ -244,7 +338,7 @@ pub fn query_graph(graph: &SemanticGraph, root: String, target: &ImpactTarget) -
         ("downstream".into(), vec![]),
     ]);
     for (node, (ev, _, _, edge_idxs)) in best {
-        if node == root_node {
+        if roots.contains(&node) {
             continue;
         }
         let group = match node.kind {
@@ -275,16 +369,7 @@ pub fn query_graph(graph: &SemanticGraph, root: String, target: &ImpactTarget) -
         };
         let reasons = edge_idxs
             .into_iter()
-            .map(|i| {
-                let e = &graph.edges[i];
-                ImpactLink {
-                    edge: e.kind.clone(),
-                    reason: e.reason.clone(),
-                    file: e.file.as_ref().map(|p| display_file(p, &root)),
-                    line: e.span.map(|s| s.line),
-                    source_span: e.span,
-                }
-            })
+            .map(|i| impact_link(graph, &root, i))
             .collect();
         groups
             .get_mut(group)
@@ -302,11 +387,86 @@ pub fn query_graph(graph: &SemanticGraph, root: String, target: &ImpactTarget) -
     for values in groups.values_mut() {
         values.sort_by(|a, b| a.key.cmp(&b.key));
     }
+    let writers = (root_node.kind == NodeKind::State).then(|| writers(graph, &root, &roots));
     ImpactReport {
         target: target.clone(),
         root,
         items: groups,
+        writers,
     }
+}
+
+fn impact_link(graph: &SemanticGraph, root: &str, edge: usize) -> ImpactLink {
+    let e = &graph.edges[edge];
+    ImpactLink {
+        edge: e.kind.clone(),
+        reason: e.reason.clone(),
+        file: e.file.as_ref().map(|p| display_file(p, root)),
+        line: e.span.map(|s| s.line),
+        source_span: e.span,
+    }
+}
+
+/// The owners of `writes` edges into `targets`, each resolved from the shot or
+/// choice that holds the write up to its scene (a bundle beat, quest or entry
+/// is already its own owner); an owner keeps its strongest evidence.
+fn writers(graph: &SemanticGraph, root: &str, targets: &[NodeKey]) -> Vec<ImpactItem> {
+    let mut parent: BTreeMap<&NodeKey, &NodeKey> = BTreeMap::new();
+    let mut scene_of: BTreeMap<&NodeKey, &NodeKey> = BTreeMap::new();
+    for e in graph.edges.iter().filter(|e| e.kind == "contains") {
+        parent.entry(&e.target).or_insert(&e.source);
+        if e.source.kind == NodeKind::Document && e.target.kind == NodeKind::Scene {
+            scene_of.insert(&e.source, &e.target);
+        }
+    }
+    let resolve = |start: &NodeKey| -> NodeKey {
+        let mut node = start;
+        loop {
+            match node.kind {
+                NodeKind::Shot | NodeKind::Choice => match parent.get(node) {
+                    Some(up) => node = up,
+                    None => return node.clone(),
+                },
+                NodeKind::Document => return scene_of.get(node).copied().unwrap_or(node).clone(),
+                _ => return node.clone(),
+            }
+        }
+    };
+    let mut owners: BTreeMap<NodeKey, (Evidence, Vec<usize>)> = BTreeMap::new();
+    for (idx, e) in graph.edges.iter().enumerate() {
+        if e.kind != "writes" || !targets.contains(&e.target) {
+            continue;
+        }
+        let entry = owners
+            .entry(resolve(&e.source))
+            .or_insert_with(|| (e.evidence.clone(), Vec::new()));
+        if rank(&e.evidence) > rank(&entry.0) {
+            entry.0 = e.evidence.clone();
+        }
+        entry.1.push(idx);
+    }
+    let mut items: Vec<ImpactItem> = owners
+        .into_iter()
+        .map(|(node, (evidence, edges))| {
+            let declaration = graph.nodes.get(&node);
+            ImpactItem {
+                key: node.canonical(),
+                evidence,
+                file: declaration
+                    .and_then(|n| n.file.as_ref())
+                    .map(|p| display_file(p, root)),
+                line: declaration.and_then(|n| n.span.map(|s| s.line)),
+                line_id: None,
+                speaker: None,
+                reasons: edges
+                    .into_iter()
+                    .map(|i| impact_link(graph, root, i))
+                    .collect(),
+            }
+        })
+        .collect();
+    items.sort_by(|a, b| a.key.cmp(&b.key));
+    items
 }
 fn rank(e: &Evidence) -> u8 {
     match e {
@@ -365,28 +525,37 @@ pub fn human(report: &ImpactReport) -> String {
         out.push_str(group);
         out.push('\n');
         for item in items {
-            out.push_str(&format!(
-                "  {} [{}]\n",
-                item.key,
-                evidence_name(&item.evidence)
-            ));
-            for r in &item.reasons {
-                if let Some(file) = &r.file {
-                    out.push_str(&format!("    - {}: {} ({}", r.edge, r.reason, file));
-                    if let Some(line) = r.line {
-                        out.push_str(&format!(":{line}"));
-                    }
-                    out.push_str(")\n");
-                } else {
-                    out.push_str(&format!("    - {}: {}\n", r.edge, r.reason));
-                }
-            }
+            push_item(&mut out, item);
+        }
+    }
+    if let Some(writers) = report.writers.as_ref().filter(|w| !w.is_empty()) {
+        out.push_str("writers\n");
+        for item in writers {
+            push_item(&mut out, item);
         }
     }
     if out.is_empty() {
         out.push_str("no affected items\n");
     }
     out
+}
+fn push_item(out: &mut String, item: &ImpactItem) {
+    out.push_str(&format!(
+        "  {} [{}]\n",
+        item.key,
+        evidence_name(&item.evidence)
+    ));
+    for r in &item.reasons {
+        if let Some(file) = &r.file {
+            out.push_str(&format!("    - {}: {} ({}", r.edge, r.reason, file));
+            if let Some(line) = r.line {
+                out.push_str(&format!(":{line}"));
+            }
+            out.push_str(")\n");
+        } else {
+            out.push_str(&format!("    - {}: {}\n", r.edge, r.reason));
+        }
+    }
 }
 fn evidence_name(e: &Evidence) -> &'static str {
     match e {

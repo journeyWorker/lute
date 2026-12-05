@@ -334,6 +334,37 @@ quests
 }
 ```
 
+씬 비트의 프런트매터 `when`도 번들 비트의 `when`처럼 따라갑니다. 상태 읽기(`reads`)와 `@def` 참조(`expands`)가 씬에 영향을 주며, 팩트 질의(`gates`)와 같습니다. 다른 `@def`를 확장하는 `@def`도 따라갑니다. `b`가 `"@a && …"`이면 `def:a`는 `def:b`와 `b`를 쓰는 모든 항목을 보고합니다.
+
+`state:` 대상은 프로젝트의 선언과 대조합니다. `per:` 패밀리(`state:run.seen`)는 멤버(`run.seen.ann`, `run.seen.bo`)를 포함하며 합집합을 보고합니다. 어느 문서도 선언하지 않은 경로는 `E-CLI-USAGE`(종료 코드 2)로 실패하고, 가까운 경로가 있으면 가장 가까운 선언 경로를 알려 줍니다. ``lute impact: `run.flg` is not a declared state path in this project — did you mean `run.flag`?``. `quest.<id>.state` 같은 엔진 소유 경로는 선언된 것으로 칩니다.
+
+`state:` 대상은 읽는 쪽과 별도로 **작성자(writers)**도 보고합니다. `::set`, 선택지의 `into=`, 플러그인 디렉티브가 선언한 `effects.writes`로 그 경로에 쓰는 씬, 비트, 퀘스트, 항목입니다. 샷이나 선택지 안의 쓰기는 그 씬에 귀속됩니다. 작성자는 별도의 `writers` 제목 아래에 각자의 `writes` 링크와 함께 나오며, 작성자는 읽는 쪽이 아니므로 그 경로를 읽지 않는 한 다른 그룹에 나오지 않습니다.
+
+```console
+$ lute impact --project . --node state:run.flag
+beats
+  scene:demo.reader [proven]
+    - reads: run.flag (scenes/reader.lute:6)
+disclosures
+  beat:demo.lore.direct [proven]
+    - reads: run.flag (lore/beats.lute:6)
+downstream
+  def:b [proven]
+    - reads: @a && run.flag (world.schema.yaml:9)
+lines
+  line:demo.lore.direct.narrator_0010 [proven]
+    - reads: run.flag (lore/beats.lute:6)
+    - contains: containing node contains line (lore/beats.lute:7)
+  line:demo.reader.narrator_0010 [proven]
+    - reads: run.flag (scenes/reader.lute:6)
+    - contains: scene contains line (scenes/reader.lute:11)
+writers
+  scene:demo.writer [proven]
+    - writes: run.flag = true (scenes/writer.lute:10)
+```
+
+`--json`에서 작성자는 `items`의 항목과 같은 형태의 최상위 `writers` 배열로 추가됩니다. `state:` 대상에는 비어 있어도 항상 있고 다른 대상에는 없으며, `target`, `root`, `items`는 바뀌지 않습니다.
+
 ## constraints
 
 ```console

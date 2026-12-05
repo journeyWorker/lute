@@ -61,7 +61,24 @@ fn add_document(g: &mut SemanticGraph, model: &ProjectModel, d: &ModelDocument, 
         );
         if let Some(beat) = &d.folded.typed.beat {
             if let Some(slot) = &beat.when {
-                for query in lute_check::deps::slot_dependencies(&slot.raw, slot.span).queries {
+                let deps = lute_check::deps::slot_dependencies(&slot.raw, slot.span);
+                for read in deps.reads {
+                    let evidence = if lute_check::cel_paths::is_engine_owned_path(&read.path) {
+                        Evidence::Unknown
+                    } else {
+                        Evidence::Proven
+                    };
+                    g.edge(
+                        NodeKey::new(NodeKind::State, read.path),
+                        scene.clone(),
+                        "reads",
+                        read.reason,
+                        Some(d.path.clone()),
+                        Some(read.span),
+                        evidence,
+                    );
+                }
+                for query in deps.queries {
                     let fk = fact_node(
                         &query.pattern.relation,
                         &query
@@ -78,6 +95,17 @@ fn add_document(g: &mut SemanticGraph, model: &ProjectModel, d: &ModelDocument, 
                         query.reason,
                         Some(d.path.clone()),
                         Some(query.span),
+                        Evidence::Proven,
+                    );
+                }
+                for used in deps.defs {
+                    g.edge(
+                        NodeKey::new(NodeKind::Def, used.name.clone()),
+                        scene.clone(),
+                        "expands",
+                        format!("@{}", used.name),
+                        Some(d.path.clone()),
+                        Some(used.span),
                         Evidence::Proven,
                     );
                 }
@@ -789,7 +817,8 @@ fn add_project_dependencies(g: &mut SemanticGraph, model: &ProjectModel) {
                 continue;
             }
             g.node(def.clone(), Some(path.clone()), Some(span));
-            for read in lute_check::deps::slot_dependencies(body, span).reads {
+            let deps = lute_check::deps::slot_dependencies(body, span);
+            for read in deps.reads {
                 let state = NodeKey::new(NodeKind::State, read.path);
                 g.edge(
                     state,
@@ -801,7 +830,7 @@ fn add_project_dependencies(g: &mut SemanticGraph, model: &ProjectModel) {
                     Evidence::Proven,
                 );
             }
-            for query in lute_check::deps::slot_dependencies(body, span).queries {
+            for query in deps.queries {
                 let terms = query
                     .pattern
                     .args
@@ -813,6 +842,17 @@ fn add_project_dependencies(g: &mut SemanticGraph, model: &ProjectModel) {
                     def.clone(),
                     "queries",
                     query.reason,
+                    Some(path.clone()),
+                    Some(span),
+                    Evidence::Proven,
+                );
+            }
+            for used in deps.defs {
+                g.edge(
+                    NodeKey::new(NodeKind::Def, used.name.clone()),
+                    def.clone(),
+                    "expands",
+                    format!("@{}", used.name),
                     Some(path.clone()),
                     Some(span),
                     Evidence::Proven,

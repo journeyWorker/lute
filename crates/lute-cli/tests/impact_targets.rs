@@ -163,3 +163,183 @@ fn malformed_impact_targets_are_usage_errors() {
         assert!(combined.contains("lute impact"), "{target:?}: {combined}");
     }
 }
+
+/// The repro project shared by #249–#252: a scene beat reading state, a def
+/// that expands a def, a scene writing flat, family and `into=` state, and
+/// bundle beats reading the same state.
+fn dogfood_fixture(tag: &str) -> lute_scratch::ScratchDir {
+    let dir = lute_scratch::ScratchDir::named(tag);
+    write(
+        &dir,
+        "lute.project.yaml",
+        "defaultProfile: core\nprofiles:\n  core: { plugins: {} }\ndefaults:\n  uses: [world.schema.yaml]\n",
+    );
+    write(
+        &dir,
+        "world.schema.yaml",
+        "entities:\n  person: { members: [ann, bo] }\nstate:\n  run.flag: { type: bool, default: false }\n  run.n: { type: int, default: 0 }\n  run.seen: { type: int, default: 0, per: person }\ndefs:\n  a: \"run.n > 0\"\n  b: \"@a && run.flag\"\n",
+    );
+    write(
+        &dir,
+        "scenes/reader.lute",
+        "---\nkind: scene\nid: demo.reader\non: go\nonce: false\nwhen: \"run.flag\"\n---\n\n## Reader\n\n@narrator: reads run.flag in its when.\n",
+    );
+    write(
+        &dir,
+        "scenes/defreader.lute",
+        "---\nkind: scene\nid: demo.defreader\non: go\nonce: false\nwhen: \"@a\"\n---\n\n## Def reader\n\n@narrator: expands @a in its when.\n",
+    );
+    write(
+        &dir,
+        "scenes/writer.lute",
+        "---\nkind: scene\nid: demo.writer\non: go\nonce: false\n---\n\n## Writer\n\n::set{run.flag = true}\n::set{run.seen.ann += 1}\n<branch id=\"pick\">\n  <choice id=\"big\" text=\"Big\" into=\"run.n\" value=\"3\">\n    @narrator: big.\n  </choice>\n  <choice id=\"small\" text=\"Small\">\n    @narrator: small.\n  </choice>\n</branch>\n",
+    );
+    write(
+        &dir,
+        "lore/beats.lute",
+        "---\nkind: lore\nid: demo.lore\n---\n\n<beat id=\"direct\" on=\"go\" once=\"false\" when=\"run.flag\">\n  @narrator: bundle beat, reads run.flag directly.\n</beat>\n\n<beat id=\"viaDef\" on=\"go\" once=\"false\" when=\"@b\">\n  @narrator: bundle beat, reads run.n through @b, which expands @a.\n</beat>\n\n<beat id=\"family\" on=\"go\" once=\"false\" when=\"run.seen.ann > 0\">\n  @narrator: bundle beat, reads one member of the run.seen family.\n</beat>\n",
+    );
+    dir
+}
+
+fn report(dir: &Path, target: &str) -> Value {
+    let output = run(dir, target);
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "{target}: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    serde_json::from_slice(&output.stdout).unwrap()
+}
+
+/// The key of every item in `group` (`writers` reads the report's writers).
+fn keys(report: &Value, group: &str) -> Vec<String> {
+    let rows = if group == "writers" {
+        &report["writers"]
+    } else {
+        &report["items"][group]
+    };
+    rows.as_array()
+        .unwrap_or_else(|| panic!("no `{group}` in {report}"))
+        .iter()
+        .map(|row| row["key"].as_str().unwrap().to_string())
+        .collect()
+}
+
+fn item<'a>(report: &'a Value, group: &str, key: &str) -> &'a Value {
+    let rows = if group == "writers" {
+        &report["writers"]
+    } else {
+        &report["items"][group]
+    };
+    rows.as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["key"] == key)
+        .unwrap_or_else(|| panic!("{key} not in {group}: {report}"))
+}
+
+/// #249: a scene beat's frontmatter `when` is followed for state reads and
+/// `@def` references, as a bundle beat's is.
+#[test]
+fn scene_beat_when_reads_state_and_expands_defs() {
+    let dir = dogfood_fixture("impact-scene-when");
+    let flag = report(&dir, "state:run.flag");
+    let reader = item(&flag, "beats", "scene:demo.reader");
+    assert_eq!(reader["reasons"][0]["edge"], "reads", "{reader}");
+    assert_eq!(reader["reasons"][0]["reason"], "run.flag", "{reader}");
+    assert_eq!(
+        reader["reasons"][0]["file"], "scenes/reader.lute",
+        "{reader}"
+    );
+    let def = report(&dir, "def:a");
+    assert!(
+        keys(&def, "beats").contains(&"scene:demo.defreader".to_string()),
+        "{def}"
+    );
+}
+
+/// #250: a def that expands another def, and what uses it, are affected.
+#[test]
+fn def_that_expands_a_def_is_followed() {
+    let dir = dogfood_fixture("impact-def-def");
+    let a = report(&dir, "def:a");
+    assert_eq!(keys(&a, "downstream"), ["def:b"], "{a}");
+    assert!(
+        keys(&a, "disclosures").contains(&"beat:demo.lore.viaDef".to_string()),
+        "{a}"
+    );
+    let n = report(&dir, "state:run.n");
+    assert_eq!(keys(&n, "downstream"), ["def:a", "def:b"], "{n}");
+    assert!(
+        keys(&n, "disclosures").contains(&"beat:demo.lore.viaDef".to_string()),
+        "{n}"
+    );
+}
+
+/// #251: the writers of a state path are reported apart from its readers,
+/// resolved from the shot or choice holding the write up to the scene.
+#[test]
+fn state_target_reports_its_writers_separately() {
+    let dir = dogfood_fixture("impact-writers");
+    let flag = report(&dir, "state:run.flag");
+    assert_eq!(keys(&flag, "writers"), ["scene:demo.writer"], "{flag}");
+    let writer = item(&flag, "writers", "scene:demo.writer");
+    assert_eq!(writer["reasons"][0]["edge"], "writes", "{writer}");
+    assert_eq!(writer["file"], "scenes/writer.lute", "{writer}");
+    for group in ["beats", "disclosures", "downstream"] {
+        assert!(
+            !keys(&flag, group).contains(&"scene:demo.writer".to_string()),
+            "a writer is not a reader: {flag}"
+        );
+    }
+    let n = report(&dir, "state:run.n");
+    assert_eq!(keys(&n, "writers"), ["scene:demo.writer"], "{n}");
+    let human = Command::new(BIN)
+        .args([
+            "impact",
+            "--project",
+            dir.to_str().unwrap(),
+            "--node",
+            "state:run.flag",
+        ])
+        .output()
+        .unwrap();
+    let text = String::from_utf8(human.stdout).unwrap();
+    assert!(
+        text.contains("writers\n  scene:demo.writer [proven]\n    - writes:"),
+        "{text}"
+    );
+    let scene = report(&dir, "scene:demo.reader");
+    assert!(scene.get("writers").is_none(), "{scene}");
+}
+
+/// #252: a `per:` family covers its members; an undeclared path is a usage
+/// error with a did-you-mean.
+#[test]
+fn state_family_covers_members_and_undeclared_path_is_a_usage_error() {
+    let dir = dogfood_fixture("impact-family");
+    let family = report(&dir, "state:run.seen");
+    assert!(
+        keys(&family, "disclosures").contains(&"beat:demo.lore.family".to_string()),
+        "{family}"
+    );
+    assert_eq!(keys(&family, "writers"), ["scene:demo.writer"], "{family}");
+    for (target, hint) in [
+        ("state:run.typo", None),
+        ("state:run.flg", Some("did you mean `run.flag`?")),
+        ("state:run.sen", Some("did you mean `run.seen`?")),
+    ] {
+        let output = run(&dir, target);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert_eq!(output.status.code(), Some(2), "{target}: {stderr}");
+        assert!(
+            stderr.contains("is not a declared state path in this project"),
+            "{target}: {stderr}"
+        );
+        if let Some(hint) = hint {
+            assert!(stderr.contains(hint), "{target}: {stderr}");
+        }
+    }
+}

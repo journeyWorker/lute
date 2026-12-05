@@ -196,6 +196,7 @@ fn walk_nodes(nodes: &[Node], out: &mut DependencyFeed) {
                 scan_attrs(&b.attrs, out);
                 for choice in &b.choices {
                     scan_attrs(&choice.attrs, out);
+                    scan_choice_into(&choice.attrs, out);
                     scan_slot(choice.when.as_ref(), out);
                     walk_nodes(&choice.body, out);
                 }
@@ -204,6 +205,7 @@ fn walk_nodes(nodes: &[Node], out: &mut DependencyFeed) {
                 scan_attrs(&h.attrs, out);
                 for choice in &h.choices {
                     scan_attrs(&choice.attrs, out);
+                    scan_choice_into(&choice.attrs, out);
                     scan_slot(choice.when.as_ref(), out);
                     walk_nodes(&choice.body, out);
                 }
@@ -264,6 +266,20 @@ fn walk_nodes(nodes: &[Node], out: &mut DependencyFeed) {
                 scan_slot(on.when.as_ref(), out);
                 walk_nodes(&on.body, out);
             }
+        }
+    }
+}
+
+/// A choice's `into="run.<path>"` records the picked value at that path: a
+/// state write, owned by the choice.
+fn scan_choice_into(attrs: &[Attr], out: &mut DependencyFeed) {
+    for attr in attrs.iter().filter(|a| a.key == "into") {
+        if let AttrValue::Str(path) = &attr.value {
+            out.writes.push(StateWrite {
+                path: path.clone(),
+                span: attr.span,
+                reason: format!("into=\"{path}\""),
+            });
         }
     }
 }
