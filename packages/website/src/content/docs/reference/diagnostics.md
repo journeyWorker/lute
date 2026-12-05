@@ -796,7 +796,7 @@ Spec: [dsl §7.6](/spec/)
 
 ### E-INTO-TARGET
 
-A `<choice>`'s `into=` attribute is missing, is not a `run.<path>` string literal, or names a bare `run` or non-`run.*` path.
+A `<choice>`'s `into=` attribute is missing, is not a `run.<path>` string literal, or names a bare `run` or non-`run.*` path. To record a `user.*` value from a choice, write `::set{user.x = …}` in the arm.
 
 Spec: [dsl 0.6.0 §2.2](https://github.com/journeyWorker/lute/blob/main/docs/proposals/scenario-dsl/0.6.0.md)
 

@@ -102,7 +102,7 @@ entities:
 
 ### 엔터티마다 하나의 경로: `per:`
 
-동료의 호감도처럼 그룹의 각 멤버에 대해 유지하는 숫자는 멤버마다 한 줄씩 작성하는 대신 **`per:`**가 있는 하나의 `int` 또는 `double` 선언으로 지정합니다(dsl 0.24.0 §3).
+동료의 호감도처럼 그룹의 각 멤버에 대해 유지하는 값은 멤버마다 한 줄씩 작성하는 대신 **`per:`**가 있는 하나의 선언으로 지정합니다(dsl 0.24.0 §3). 스칼라 타입이면 모두 쓸 수 있습니다: `int`, `double`, `bool`, `string`, `enum`, `{ domain: … }` 타입(예: `run.mood: { type: { domain: mood }, default: calm, per: companion }`). 아래 예시는 `int`를 사용합니다.
 
 ```yaml
 state:
