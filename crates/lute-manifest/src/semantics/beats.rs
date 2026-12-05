@@ -52,6 +52,19 @@ pub fn selection_order(keys: &[(&str, i64, Option<&[String]>)]) -> Vec<usize> {
     out
 }
 
+/// Whether [`selection_order`] ranks two beats of one occasion, given as
+/// `(priority, kind members)`, by project order alone: equal priority, both
+/// kind beats or neither, and neither kind's members strictly inside the
+/// other's. The tie `W-BEAT-PRIORITY-TIE` warns of and `lute play` marks.
+pub fn ranked_by_project_order(a: (i64, Option<&[String]>), b: (i64, Option<&[String]>)) -> bool {
+    a.0 == b.0
+        && match (a.1, b.1) {
+            (None, None) => true,
+            (Some(x), Some(y)) => !strict_subset(x, y) && !strict_subset(y, x),
+            _ => false,
+        }
+}
+
 /// `items` permuted into `order` (a permutation of its indices).
 pub fn reorder<T>(items: Vec<T>, order: &[usize]) -> Vec<T> {
     let mut slots: Vec<Option<T>> = items.into_iter().map(Some).collect();

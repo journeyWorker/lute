@@ -248,6 +248,7 @@ impl<'p, 'd, F: WalkDriver> Session<'p, 'd, F> {
                     super::seam::Closed::Terminal(_) => "the game is over",
                     super::seam::Closed::Unknown(_) => "undecided",
                 }),
+                tied_with: Vec::new(),
             };
             let halt = super::seam::refusal(n, occasion, target.as_deref(), &why, self.project);
             return (body, Vec::new(), Some(halt));

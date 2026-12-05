@@ -213,6 +213,35 @@ fn a_priority_tie_falls_back_to_index_order() {
     assert_eq!(candidate(&v, 1, "meg.a")["eligible"], true);
     assert_eq!(candidate(&v, 1, "meg.b")["eligible"], true);
     assert_eq!(winner(&v, 1), Some("meg.a"));
+    assert_eq!(v["steps"][0]["tiedWith"], serde_json::json!(["meg.b"]));
+}
+
+#[test]
+fn the_transcript_marks_a_winner_picked_by_file_order() {
+    let out = play_in(
+        &fixture(),
+        "tie-marker",
+        "steps:\n  - occasion: talk\n    target: npc.meg\n",
+        false,
+    );
+    assert!(
+        stdout(&out)
+            .contains("  → meg.a  (tie: won by file order over meg.b; W-BEAT-PRIORITY-TIE)\n"),
+        "{}",
+        stdout(&out)
+    );
+}
+
+#[test]
+fn a_winner_that_outranks_the_rest_carries_no_tie_marker() {
+    // `hub.welcome` (priority 10) beats `hub.idle` (0) at step 2.
+    let script = "steps:\n  - occasion: hubVisit\n  - occasion: hubVisit\n";
+    let human = stdout(&play_in(&fixture(), "no-tie-human", script, false));
+    assert!(human.contains("  → hub.welcome\n"), "{human}");
+    assert!(!human.contains("tie:"), "{human}");
+    let v = play_json("no-tie-json", script, 0);
+    assert_eq!(winner(&v, 2), Some("hub.welcome"));
+    assert!(v["steps"][1].get("tiedWith").is_none(), "{v}");
 }
 
 #[test]
