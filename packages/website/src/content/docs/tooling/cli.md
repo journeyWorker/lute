@@ -351,6 +351,37 @@ quests
 }
 ```
 
+A scene beat's frontmatter `when` is followed like a bundle beat's: its state reads (`reads`) and `@def` references (`expands`) affect the scene, as its fact queries (`gates`) do. A `@def` that expands another `@def` is followed too: `def:a` reports `def:b` when `b` is `"@a && …"`, and everything that uses `b`.
+
+A `state:` target is checked against the project's declarations. A `per:` family (`state:run.seen`) covers its members (`run.seen.ann`, `run.seen.bo`) and reports the union. A path no document declares fails with `E-CLI-USAGE` (exit 2) and, when one is close, the nearest declared path: ``lute impact: `run.flg` is not a declared state path in this project — did you mean `run.flag`?``. Engine-owned paths such as `quest.<id>.state` count as declared.
+
+A `state:` target also reports its **writers**, apart from its readers: the scenes, beats, quests and entries that write it with `::set`, a choice's `into=`, or a plugin directive's declared `effects.writes`. A write inside a shot or a choice is reported on its scene. Writers are listed under their own `writers` heading, each with its `writes` links; a writer is not a reader, so it is not in the other groups unless it also reads the path:
+
+```console
+$ lute impact --project . --node state:run.flag
+beats
+  scene:demo.reader [proven]
+    - reads: run.flag (scenes/reader.lute:6)
+disclosures
+  beat:demo.lore.direct [proven]
+    - reads: run.flag (lore/beats.lute:6)
+downstream
+  def:b [proven]
+    - reads: @a && run.flag (world.schema.yaml:9)
+lines
+  line:demo.lore.direct.narrator_0010 [proven]
+    - reads: run.flag (lore/beats.lute:6)
+    - contains: containing node contains line (lore/beats.lute:7)
+  line:demo.reader.narrator_0010 [proven]
+    - reads: run.flag (scenes/reader.lute:6)
+    - contains: scene contains line (scenes/reader.lute:11)
+writers
+  scene:demo.writer [proven]
+    - writes: run.flag = true (scenes/writer.lute:10)
+```
+
+In `--json` the writers are an additional top-level `writers` array of the same item shape as the entries of `items`. It is present, possibly empty, for `state:` targets and absent for every other target; `target`, `root` and `items` are unchanged.
+
 ## constraints
 
 ```console
