@@ -115,6 +115,7 @@ export class ChoiceMenu {
       return Effect.gen(function* () {
         yield* self.reset
         self.target.visible = true
+        self.target.eventMode = "static"
         self.enter()
         const options: ChoiceOption[] = choice.options
           .filter((option) => option.verdict !== "spent")
@@ -183,6 +184,7 @@ export class ChoiceMenu {
     this.deferred = undefined
     if (!this.target.visible || this.leaving) return
     this.leaving = true
+    this.target.eventMode = "none"
     Effect.runSync(this.world.cancel(this.target))
     const motion = uiMotion()
     launch(this.world, this.target, vanish(this.target, { duration: motion.exit, slide: motion.slide, restY: 0, onGone: this.empty }))
@@ -202,7 +204,7 @@ export class ChoiceMenu {
   }
 
   private readonly keydown = (event: KeyboardEvent): void => {
-    if (!this.target.visible) return
+    if (!this.target.visible || this.leaving) return
     const key = event.key === "ArrowUp" ? "up" : event.key === "ArrowDown" ? "down" : event.key === "Enter" ? "enter" : event.key
     const result = navigateChoice(this.navigation, key)
     if (typeof result === "string") this.resolveChoice?.(result)

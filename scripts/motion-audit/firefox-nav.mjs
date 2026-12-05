@@ -46,19 +46,32 @@ const TRACE = () => {
     sessionStorage.setItem(key, JSON.stringify(old.concat(samples.splice(0))))
   }
   const tick = () => {
-    samples.push([Math.round(performance.timeOrigin + performance.now()), Number(getComputedStyle(root).opacity)])
+    samples.push([Math.round(performance.timeOrigin + performance.now()), Number(getComputedStyle(root).opacity), location.pathname])
     requestAnimationFrame(tick)
   }
-  tick()
+  // The first sample is taken in an animation frame: before then the page has not had a chance to paint.
+  requestAnimationFrame(tick)
   setInterval(flush, 40)
   addEventListener("pagehide", flush)
 }
 
-const steps = (trace, clickAt) => {
+const steps = (trace, clickAt, fromPath) => {
   const after = trace.filter(([at]) => at >= clickAt)
   const values = after.map(([, opacity]) => opacity)
   const fading = after.filter(([, opacity]) => opacity < 1 && opacity > 0)
-  return { samples: after.length, distinctOpacities: [...new Set(values.map((v) => Number(v.toFixed(2))))].length, intermediate: fading.length, first: after[0]?.[0] - clickAt, series: after.map(([at, opacity]) => [at - clickAt, Number(opacity.toFixed(3))]) }
+  // The new page's own samples: the first one must already be transparent, and
+  // none may be fully opaque before its fade has begun.
+  const arrived = after.filter(([, , path]) => path !== fromPath)
+  const firstFade = arrived.findIndex(([, opacity]) => opacity < 1)
+  return {
+    samples: after.length,
+    distinctOpacities: [...new Set(values.map((v) => Number(v.toFixed(2))))].length,
+    intermediate: fading.length,
+    first: after[0]?.[0] - clickAt,
+    arrivalFirstOpacity: arrived[0]?.[1],
+    arrivalOpaqueBeforeFade: firstFade === -1 ? arrived.length : firstFade,
+    series: after.map(([at, opacity, path]) => [at - clickAt, Number(opacity.toFixed(3)), path])
+  }
 }
 
 const browser = await firefox.launch()
@@ -107,7 +120,7 @@ try {
       rmSync(all, { recursive: true, force: true })
       writeFileSync(join(dir, "capture.json"), `${JSON.stringify({ name, element: `Firefox: ${step.element}${reduced ? " (prefers-reduced-motion)" : ""}`, frames }, null, 2)}\n`)
 
-      const summary = { name, reducedMotion: reduced, backOpacity, ...steps(trace, clickAt) }
+      const summary = { name, reducedMotion: reduced, backOpacity, ...steps(trace, clickAt, new URL(step.from, base).pathname) }
       const { series, ...short } = summary
       writeFileSync(join(dir, "opacity-trace.json"), `${JSON.stringify(summary, null, 2)}\n`)
       report.push(short)

@@ -64,6 +64,20 @@ describe("ChoiceMenu browser scene", () => {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "3" }))
     await expect(result).resolves.toBe("third")
   })
+  it("takes no input while it leaves, and takes it again when shown again", async () => {
+    // Behaviours that never end: the exit stays in flight.
+    const entity = new ChoiceMenu(new Container(), theme, { ...instantWorld(), run: () => Effect.never })
+    const first = Effect.runPromise(entity.show(menu, Stream.empty))
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "1" }))
+    await expect(first).resolves.toBe("first")
+    expect(entity.target.visible).toBe(true)
+    expect(entity.target.eventMode).toBe("none")
+    const second = Effect.runPromise(entity.show(menu, Stream.empty))
+    expect(entity.target.eventMode).toBe("static")
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "3" }))
+    await expect(second).resolves.toBe("third")
+  })
+
   it("selects by keyboard and ignores disabled options", async () => {
     const menuEntity = new ChoiceMenu(new Container(), theme, instantWorld())
     const result = Effect.runPromise(menuEntity.show(menu, Stream.make(10, 3)))

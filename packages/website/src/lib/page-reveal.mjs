@@ -43,22 +43,39 @@ function pageMotion() {
     return;
   }
 
-  // Arrival. The tokens are not loaded while <head> is still being read, so
-  // start on the fallback duration and correct it once styles are in.
-  var arriving = fadeIn();
-  document.addEventListener("DOMContentLoaded", function () {
-    if (arriving.playState === "running") {
-      arriving.effect.updateTiming({
-        duration: ms("--motion-enter", 240),
-        easing: token("--motion-ease-out", "ease-out")
-      });
-    }
-  });
+  // Arrival. An animation only takes hold on the next frame, and the first
+  // paint can come before that: the page is first made transparent right
+  // here, before anything is drawn, and the fade then runs over that. Every
+  // way out (finished, cancelled, a failure, a hard timeout) puts opacity
+  // back, so a page can never stay invisible. Without scripting none of this
+  // runs and the page is simply shown.
+  // The tokens are not loaded while <head> is still being read, so the fade
+  // starts on the fallback duration and is corrected once styles are in.
+  var arriving;
+  var visible = function () { root.style.opacity = ""; };
+  try {
+    root.style.opacity = "0";
+    arriving = fadeIn();
+    arriving.addEventListener("finish", visible);
+    arriving.addEventListener("cancel", visible);
+    setTimeout(visible, 1500);
+    document.addEventListener("DOMContentLoaded", function () {
+      if (arriving.playState === "running") {
+        arriving.effect.updateTiming({
+          duration: ms("--motion-enter", 240),
+          easing: token("--motion-ease-out", "ease-out")
+        });
+      }
+    });
+  } catch (error) {
+    visible();
+  }
 
   // Back and forward restore the page as it was left: show it, not the fade.
   addEventListener("pageshow", function (event) {
     if (!event.persisted) return;
     leaving = false;
+    visible();
     root.getAnimations().forEach(function (animation) { animation.cancel(); });
   });
 
