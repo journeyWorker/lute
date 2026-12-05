@@ -788,6 +788,39 @@ pub fn presented(select: OccasionSelect, cands: &[Candidate]) -> Vec<usize> {
     }
 }
 
+/// The other beats a `select: first` winner tied with: the eligible, non-`also`
+/// candidates after it that [`lute_manifest::semantics::beats::selection_order`]
+/// ranks by project order alone (same priority and specificity), each id once.
+/// Empty when nothing won or the winner won on rank. `cands` are in selection
+/// order ([`eligible_at`]).
+pub fn tied_with(p: &ExecProject, cands: &[Candidate]) -> Vec<String> {
+    let eligible = |c: &Candidate| !c.also && matches!(c.verdict, Verdict::Eligible);
+    let Some(w) = cands.iter().position(eligible) else {
+        return Vec::new();
+    };
+    let key = |c: &Candidate| {
+        let members = p
+            .index
+            .beats
+            .iter()
+            .find(|b| b.id == c.id && b.document == c.document && b.kind == c.kind)
+            .and_then(|b| b.target_kind.as_ref())
+            .map(|k| k.members.as_slice());
+        (c.priority, members)
+    };
+    let winner = key(&cands[w]);
+    let mut out: Vec<String> = Vec::new();
+    for c in cands[w + 1..].iter().filter(|c| eligible(c)) {
+        if c.id != cands[w].id
+            && !out.contains(&c.id)
+            && lute_manifest::semantics::beats::ranked_by_project_order(winner, key(c))
+        {
+            out.push(c.id.clone());
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod wire_tests {
     use super::*;

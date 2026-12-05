@@ -216,6 +216,7 @@ fn render_occasion_json(o: &mut serde_json::Map<String, Json>, body: &StepBody) 
         presented,
         judged,
         not_raised,
+        tied_with,
         ..
     } = body
     else {
@@ -281,6 +282,11 @@ fn render_occasion_json(o: &mut serde_json::Map<String, Json>, body: &StepBody) 
     }
     o.insert("candidates".into(), Json::Array(cands));
     o.insert("winner".into(), json!(winner));
+    // A `select: first` winner that won by file order over equal-ranked
+    // eligible beats (`W-BEAT-PRIORITY-TIE`); absent when it won on rank.
+    if !tied_with.is_empty() {
+        o.insert("tiedWith".into(), json!(tied_with));
+    }
     // `presented` is the first presentation (the 0.22 shape); every later one
     // — a winner's `also` riders, the rest of a `select: sequence` — follows
     // in `then`, in order (dsl 0.23.0 §3). A beat's declared clock movement

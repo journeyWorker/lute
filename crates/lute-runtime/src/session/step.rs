@@ -8,7 +8,8 @@ use serde_json::{json, Value as Json};
 
 use super::advance::{DayRaise, Played};
 use super::eligibility::{
-    candidates, deciding_unknown, kind_label, presented, rejudge, Candidate, RaiseSeam, Verdict,
+    candidates, deciding_unknown, kind_label, presented, rejudge, tied_with, Candidate, RaiseSeam,
+    Verdict,
 };
 use super::lifecycle::{advance_quests, raise, run_deferred_handlers, QuestAdvance, Raise};
 use super::present::{present_with_choose, Presented};
@@ -53,6 +54,10 @@ pub enum StepBody {
         /// a few words (`gate false`, `the game is over`, `undecided`);
         /// the step then has no candidates. `None` for a raise made.
         not_raised: Option<&'static str>,
+        /// A `select: first` winner's project-order ties: the other eligible
+        /// beats it outranked by file order alone (`W-BEAT-PRIORITY-TIE`,
+        /// `eligibility::tied_with`). Empty when it won on rank, or `pick:` chose it.
+        tied_with: Vec<String>,
     },
     /// `writes`: the long form's seed records; `reset_quests`/`prev_run`:
     /// [`NewRunReport`].
@@ -210,6 +215,7 @@ pub fn run_occasion<F: super::WalkDriver>(
                 presented: Vec::new(),
                 judged,
                 not_raised: None,
+                tied_with: Vec::new(),
             };
             return (body, quests, s);
         }
@@ -360,6 +366,11 @@ pub fn run_occasion<F: super::WalkDriver>(
     }
     // A step that halted before its raise defers nothing past itself.
     w.defer_by = None;
+    let tied = if select == OccasionSelect::First && pick.is_none() && winner.is_some() {
+        tied_with(p, &cands)
+    } else {
+        Vec::new()
+    };
     let body = StepBody::Occasion {
         occasion: occasion.clone(),
         target: target.clone(),
@@ -371,6 +382,7 @@ pub fn run_occasion<F: super::WalkDriver>(
         presented: presented_beats,
         judged,
         not_raised: None,
+        tied_with: tied,
     };
     (body, quests, stop)
 }

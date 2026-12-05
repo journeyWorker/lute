@@ -797,6 +797,7 @@ fn render_occasion_human(
         presented,
         judged,
         not_raised,
+        tied_with,
     } = body
     else {
         return;
@@ -917,6 +918,10 @@ fn render_occasion_human(
                     }
                 }
             }
+            (_, Some(id), _) if !tied_with.is_empty() => out.push_str(&format!(
+                "  → {id}  (tie: won by file order over {}; W-BEAT-PRIORITY-TIE)\n",
+                tied_with.join(", ")
+            )),
             (_, Some(id), _) => out.push_str(&format!("  → {id}\n")),
             (_, None, Some(Pick::Pass)) => {
                 out.push_str("  → (pick: none — the list closes; nothing presented)\n");
