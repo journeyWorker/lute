@@ -1385,3 +1385,20 @@ field or meaning change. `luteVersion`, `irVersion`, `eventVersion` and
 and bodies, `bindingsVersion` and saves stay `"0.53"`, and engines and hosts
 gated on `0.53` need no gate change. See the
 [`0.53.1` proposal](proposals/scenario-dsl/0.53.1.md).
+
+**`0.53.2` aligns every visible axis at `0.53.2`, a patch on the `0.53`
+line; the toolchain earns it.** The checker enforces the existing spec more
+completely: `<choice into=>` on an engine-owned path is
+`E-ENGINE-OWNED-WRITE` (dsl 0.6.0 §2 makes `into=` a `::set`), and a path
+typed `{ domain: K }` is read by the exclusivity proof, so complementary
+`when`s no longer raise `W-BEAT-PRIORITY-TIE`. `lute impact` reports a state
+path's writers, follows scene-beat `when` and def nesting and rejects an
+undeclared `state:` target; `lute play` marks a `select: first` winner picked
+by file order (`tiedWith`). The website and the web player stop showing and
+hiding anything in a single frame. The language has no spec text change
+(its enforcement is corrected), and the IR, Event and snapshot are
+stamp-only: no field or meaning change. `luteVersion`, `irVersion`,
+`eventVersion` and `snapshotVersion` read `0.53.2`; the `-0.53` schema files
+keep their names and bodies, `bindingsVersion` and saves stay `"0.53"`, and
+engines and hosts gated on `0.53` need no gate change. See the
+[`0.53.2` proposal](proposals/scenario-dsl/0.53.2.md).
