@@ -10,13 +10,13 @@ change bumps which, and states the pre-1.0 breaking-change policy.
 
 | Axis | Where it lives | Current | What a bump means |
 |---|---|---|---|
-| **Toolchain** | Cargo workspace version (`CARGO_PKG_VERSION`); `lute version` | `0.53.1` | A release of the CLI, checker, compiler, and LSP shipping together, and the npm launcher that distributes them. Tracked in [`CHANGELOG.md`](../CHANGELOG.md). |
-| **Language** | [`lute_check::LUTE_LANG_VERSION`](../crates/lute-check/src/lib.rs); `luteVersion:` frontmatter | `0.53.1` | A change to the grammar or static semantics the checker enforces. History is the versioned spec stack under [`docs/proposals/scenario-dsl/`](proposals/scenario-dsl/). |
-| **IR** | `irVersion` field of every compiled artifact ([`lute_compile::LUTE_IR_VERSION`](../crates/lute-compile/src/lib.rs)) | `0.53.1` | A change to the compiled JSON artifact schema ([`schemas/lute-ir-0.53.schema.json`](../schemas/lute-ir-0.53.schema.json)). Before 1.0, consuming engines gate on exact major.minor; from 1.0, they gate on MAJOR only. |
-| **Event** | `eventVersion` in runtime outputs; `snapshotVersion` in snapshots | `0.53.1` | A change to the runtime input, output or snapshot JSON ([event contract](runtime/event-contract.md), [`schemas/lute-events-0.53.schema.json`](../schemas/lute-events-0.53.schema.json), [`schemas/lute-snapshot-0.53.schema.json`](../schemas/lute-snapshot-0.53.schema.json)). Before 1.0, hosts gate on exact major.minor. |
+| **Toolchain** | Cargo workspace version (`CARGO_PKG_VERSION`); `lute version` | `0.53.2` | A release of the CLI, checker, compiler, and LSP shipping together, and the npm launcher that distributes them. Tracked in [`CHANGELOG.md`](../CHANGELOG.md). |
+| **Language** | [`lute_check::LUTE_LANG_VERSION`](../crates/lute-check/src/lib.rs); `luteVersion:` frontmatter | `0.53.2` | A change to the grammar or static semantics the checker enforces. History is the versioned spec stack under [`docs/proposals/scenario-dsl/`](proposals/scenario-dsl/). |
+| **IR** | `irVersion` field of every compiled artifact ([`lute_compile::LUTE_IR_VERSION`](../crates/lute-compile/src/lib.rs)) | `0.53.2` | A change to the compiled JSON artifact schema ([`schemas/lute-ir-0.53.schema.json`](../schemas/lute-ir-0.53.schema.json)). Before 1.0, consuming engines gate on exact major.minor; from 1.0, they gate on MAJOR only. |
+| **Event** | `eventVersion` in runtime outputs; `snapshotVersion` in snapshots | `0.53.2` | A change to the runtime input, output or snapshot JSON ([event contract](runtime/event-contract.md), [`schemas/lute-events-0.53.schema.json`](../schemas/lute-events-0.53.schema.json), [`schemas/lute-snapshot-0.53.schema.json`](../schemas/lute-snapshot-0.53.schema.json)). Before 1.0, hosts gate on exact major.minor. |
 | **Capability** | `capabilityVersion` in resolved provider/plugin snapshots | — | A change to the built-in `lute.core` capability surface (directives, state shapes, providers, bridge signatures) a document resolves against. |
 | **Plugin** | each plugin manifest's own version | — | A change to a specific plugin's declared capabilities, independent of core. |
-| **Player packages** | [`packages/player`](../packages/player) and [`packages/player-web`](../packages/player-web) | `0.53.1` | Renderer-free core and browser player released in lockstep with the toolchain; their public contracts are documented under [`packages/website/src/content/docs/player/`](../packages/website/src/content/docs/player/). |
+| **Player packages** | [`packages/player`](../packages/player) and [`packages/player-web`](../packages/player-web) | `0.53.2` | Renderer-free core and browser player released in lockstep with the toolchain; their public contracts are documented under [`packages/website/src/content/docs/player/`](../packages/website/src/content/docs/player/). |
 
 
 The axes are **independent in meaning**: a toolchain release need not advance
@@ -1385,3 +1385,20 @@ field or meaning change. `luteVersion`, `irVersion`, `eventVersion` and
 and bodies, `bindingsVersion` and saves stay `"0.53"`, and engines and hosts
 gated on `0.53` need no gate change. See the
 [`0.53.1` proposal](proposals/scenario-dsl/0.53.1.md).
+
+**`0.53.2` aligns every visible axis at `0.53.2`, a patch on the `0.53`
+line; the toolchain earns it.** The checker enforces the existing spec more
+completely: `<choice into=>` on an engine-owned path is
+`E-ENGINE-OWNED-WRITE` (dsl 0.6.0 §2 makes `into=` a `::set`), and a path
+typed `{ domain: K }` is read by the exclusivity proof, so complementary
+`when`s no longer raise `W-BEAT-PRIORITY-TIE`. `lute impact` reports a state
+path's writers, follows scene-beat `when` and def nesting and rejects an
+undeclared `state:` target; `lute play` marks a `select: first` winner picked
+by file order (`tiedWith`). The website and the web player stop showing and
+hiding anything in a single frame. The language has no spec text change
+(its enforcement is corrected), and the IR, Event and snapshot are
+stamp-only: no field or meaning change. `luteVersion`, `irVersion`,
+`eventVersion` and `snapshotVersion` read `0.53.2`; the `-0.53` schema files
+keep their names and bodies, `bindingsVersion` and saves stay `"0.53"`, and
+engines and hosts gated on `0.53` need no gate change. See the
+[`0.53.2` proposal](proposals/scenario-dsl/0.53.2.md).

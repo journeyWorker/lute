@@ -8,11 +8,11 @@ Lute tracks three independent version axes; this file covers only the first:
 - **Toolchain** — this changelog. The version of the CLI, checker, compiler,
   LSP, and npm launcher that ship together, stamped from the Cargo workspace
   (`CARGO_PKG_VERSION`) and printed by `lute version`.
-- **Language** — currently `0.53.1`, the grammar and semantics the checker
+- **Language** — currently `0.53.2`, the grammar and semantics the checker
   enforces. Its history lives in the versioned spec stack under
   [`docs/proposals/scenario-dsl/`](docs/proposals/scenario-dsl), not here.
 - **IR** — the compiled JSON artifact schema, stamped as `irVersion` in every
-  artifact (currently `0.53.1`) and gated on by consuming engines.
+  artifact (currently `0.53.2`) and gated on by consuming engines.
 
 Every release holds all three axes **aligned** at one visible number, so a
 release presents one number and nobody has to reconcile three. Alignment is a
@@ -34,6 +34,166 @@ unchanged) under the same precedent `0.7.0` set for a minor move with no shape
 change.
 See [`docs/versioning.md`](docs/versioning.md) for the full policy and the axes
 table.
+
+## [0.53.2] - 2026-12-06
+
+**Patch on the 0.53 line: checker and `lute impact` / `lute play` fixes, docs
+corrections and motion for the website and web player** (spec
+[`0.53.2.md`](docs/proposals/scenario-dsl/0.53.2.md);
+[#257](https://github.com/journeyWorker/lute/pull/257),
+[#258](https://github.com/journeyWorker/lute/pull/258),
+[#259](https://github.com/journeyWorker/lute/pull/259),
+[#260](https://github.com/journeyWorker/lute/pull/260),
+[#261](https://github.com/journeyWorker/lute/pull/261),
+[#262](https://github.com/journeyWorker/lute/pull/262),
+[#263](https://github.com/journeyWorker/lute/pull/263)). Nine issues from
+dogfooding are closed: #254 and #247 (the checker), #248 (`lute play`),
+#249, #250, #251 and #252 (`lute impact`), and #255 and #256 (the docs). No
+keyword, element or syntax is added and the IR, Event and snapshot shapes do
+not change.
+
+Which axes moved substantively:
+
+- **Toolchain: yes.** The checker's verdicts change (#254, #247), `lute impact`
+  and `lute play` print more (#248–#252), and the web player and the website
+  gain motion (#263).
+- **Language: enforcement only; no spec text changes.** A `<choice into=>` on
+  an engine-owned path was already forbidden by the spec (`into=` is a `::set`
+  appended to the arm, 0.6.0 §2) and the checker let it through; it now
+  reports `E-ENGINE-OWNED-WRITE`, so a project that passed `lute check` on
+  0.53.1 can fail on 0.53.2. #247 removes a false `W-BEAT-PRIORITY-TIE` and
+  detects contradictions the checker used to miss. Language `0.53.2` is the
+  `0.53.0` surface, enforced as written.
+- **IR, Event, snapshot: stamp only.** `luteVersion`, `irVersion`,
+  `eventVersion` and `snapshotVersion` read `0.53.2`; the schema files stay
+  `-0.53` (bodies unchanged), `bindingsVersion` stays `"0.53"` and the
+  player's save/profile format stays `"0.53"`. The seven npm packages align
+  to `0.53.2`.
+- **Player: the web player's look changes, its contract does not.**
+  `@lute-lang/player` and `@lute-lang/runtime` change only by stamp.
+
+### Syntax
+
+- None.
+
+### Semantics
+
+- None. The checker enforces the existing rules more completely; see
+  Diagnostics and Fixed.
+
+### IR
+
+- None (stamp only).
+
+### Plugin
+
+- None.
+
+### Bindings
+
+- None.
+
+### CLI
+
+- `lute play`: when a `select: first` winner won only because of project
+  (file) order, the `→` line says so: `→ meg.a  (tie: won by file order over
+  meg.b; W-BEAT-PRIORITY-TIE)`. `lute play --json` gains `tiedWith: [ids]` on
+  that step, omitted when empty, so steps without a tie are unchanged. A
+  `pick:`-chosen step and a non-`first` step get no marker. (#248, #261)
+- `lute impact`: a `state:` target now reports its **writers** — the scenes,
+  beats, quests and entries that write the path (a shot or choice counts as
+  its scene) — as a separate `writers` group in the human output and a
+  top-level `writers` array in `--json` (present for `state:` targets only;
+  `target`, `root` and `items` are unchanged). A `<choice into=>` counts as a
+  write. (#251, #262)
+- `lute impact` follows a scene beat's frontmatter `when` (the state it reads
+  and the defs it expands) and a def that expands another def. (#249, #250,
+  #262)
+- `lute impact state:<path>` on a `per:` family covers its members and their
+  writers; a path no document declares (and that is not engine-owned, like
+  `quest.<id>.state`) is a usage error, exit 2, with a "did you mean" hint.
+  (#252, #262)
+
+### Runtime
+
+- None.
+
+### Player
+
+- The website and the web player (`@lute-lang/player-web`) no longer show or
+  hide anything in a single frame: screens, modals, the dialogue window, name
+  plate, choice menu, actors, backgrounds, CGs, video, HUD and the focus ring
+  fade or move in and out, with the exit shorter than the enter. Where the
+  author wrote staging (`cut`, `none`, a duration, `transition=`, `action=`),
+  the author's staging holds; the defaults apply only where nothing was
+  written. Under `prefers-reduced-motion` movement becomes a short fade. A
+  choice menu that is leaving takes no keys and no pointer input. (#263)
+- Fixed: a behavior whose target had been destroyed (an actor removed while it
+  was still arriving) stopped the world's frame step, so the next line never
+  finished typing. (#263)
+- The save and profile format stays `"0.53"`.
+
+### Diagnostics
+
+- `E-ENGINE-OWNED-WRITE` now also reports a `<choice into="run.x">` on a path
+  declared `owner: engine`, once, as it does for `::set` (`E-INTO-UNDECLARED`
+  keeps its own report). To restrict which beats write a path, declare it
+  (#253). (#254, #257)
+- `W-BEAT-PRIORITY-TIE` no longer reports `when`s that are complementary over a
+  path typed `{ domain: K }`; such a path is read as an enum of K's members.
+  Quest objective contradictions over domain-typed paths are detected too.
+  (#247, #258)
+- `E-INTO-TARGET`'s `--explain` summary names the alternative: write
+  `::set{user.x = …}` in the arm to record a `user.*` value. (#255, #260)
+
+### Identity
+
+- None. Line ids and voice keys do not move; `eventVersion` /
+  `snapshotVersion` read `0.53.2`. A bundle recompiled with the 0.53.2 stamps
+  gets a new project fingerprint (the snapshot hashes `irVersion`), as any
+  recompile does.
+
+### Fixed
+
+- `<choice into=>` on an engine-owned path passed `lute check` and wrote the
+  value in `lute play`. (#254)
+- `W-BEAT-PRIORITY-TIE` reported complementary `when`s as overlapping over a
+  domain-typed path. (#247)
+- `lute impact` missed readers in a scene beat's `when`, defs reached through
+  another def, and every writer of a state path, and accepted a misspelt
+  `state:` target silently. (#249, #250, #251, #252)
+- `lute play` did not say that a `select: first` winner was picked by file
+  order. (#248)
+- The website and the web player: Firefox, which has no cross-document view
+  transitions, fades the page out and in on navigation (the first paint of the
+  arrival fade included). (#263)
+
+### Tooling/Repo
+
+- The repository adopts canon 0.49.0 (`atip/2` command names; `canon
+  migrate`). Not user-facing. (#259)
+- `scripts/motion-audit/` records and diffs frame captures of the website and
+  the web player (one frame carrying 85% of a change is a "pop"). (#263)
+
+### Documentation
+
+- The docs say that `into=` writes `run.*` only, on purpose, and show
+  `::set{user.x = …}` in the arm for a `user.*` value (#255); and that `per:`
+  families take any scalar — `int`, `double`, `bool`, `string`, an enum or a
+  `{ domain: … }` — not only numbers (#256). (#260)
+- `lute impact` in the CLI reference (English and Korean) documents `writers`
+  and the usage error. The web player architecture page gains "Motion
+  defaults". (#262, #263)
+
+### Migration notes
+
+| Class | Change | Migration |
+|---|---|---|
+| Diagnostics | `<choice into=>` on an engine-owned path is `E-ENGINE-OWNED-WRITE` (it was accepted). | Write the value with the engine, or declare a content-owned path for the choice to write. |
+| CLI | `lute impact state:<undeclared path>` exits 2. `lute impact --json` and `lute play --json` gain optional fields. | Declare the path or fix the typo; consumers ignore unknown fields. |
+| Release | All axes `0.53.2`; schemas, `bindingsVersion` and save format stay on `0.53`. | None. |
+
+From 0.53.1: run `lute fix` to raise `luteVersion` stamps to `0.53.2`.
 
 ## [0.53.1] - 2026-11-09
 
