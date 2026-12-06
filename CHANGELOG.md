@@ -46,7 +46,7 @@ corrections and motion for the website and web player** (spec
 [#260](https://github.com/journeyWorker/lute/pull/260),
 [#261](https://github.com/journeyWorker/lute/pull/261),
 [#262](https://github.com/journeyWorker/lute/pull/262),
-[#263](https://github.com/journeyWorker/lute/pull/263)). Eight issues from
+[#263](https://github.com/journeyWorker/lute/pull/263)). Nine issues from
 dogfooding are closed: #254 and #247 (the checker), #248 (`lute play`),
 #249, #250, #251 and #252 (`lute impact`), and #255 and #256 (the docs). No
 keyword, element or syntax is added and the IR, Event and snapshot shapes do
