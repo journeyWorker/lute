@@ -1,0 +1,42 @@
+{
+  "$schema": "pack-docs/invariants/1",
+  "schemaVersion": 1,
+  "kind": "modules",
+  "invariants": [
+    {
+      "id": "dep-module-exists",
+      "rule": "Every dependency row references a module defined in the module registry.",
+      "type": "references",
+      "values": "$.dependencies[*].module",
+      "in": "$.modules[*].id"
+    },
+    {
+      "id": "dep-target-exists",
+      "rule": "Every declared module dependency references a module defined in the module registry.",
+      "type": "references",
+      "values": "$.dependencies[*].dependsOn[*]",
+      "in": "$.modules[*].id"
+    },
+    {
+      "id": "edge-from-exists",
+      "rule": "Every dependency edge source references a module defined in the module registry.",
+      "type": "references",
+      "values": "$.dependencyEdges[*].from",
+      "in": "$.modules[*].id"
+    },
+    {
+      "id": "edge-to-exists",
+      "rule": "Every dependency edge target references a module defined in the module registry.",
+      "type": "references",
+      "values": "$.dependencyEdges[*].to",
+      "in": "$.modules[*].id"
+    },
+    {
+      "id": "construct-module-exists",
+      "rule": "Every construct ownership row references a module defined in the module registry.",
+      "type": "references",
+      "values": "$.constructs[*].module",
+      "in": "$.modules[*].id"
+    }
+  ]
+}
