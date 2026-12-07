@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/journeyWorker/lute/docs/versioning/versioning.schema.json",
+  "title": "Lute version axes",
+  "description": "Independent version axes tracked by the Lute toolchain, language, IR, runtime events, capabilities, plugins, and player packages.",
+  "type": "object",
+  "required": ["$schema", "schemaVersion", "axes"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "axes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "axis", "location", "current", "bumpMeaning"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "axis": { "type": "string", "minLength": 1 },
+          "location": { "type": "string", "minLength": 1 },
+          "current": { "type": "string", "minLength": 1 },
+          "bumpMeaning": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
