@@ -44,7 +44,7 @@ jobs:
           key: conformance-cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
           restore-keys: conformance-cargo-${{ runner.os }}-
       - name: Build lute-cli
-        run: cargo build -q -p lute-cli
+        run: cargo build --locked -q -p lute-cli
       - name: Install JavaScript harness
         working-directory: conformance/harness/js
         run: npm ci
