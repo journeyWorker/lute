@@ -211,7 +211,7 @@ describe("world", () => {
     })), World.layer)
     await Effect.runPromise(Effect.provideService(program, PixiApp, fake))
   })
-  it("keeps a behaviour launched while cancel or finishAll completes a waiter", async () => {
+  it.each(["cancel", "finishAll"] as const)("keeps a behaviour launched when %s resumes a waiter that cancels an earlier entry", async (op) => {
     const queue = await Effect.runPromise(Queue.unbounded<number>())
     const layers: Layers = {
       background: new Container(), cg: new Container(), camera: new Container(), actors: new Container(),
@@ -219,24 +219,34 @@ describe("world", () => {
       transition: new Container()
     }
     const fake = { app: new Application(), layers, design: { width: 100, height: 100 }, frames: Stream.fromQueue(queue) }
+    const other = new Container()
     const target = new Container()
+    let followUpDone = false
     const program = Effect.provide(Effect.scoped(Effect.gen(function* () {
       const world = yield* World
+      // Earlier entry at index 0; completed/cancelled entry at index 1.
+      const earlier = yield* Effect.forkChild(world.run(other, fade(other, 0, 2)))
       const first = yield* Effect.forkChild(
         world.run(target, fade(target, 0, 1)).pipe(
+          Effect.andThen(world.cancel(other)),
           Effect.andThen(Effect.sync(() => {
-            Effect.runFork(world.run(target, fade(target, 0.5, 0.5)))
+            Effect.runFork(world.run(target, fade(target, 0.5, 0.5)).pipe(
+              Effect.tap(() => Effect.sync(() => { followUpDone = true }))
+            ))
           }))
         )
       )
       yield* Effect.yieldNow
-      yield* world.cancel(target)
+      expect(yield* world.size).toBe(2)
+      yield* world[op](target)
+      yield* Fiber.join(earlier)
       yield* Fiber.join(first)
       yield* Effect.yieldNow
       expect(yield* world.size).toBe(1)
       yield* Queue.offer(queue, 0.5)
       yield* Effect.yieldNow
       expect(target.alpha).toBeCloseTo(0.5)
+      expect(followUpDone).toBe(true)
       expect(yield* world.size).toBe(0)
     })), World.layer)
     await Effect.runPromise(Effect.provideService(program, PixiApp, fake))
