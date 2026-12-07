@@ -109,7 +109,7 @@ execution-IR record or the absence of one.
 
 ### `narrative`
 
-- [scene document/beat and shot](../modules/modules.gen.md#construct-narrative-scene-document-beat-and-shot)
+- [scene document/beat and section](../modules/modules.gen.md#construct-narrative-scene-document-beat-and-shot)
 - [line/speaker and lineId/voiceKey](../modules/modules.gen.md#construct-narrative-line-speaker-and-lineid-voicekey)
 - [branch/choice and hub](../modules/modules.gen.md#construct-narrative-branch-choice-and-hub)
 - [match/when/otherwise](../modules/modules.gen.md#construct-narrative-match-when-otherwise)
@@ -121,8 +121,8 @@ execution-IR record or the absence of one.
 
 - [components/templates and `::use`](../modules/modules.gen.md#construct-staging-components-templates-and-use)
 - [background/music/sfx/vfx](../modules/modules.gen.md#construct-staging-background-music-sfx-vfx)
-- [sprite/stage lifetime](../modules/modules.gen.md#construct-staging-sprite-stage-lifetime)
-- [camera/cut/video](../modules/modules.gen.md#construct-staging-camera-cut-video)
+- [actor/stage lifetime](../modules/modules.gen.md#construct-staging-sprite-stage-lifetime)
+- [camera/cg/video](../modules/modules.gen.md#construct-staging-camera-cut-video)
 
 ### `timeline`
 
