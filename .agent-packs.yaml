@@ -4,3 +4,5 @@ packs:
     version: 1.1.1
     config:
       baseline: .writing-baseline.json
+      exclude:
+        - "**/*.gen.md"
