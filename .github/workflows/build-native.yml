@@ -21,13 +21,20 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
 
+concurrency:
+  group: build-native-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   safety:
     name: Release workflow safety check
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      # Cross-workflow drift guard: fails the moment this workflow's build
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # matrix / env drifts from publish.yml's, or from the platform
       # package manifests. Dependency-free (stdlib python3).
       - name: Check release workflow safety
@@ -36,6 +43,7 @@ jobs:
   build:
     name: Build - ${{ matrix.settings.target }}
     runs-on: ${{ matrix.settings.host }}
+    timeout-minutes: 30
     needs: safety
     strategy:
       fail-fast: false
@@ -55,22 +63,14 @@ jobs:
             binary_ext: ".exe"
 
     steps:
-      - uses: actions/checkout@v7
-
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           targets: ${{ matrix.settings.target }}
 
       - name: Cache cargo
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-            target/
-          key: lute-cli-${{ matrix.settings.target }}-cargo-${{ hashFiles('Cargo.lock') }}
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
 
       - name: Build lute-cli + lute-lsp binaries
         run: cargo build --release -p lute-cli -p lute-lsp --target ${{ matrix.settings.target }}
@@ -93,7 +93,7 @@ jobs:
           "packages/${{ matrix.settings.package_dir }}/bin/lute${{ matrix.settings.binary_ext }}" --version
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: lute-binary-${{ matrix.settings.target }}
           path: |
