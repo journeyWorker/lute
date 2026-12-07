@@ -49,7 +49,7 @@ jobs:
       # One toolchain for both revisions within the job; matches the other
       # workflows.
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
+        run: rustup toolchain install --profile minimal
 
       - name: Cache Cargo registry and benchmark target
         uses: actions/cache@v4

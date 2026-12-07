@@ -58,9 +58,9 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.settings.target }}
+        run: |
+          rustup toolchain install --profile minimal
+          rustup target add ${{ matrix.settings.target }}
 
       - name: Cache cargo
         uses: actions/cache@v5
