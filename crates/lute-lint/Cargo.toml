@@ -10,7 +10,7 @@ lute-syntax = { path = "../lute-syntax" }
 lute-check = { path = "../lute-check" }
 lute-cel = { path = "../lute-cel" }
 lute-manifest = { path = "../lute-manifest" }
-cel-parser = "0.10.1"
+cel-parser = { workspace = true }
 serde = { workspace = true }
 yaml_serde = { workspace = true }
 

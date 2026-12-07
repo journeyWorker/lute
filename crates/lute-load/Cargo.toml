@@ -11,7 +11,7 @@ lute-check = { path = "../lute-check" }
 lute-syntax = { path = "../lute-syntax" }
 serde = { workspace = true }
 yaml_serde = { workspace = true }
-rayon = "1.12"
+rayon = { workspace = true }
 
 [dev-dependencies]
 lute-scratch = { path = "../lute-scratch" }
