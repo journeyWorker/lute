@@ -222,7 +222,7 @@ jobs:
         run: python3 scripts/check-clippy-config.py && python3 scripts/check-clippy-config.py --self-test
 
       - name: cargo deny check
-        uses: EmbarkStudios/cargo-deny-action@v2
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
 
   gates:
     name: JS harnesses + doc gates (offline)

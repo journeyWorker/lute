@@ -3,6 +3,7 @@ name = "lute-semantic"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
 
 [dependencies]
 lute-core-span = { path = "../lute-core-span" }
