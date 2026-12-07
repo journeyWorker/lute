@@ -3,7 +3,6 @@ use std::fmt;
 use std::path::{Component, Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FileRevision {
@@ -36,9 +35,7 @@ impl fmt::Display for RevisionError {
 impl std::error::Error for RevisionError {}
 
 fn digest(bytes: &[u8]) -> String {
-    let mut hasher = Sha256::new();
-    hasher.update(bytes);
-    format!("{:x}", hasher.finalize())
+    lute_manifest::snapshot::sha256_hex(bytes)
 }
 
 fn normalized(path: &Path) -> PathBuf {

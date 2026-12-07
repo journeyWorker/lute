@@ -17,7 +17,6 @@ lute-syntax = { path = "../lute-syntax" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 yaml_serde = { workspace = true }
-sha2 = "0.11"
 rayon = "1.12"
 
 [dev-dependencies]
