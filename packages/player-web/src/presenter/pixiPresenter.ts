@@ -218,13 +218,14 @@ export class PixiPresenter implements Presenter {
   private readonly restoreStage = (stage: Stage): Effect.Effect<void> => {
     const layers = this.pixi.layers
     const empty = [layers.background, layers.actors, layers.cg, layers.video].every((layer) => layer.children.length === 0)
-    const rebuild = Effect.sync(() => {
-      clearContainer(layers.background)
-      clearContainer(layers.cg)
-      clearContainer(layers.video)
-      clearContainer(layers.actors)
-      this.actors.clear()
-    }).pipe(
+    const rebuild = Effect.andThen(this.world.cancel(layers.background), this.world.cancel(layers.cg)).pipe(
+      Effect.andThen(Effect.sync(() => {
+        clearContainer(layers.background)
+        clearContainer(layers.cg)
+        clearContainer(layers.video)
+        clearContainer(layers.actors)
+        this.actors.clear()
+      })),
       Effect.flatMap(() => this.camera.restore),
       Effect.flatMap(() => this.background.set(stage.bg, undefined, true)),
       Effect.flatMap(() => Effect.forEach(stage.actors, (actor) => this.upsertActor(actor, undefined, true), { discard: true })),
