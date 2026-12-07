@@ -39,7 +39,7 @@ failed: my-scene.lute (2 error(s), 0 warning(s))
 ```
 
 That's the whole idea of `lute check`: it reads your file and tells you, line by line, exactly
-what is wrong and why: never a silent failure. Every `.lute` file starts with a YAML
+what is wrong and why; never a silent failure. Every `.lute` file starts with a YAML
 **frontmatter block** (between two `---` lines) that answers "what is this document, and whose
 scene is it?". Add one:
 
@@ -54,10 +54,10 @@ pov: fixer
 ---
 ```
 
-- `kind: scene`: this file is a scene (the other kind, `quest`, is for quest-logic files:
-  not what you're writing today).
-- `character`: whose episode this is (the point-of-view character's storyline).
-- `season` / `episode`: which episode this scene belongs to.
+- `kind: scene`: this file is a scene (the other root kinds, `quest` and `lore`, are for
+  quest-logic and lore-entry files, which you do not need today).
+- `character`, whose episode this is (the point-of-view character's storyline).
+- `season` / `episode`, which episode this scene belongs to.
 - `pov`: the id of the player character (the protagonist the player controls).
 
 The `E-META-MISSING` error above asks for an `id:`. `character` / `season` / `episode` are the
@@ -71,7 +71,7 @@ $ ./target/debug/lute check my-scene.lute
 ok: my-scene.lute (0 warning(s))
 ```
 
-Clean: but the file has no content yet. Try adding a line of narration directly under the
+Clean, but the file has no content yet. Try adding a line of narration directly under the
 frontmatter:
 
 ```
@@ -139,9 +139,9 @@ failed: my-scene.lute (1 error(s), 0 warning(s))
 ```
 
 Nothing is misspelled. This is the rule that **Lute ships the slot, you ship the members.**
-`emotion` is one of the vocabulary *slots* the language knows about: `emotion`, `action`,
+`emotion` is one of the vocabulary *slots* the language knows about (`emotion`, `action`,
 `anchor`, `costume`, `mood`, `volume`, `musicPlayback`, `vfxType`, and the camera, CG, sequence
-and text-style slots: but the compiler holds no opinion about
+and text-style slots) but the compiler holds no opinion about
 which emotions your characters have. That is your story's call, so no value is legal until you
 say it is. Declare the members where you declare everything else about the document: the
 frontmatter:
@@ -191,7 +191,7 @@ failed: my-scene.lute (1 error(s), 0 warning(s))
 ```
 
 Whose thoughts the player may hear is a story decision, so Lute makes you state it. By default
-only the point-of-view character: the `pov:` you declared, here the player's `fixer`: has an
+only the point-of-view character (the `pov:` you declared, here the player's `fixer`) has an
 inner voice. To let the player hear Mira think, list her in the frontmatter:
 
 ```yaml
@@ -233,8 +233,8 @@ A `<branch>` presents the player with a menu; each `<choice>` inside it is one o
 own `id`, a `text` (the button text), and the lines that play if the player picks it.
 
 Sometimes a choice should only appear under certain conditions: say, only if the player has met
-Mira before. That's a **guard**: `when="<condition>"`. Guards read declared **state**: a small
-named value the engine tracks: so first declare one in the frontmatter, inside a `state:` block:
+Mira before. That's a **guard**: `when="<condition>"`. Guards read declared **state** (a small
+named value the engine tracks) so first declare one in the frontmatter, inside a `state:` block:
 
 ```yaml
 state:
@@ -242,7 +242,7 @@ state:
 ```
 
 (`scene.knowsMira` is a true/false switch, scoped to this scene, starting `false`. State is its
-own topic: Part 6 points you to where it's covered properly. For now, just: declare it, then
+own topic. Part 6 points you to where it's covered properly. For now, just: declare it, then
 guard with it.)
 
 Now the branch:
@@ -269,13 +269,13 @@ $ ./target/debug/lute check my-scene.lute
 ok: my-scene.lute (0 warning(s))
 ```
 
-## Part 4: The loop: check → read → fix → compile → trace
+## Part 4: The loop (check → read → fix → compile → trace)
 
 This is the day-to-day rhythm of writing Lute. `lute check` is your spellchecker: you'll run it
 constantly, and often it catches something small enough that `lute fix` can repair it for you
 automatically.
 
-Say you type the old-style sigil out of habit: a colon instead of `@`: on the mono line:
+Say you type the old-style sigil out of habit (a colon instead of `@`) on the mono line:
 
 ```
 :mira{mono}: I should not be this pleased about a coffee order.
@@ -391,8 +391,7 @@ every record into one of a few groups: `content` for lines, `control` for choice
 recomputed whenever you reorder the source, so it is a place, not a name. **`sections`** carries
 your `## ` headings through to the artifact, each with its `{#id}`. You will never
 hand-edit this file: it's the compiled artifact the engine consumes.
-Its existence, and that it compiled without error, is proof the scene is **statically valid**:
-every construct well-formed, every state path declared, every `<match>` exhaustive: and that
+Its existence, and that it compiled without error, is proof the scene is **statically valid** (every construct well-formed, every state path declared, every `<match>` exhaustive) and that
 the artifact emitted successfully. It is not proof the scene is playable end to end: that's a
 runtime property, verified at integration time (see below).
 
@@ -414,8 +413,8 @@ trace complete: 1 decision; choices 1/2 (orderChoice)
 
 That transcript is a preview of exactly the mock scenario you supplied (the choice you told it
 to take, with no other state/facts seeded): an authoring aid for sanity-checking a branch reads
-right, never proof of how the scene behaves at runtime. Genuine runtime behavior: the engine's
-actual walk, with its own state and fact resolution: is verified at integration time, not here.
+right, never proof of how the scene behaves at runtime. Genuine runtime behavior (the engine's
+actual walk, with its own state and fact resolution) is verified at integration time, not here.
 
 ## Part 5: Sequencing scenes with `after:`
 
@@ -427,12 +426,12 @@ declare that intended ordering with one frontmatter key: **`after:`**.
 reach this scene**: the prerequisites those analyses treat as holding by the time control
 arrives here. It doesn't move the player anywhere and it isn't a jump. It's *advisory*: the
 tool uses it to verify your episodes fit together into one coherent, analysable graph, but
-whether a game engine actually *enforces* this ordering at runtime is engine-dependent:
+whether a game engine actually *enforces* this ordering at runtime is engine-dependent;
 `after:` is not a Lute-guaranteed lock on when the scene may play.
 
 ### What you can write in `after:`
 
-`after:` is deliberately tiny: not arbitrary code. You get exactly three building blocks:
+`after:` is deliberately tiny, not arbitrary code. You get exactly three building blocks:
 
 - `visited("<sceneKey>")`: true once the player has seen that scene.
 - `completed("<questId>")`: true once that quest is finished. The `<questId>` is the
@@ -457,8 +456,8 @@ If you type `!visited(...)` or a state path in here, the checker rejects it. Ord
 
 ### The scene key: how to name a scene in `visited(...)`
 
-`visited("…")` needs a scene's **canonical key**. The primary way to name one: and
-the shape you should reach for in new work: is to *author* it, with one dedicated
+`visited("…")` needs a scene's **canonical key**. The primary way to name one (and
+the shape you should reach for in new work) is to *author* it, with one dedicated
 frontmatter key (dsl 0.15.0 §2):
 
 ```yaml
@@ -498,7 +497,7 @@ off the frontmatter, either the authored `id:` or the derived join.
 ### Worked example: a second scene that follows the diner
 
 Let's give Mira a follow-up. A scene that plays *after* the diner should be able to lean on
-something the diner established: but remember from Part 3 that `scene.*` state is scoped to
+something the diner established, but remember from Part 3 that `scene.*` state is scoped to
 one scene and clears at episode end. To carry a fact across episodes you need the **`run.`**
 tier, which persists. So first, teach the diner scene to remember the meeting: declare a
 `run.metMira` switch and set it. Add to the diner's frontmatter:
@@ -563,8 +562,8 @@ sitting next to them and replace it in each scene with `uses: [./vocabulary.sche
 `check --project` still reports the same three `ok:` lines, and that is precisely the layout
 `lute init` scaffolds.
 
-`booth.lute` is `mira.s01ep02`. It declares `after: 'visited("mira.s01ep01")'`: it becomes
-reachable only once the diner has been seen: and its guarded line reads `run.metMira`, the
+`booth.lute` is `mira.s01ep02`. It declares `after: 'visited("mira.s01ep01")'` (it becomes
+reachable only once the diner has been seen) and its guarded line reads `run.metMira`, the
 switch the diner sets.
 
 Single-file `lute check` can't judge any of this: a `.lute` file on its own has no idea what
@@ -604,7 +603,7 @@ reach scene(mira.s01ep02):
 ```
 
 And `envelope --node <key>` answers the question you most want before writing a `when=` guard:
-*what state is safe to read here?*: i.e. what every route into this scene guarantees is
+*what state is safe to read here?*; i.e. what every route into this scene guarantees is
 already set:
 
 ```
@@ -622,7 +621,7 @@ envelope for scene(mira.s01ep02) (pre-entry — state available when control REA
 ```
 
 `run.metMira` is **Guaranteed** *because of the route, not a default*: it's declared with no
-`default:`, so it starts unset: the only thing that makes it safe to read here is that every
+`default:`, so it starts unset; the only thing that makes it safe to read here is that every
 declared route into the booth passes through the diner, which always `::set`s it. That's a
 genuine cross-scene guarantee: the diner's write propagates forward into the booth's pre-entry
 envelope, so the booth's `when="run.metMira"` read is provably safe. (These verdicts describe
@@ -642,7 +641,7 @@ list. Each is a helpful catch, not a nuisance:
   sequenced. It prints the offending chain, and the bare `lute scenario` graph still isolates
   exactly which nodes form the cycle. Scenes on or downstream of the cycle can't have their
   `reach`/`envelope` computed (their ordering is unresolvable), and `envelope` reports the cycle
-  instead of a silent empty table: but scenes *independent* of the cycle still get their real
+  instead of a silent empty table, but scenes *independent* of the cycle still get their real
   `reach`/`envelope`, so one tangled corner doesn't blind the rest of the project.
 - **`E-CONN-UNREACHABLE`**: a scene no declared route ever reaches; it can't be played as
   authored.
@@ -657,15 +656,15 @@ list. Each is a helpful catch, not a nuisance:
   route into this scene sets at all, which is the exact condition the `envelope` above screens for. (A path
   set on *some* but not all routes is only a suppressed warning, not this error.)
 
-Reach for `lute scenario` whenever you want to *see* the shape of your story: the layers, the
-routes, the guaranteed state at each node: instead of guessing.
+Reach for `lute scenario` whenever you want to *see* the shape of your story (the layers, the
+routes, the guaranteed state at each node) instead of guessing.
 
 ## Part 6: Where to go next
 
 **Not sure what's legal to write?** `lute context <file>` prints exactly the vocabulary your
-project accepts: the staging directives, their attributes, the vocabulary members in scope
+project accepts, the staging directives, their attributes, the vocabulary members in scope
 (your `emotion` list, say), the declared state, the delivery-flag vocabulary, the language's
-own built-in directives, and the scene ids you can name in `visited(…)`: resolved for the
+own built-in directives, and the scene ids you can name in `visited(…)`, resolved for the
 specific file you give it:
 
 ```
@@ -832,8 +831,8 @@ snippets):
 - [`docs/examples/quest-grove.lute`](examples/quest-grove.lute): an example of the *other*
   document kind, `quest`.
 
-Building a game the engine drives by moments: the player walks into the hub, talks to
-someone, ends the day: rather than a fixed episode order? `lute init --template beats
+Building a game the engine drives by moments (the player walks into the hub, talks to
+someone, ends the day) rather than a fixed episode order? `lute init --template beats
 my-game` scaffolds a working example: an occasions plugin, beats that answer those moments, a
 quest, lore entries, a play script, and scenario tests, where `lute check --project`, `lute test`,
 and `lute play` all pass as scaffolded (`docs/proposals/scenario-dsl/0.21.0.md` and `0.22.0.md`

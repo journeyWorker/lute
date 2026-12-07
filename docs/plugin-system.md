@@ -78,21 +78,21 @@ false → **code** (a compiler-core change, not a plugin).
   `anchor`, `costume`, `mood`, `volume`, `musicPlayback`, `vfxType`, plus the staging domains
   `framing`, `cameraMove`, `transition`, `cgLayout`, `sequence`, and `textStyle`) and nothing
   else, so every member comes from one of three
-  declaration routes: an `enums:` block in the using document's own frontmatter, a project
-  schema's `enums:` reached through `uses:`/`extends:`, or a plugin's `enums` export: and using a
+  declaration routes (an `enums:` block in the using document's own frontmatter, a project
+  schema's `enums:` reached through `uses:`/`extends:`, or a plugin's `enums` export) and using a
   slot nobody declared is `E-DOMAIN-UNKNOWN` rather than silently unchecked (dsl 0.9.0 §2–§3).
   The routes differ only in reach and reporting: a plugin export is capability surface
   (`capabilitySnapshot`), the two project routes are project data that travels into the artifact,
   a plugin wins an `E-DOMAIN-DUP` clash against either, and inline wins over an imported
   declaration of the same slot provided it re-declares a superset of its members. One scope
-  limit: a component body resolves vocabulary against the **importing** document: a component's
-  own `uses:` is discarded at parse: so a component naming a domain only it declares passes
+  limit: a component body resolves vocabulary against the **importing** document (a component's
+  own `uses:` is discarded at parse) so a component naming a domain only it declares passes
   standalone and is `E-DOMAIN-UNKNOWN` through a scene that does not import the same vocabulary.
 - *Code:* a new branching construct, a new timeline-resolver behavior, a new exhaustiveness rule,
   "run until interrupted", "bind this action to future dialogue state", "auto-place characters".
 
 Watch out for the common trap: authors and LLMs most want things that *feel* like vocabulary but are compiler
-behavior: "have her leave naturally", "keep the same pose unless mood changes", "hit this SFX
+behavior; "have her leave naturally", "keep the same pose unless mood changes", "hit this SFX
 exactly as the line appears", "hide whoever is no longer speaking". Treating these as registrable
 data is precisely where you'd accidentally need a scripting language. They are code: served, if at
 all, by a **named builtin lowering hook** added to the core (proposal §8.2), gated by a
@@ -130,7 +130,7 @@ finite mapping, or a named `builtin` hook): full schema in proposal §8.
 
 Bridge calls are typed directives that write declared state, not arbitrary tool calls: the DSL
 emits data, the engine executes the bridge, and story control-flow observes only the declared state
-effects (proposal §9). With `wait="false"` a bridge result is read **before it is produced**: and
+effects (proposal §9). With `wait="false"` a bridge result is read **before it is produced**, and
 because result slots are shape-defaulted, that reads the **default**, not the outcome (a
 stale-default diagnostic, distinct from `E-MAYBE-UNSET`; proposal §9).
 
@@ -176,14 +176,14 @@ settlement remain host responsibilities. See the
 Compiler/checker correctness must never depend on a live or remote catalog. Providers resolve
 against a pinned **snapshot artifact**; the compiler fails if required data is missing (never blocks
 on the network), and the LSP keeps a stale snapshot + emits a *catalog-stale* diagnostic when
-offline rather than false *unknown-id* errors. The parser never calls providers: only the checker
+offline rather than false *unknown-id* errors. The parser never calls providers, only the checker
 does (proposal §10).
 
 ## Declarative lowering vs named hooks
 
 Trivial one-record directives lower as data (`lower: { record: bg, fields: {…} }`).
 Lowering that reads prior commands, pairs show/hide, allocates timeline tracks, expands to a
-variable number of records, or inspects siblings needs an **imperative hook**: but a *narrow,
+variable number of records, or inspects siblings needs an **imperative hook**, but a *narrow,
 named* one from a closed core registry (`lower: { kind: builtin, name: actorStage }`). No
 inline code in a manifest; each hook declares input/output record schemas + unit tests; the
 directive still declares attrs/validation/writes/semantics as data. **Adding a hook is a core code

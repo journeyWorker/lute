@@ -9,7 +9,7 @@
 
 # Lute: Architecture (compiler · AST · validation · LSP)
 
-Status: the language and tooling are **shipped and implemented in Rust**: crates
+Status: the language and tooling are **shipped and implemented in Rust**; crates
 [`lute-syntax`, `lute-manifest`, `lute-check`, `lute-compile`, `lute-cli`, `lute-lsp`](../crates)
 plus editor clients under [`editors/`](../editors). The **early sections below** ("Why" through
 the design-session walkthrough) are a **historical, pre-implementation design draft** written
@@ -22,7 +22,7 @@ target is the flat command-record format the engine consumes.
 > specified normatively as a versioned proposal stack — base grammar
 > [`proposals/scenario-dsl/0.1.0.md`](proposals/scenario-dsl/0.1.0.md) plus the per-version
 > deltas through released language tip
-> [`proposals/scenario-dsl/0.30.0.md`](proposals/scenario-dsl/0.30.0.md). The
+> [`proposals/scenario-dsl/0.53.2.md`](proposals/scenario-dsl/0.53.2.md). The
 > checked-continuation tooling contract ships in the `0.17.0` alignment delta.
 > Documents come in three kinds, selected by the `kind:` frontmatter key: `scene`
 > (played episodes, the subject of most of this file), `quest` (goal machines, dsl
@@ -116,7 +116,7 @@ conflate them: most design mistakes come from reasoning about one in the terms o
 | **compiler** (`lute`) | the build *transforms* | AST → engine format: lowering, **auto-injection** (stage resolution), `@ref` expansion, asset binding, validation | **build time, once** | AST → `arcia_script_commands` · `generator` · `validator` |
 | **engine** (Flutter runtime) | the player *runs* | walk flat records, render, timing (`wait`/`delay`), evaluate CEL against runtime state (player choices) | **play time** | `arcia_script_commands` + save-state |
 
-The load-bearing boundary is strict: the engine never sees the DSL: only the compiled flat records.
+The load-bearing boundary is strict: the engine never sees the DSL, only the compiled flat records.
 "Everything desugars to flat records + CEL strings" *is* the compiler↔engine contract. CEL
 straddles the boundary: `@ref` macros expand at **compile** time; the inlined CEL string is
 evaluated at **runtime** by the engine.
@@ -144,7 +144,7 @@ parser drift), with the **Dart engine keeping its own runtime CEL (`cel-dart`)**
 makes this polyglot story tractable: it is spec'd with conformance tests, so `cel-rust`
 (compile/LSP) and `cel-dart` (runtime) stay in sync (a payoff of choosing CEL over Lua / a
 bespoke expression syntax). **Prerequisite either way: land the capability manifest first** so
-the vocabulary is data both a Rust and a TS core can consume: making the implementation language
+the vocabulary is data both a Rust and a TS core can consume; making the implementation language
 a later, swappable decision rather than a lock-in now.
 
 ## Layer model & bracket rule
@@ -207,19 +207,19 @@ move) = two consecutive `::camera` directives.
 ### 2. Timing attrs + concurrency: reuse `wait`, **no `<parallel>`, no `detached`**
 
 The engine already has a per-directive **`wait`** flag: `wait="true"` means **the script holds
-until the effect completes** (blocking); absent / `wait="false"` means **non-blocking**: the
+until the effect completes** (blocking); absent / `wait="false"` means **non-blocking**; the
 next directive/line proceeds immediately, i.e. runs concurrently. So concurrency is just
 consecutive non-`wait` directives; no `<parallel>` wrapper, and **no invented `detached`** (it
 was the inverse of the existing `wait`).
 
 Verified against the SoT: `::video` defaults to `wait=true` and opts out with `wait="false"`
 (`parser.ts:649`, "holds until the clip ends … non-blocking/background video"); in compiled
-output only `background` (99) and `video` (6) carry `wait`: every other type is non-blocking.
+output only `background` (99) and `video` (6) carry `wait`; every other type is non-blocking.
 **There is no global "blocking default" to set**: each directive carries its own `wait`
 default. (An earlier draft asserted a global blocking-default + `detached` opt-out; both wrong.)
 
 New timing attrs add only:
-- `duration="0.6"`: transform length.
+- `duration="0.6"`; transform length.
 - `delay="0.3"`: offset from the directive's own slot start.
 - `wait="true"`: opt into blocking when a beat needs it ("pan to her, *then* she speaks").
 
@@ -282,7 +282,7 @@ Locked rules:
   tracks). The track gives authors the AE mental model and the checker a real track boundary.
 - **Time = absolute, with sequential-omission sugar.** `at="1.6"` is absolute timeline time;
   an omitted `at` starts after the previous clip in that track (first = `0.0`). `at` is **never**
-  a relative nudge: that ambiguity is locked out.
+  a relative nudge, that ambiguity is locked out.
 - **One writer per track.** Each `subject`/`channel` key appears once; duplicate track keys are
   invalid. No two `subject="camera"` tracks (they'd silently fight): explicit `property=` tracks
   (`subject="camera" property="framing"`) are a later addition, gated on a write-set checker.
@@ -333,7 +333,7 @@ Locked rules:
 ```
 
 - `<match>` arms are **first-match-wins**; validator warns on provably-overlapping arms.
-- **Exhaustiveness only for finite domains** (enum, bool, branch child-ids) and: since
+- **Exhaustiveness only for finite domains** (enum, bool, branch child-ids) and, since
   0.18.0: `number` subjects whose `is` ranges cover the whole real line; otherwise
   `<otherwise>` is mandatory. `unset` is a domain member.
 - `::set{path <op> celExpr}`: one assignment per `::set`; ops `=` `+=` `-=` (`*=` for
@@ -362,9 +362,9 @@ type. This keeps staging non-Turing-complete.
 
 ### 6. State
 
-- **Explicit namespaces named by reset boundary (lifetime):** `scene.*` (episode end: one
-  `.lute` doc; survives across its sections) · `run.*` (new run: cross-episode carry within one
-  attempt) · `user.*` (profile wipe: survives runs) · `app.*` (uninstall: identity-independent,
+- **Explicit namespaces named by reset boundary (lifetime):** `scene.*` (episode end, one
+  `.lute` doc; survives across its sections) · `run.*` (new run, cross-episode carry within one
+  attempt) · `user.*` (profile wipe, survives runs) · `app.*` (uninstall, identity-independent,
   content-read-only). One axis;
   the engine owns each backend + fires each reset. The `run`/`user`/`app` schema is a single
   imported SoT (`uses`); declarations live in `---` frontmatter (not a `:::meta` fence: there
@@ -408,7 +408,7 @@ sprite load). The clean structure:
    explanation: "…" }` (formalizing the `comment:` strings the current code already writes). Surfaced
    in the resolved view + LSP timeline → the injection is *visible*, not silent magic; conflicts
    (author-written vs would-be-injected) become warnings.
-6. **Manifest-driven, code-executed**: which directives touch stage state is declared by the
+6. **Manifest-driven, code-executed**, which directives touch stage state is declared by the
    per-directive `reads`/`writes`/`semantics` flags (`::actor` → `writes.stagePose`,
    `mayExitCharacter`, `usesAnchor`; `:speaker` → `reads.onStage`). The resolver is *driven by* those
    flags but its algorithm stays code (a closed-registry named hook). This is the data-vs-code
@@ -468,7 +468,7 @@ ids, `assetId`/`CUT.*`/`VID.*` catalogs, `sound` ↔ assetId).
 ## Validation core: one `check()`, three surfaces
 
 The LSP is the real investment because validation has **two live consumers**: **AI agents** author
-`.lute` and must verify the instant they write (no editor: they call validation headlessly in
+`.lute` and must verify the instant they write (no editor; they call validation headlessly in
 their write→verify loop), and **human managers** edit `.lute` in an editor and need live squiggles +
 fix-its + the resolved/injection views. Both must see the *same* result.
 
@@ -499,7 +499,7 @@ and fix-it generation. Three surfaces wrap the *same* `check()`:
 
 Agents and managers see the same diagnostics: the LSP builds an immutable `DocumentSnapshot` and
 calls the same core; incremental parsing, when added, is an optimization *behind* the same
-`check(snapshot)` contract: never a second code path. Enforce with a **golden test comparing
+`check(snapshot)` contract; never a second code path. Enforce with a **golden test comparing
 headless output vs LSP-published diagnostics byte-for-byte** (after normalization).
 
 ## LSP feature map
@@ -513,7 +513,7 @@ generic refactors, over-rich CEL autocomplete, type-theory wording.
 
 | Capability | Source |
 |---|---|
-| **Diagnostics** | parse errors + validator lint: non-exhaustive `<match>`, overlapping arms, definite-assignment (`E-UNDECLARED`/`E-MAYBE-UNSET`), `::set` schema-binding + op/type matrix, unknown directive/attr, bad enum value, undeclared `@ref`/state-path/choice-id, type-mismatched `@ref` use, wait-omission suspicion (a timed `::camera`/`::actor` move immediately followed by dialogue with no `wait`: possible unintended race), unknown `assetId`/character |
+| **Diagnostics** | parse errors + validator lint: non-exhaustive `<match>`, overlapping arms, definite-assignment (`E-UNDECLARED`/`E-MAYBE-UNSET`), `::set` schema-binding + op/type matrix, unknown directive/attr, bad enum value, undeclared `@ref`/state-path/choice-id, type-mismatched `@ref` use, wait-omission suspicion (a timed `::camera`/`::actor` move immediately followed by dialogue with no `wait`; possible unintended race), unknown `assetId`/character |
 | **Hover** | directive/attr docs from schema; `@ref` → its CEL definition + type; state path → declared type/default; emotion/action/anchor enum docs; `assetId` → catalog entry |
 | **Completion** | directive names; attr keys per directive schema; attr enum values (music `playback`/`volume`, `anchor`, `emotion`, camera `framing`/`move`/`transition`); character ids (registry); `assetId`/`CUT.*`/`VID.*` (catalog); `@ref` names (defs); state paths; choice ids inside `<match subject=>` |
 | **Go-to-definition** | `@ref` → defs entry; state path → state decl; `scene.choices.<id>` → `<branch id>`; `::jump{to}` target → its `::label{name}` |
@@ -526,8 +526,8 @@ Architecture: two parsers, one grammar.
 
 1. **tree-sitter grammar**: editor-side incremental parse for syntax highlight + folding +
    bracket matching (fast, runs on every keystroke). This is also what gives the JSX `<>`
-   blocks free matched-tag/fold behavior, and answers the initial "is an LSP hard?" question:
-   most of the cost is here and tree-sitter amortizes it.
+   blocks free matched-tag/fold behavior, and answers the initial "is an LSP hard?" question.
+   Most of the cost is here and tree-sitter amortizes it.
 2. **the `check()` core**: reuses the canonical `lute-core` parser for the authoritative AST and
    the **existing validator validators** for diagnostics (the semantic checks above are mostly already
    implemented as `validator lint`/`validator validate` rules). The LSP server is a thin adapter exposing
@@ -541,15 +541,15 @@ what makes this LSP cheap relative to a general-purpose one.
 
 First build the daemon, not a Rust-only CLI: three surfaces strengthen the case for a clean core *API*,
 not immediately for Rust. A warm **daemon / headless JSON service around the TS core** removes the
-cold-start that would otherwise dominate the agent's write→check→rewrite loop: so the daemon, not
+cold-start that would otherwise dominate the agent's write→check→rewrite loop, so the daemon, not
 a rewrite, is the first move. Reach for a shared Rust core (`cel-rust`) only when measurements
 justify it (agents spawning a checker per chunk needing sub-50ms cold-start, or visible CI
 throughput limits): see **System layers → Implementation language**.
 
 ## Extensibility: see the plugin system spec
 
-How capability is *extended*: the capability manifest, the data↔code boundary, plugin packaging,
-profile-based activation, providers, typed directives/state/bridge, and lowering hooks: is
+How capability is *extended* (the capability manifest, the data↔code boundary, plugin packaging,
+profile-based activation, providers, typed directives/state/bridge, and lowering hooks) is
 specified normatively in [`proposals/plugin-system/0.0.1.md`](proposals/plugin-system/0.0.1.md),
 with the human-facing overview in [`plugin-system.md`](plugin-system.md). The compiler/AST/validation/LSP machinery
 in this document consumes the resolved **capability snapshot** that spec produces; the named
@@ -649,7 +649,7 @@ Closed vocabulary blocks in frontmatter, unioned across `uses`/`extends` composi
   defaults to `run`; `derive: true` marks a relation as engine-computed by `rules:` (never
   author-written); `reserved: true` marks a relation as engine-populated by non-Datalog means.
 - `facts:`: ground seed facts, checked exactly like a seeded `::assert` (D12: no wildcards).
-- `rules:`: Horn clauses, `Head :- Body` (spec Appendix C grammar).
+- `rules:`. Horn clauses, `Head :- Body` (spec Appendix C grammar).
 
 **One id, one kind** (§3.1): a closed-kind member cannot double as a different closed kind's
 member. Composition diagnoses peer collisions and `extends` signature drift: see Diagnostics.
@@ -687,7 +687,7 @@ set, never an evaluation:**
 - **Guard firewall** (`E-DATALOG-GUARD-FACT`, D7): a rule-body `cel(...)` guard may read
   scalar state but NEVER `holds`/`count`/`validAt`/`now()`: threading a fact query through a
   guard would hide a non-monotonic dependency from the safety/stratification analysis above.
-- Ground `Const` terms: including in rule heads, e.g. `alerted(absolute, F)`: are
+- Ground `Const` terms, including in rule heads, e.g. `alerted(absolute, F)`: are
   domain-checked under `E-FACT-DOMAIN` too (D6, a deliberate extension past Appendix A's
   asserted/seeded/retract-pattern scope).
 
@@ -709,12 +709,12 @@ above, never a rule-body dependency):
   *Existing directives* / *State* above.
 - **Fact envelopes (dsl 0.20.0, project-level).** `check --project` decides every `holds`/`count`
   query in a guard slot from two sets: the argument-level, flow-insensitive **may** set
-  (`fact_env.rs`: seeds, every live `::assert` in the root, reserved-relation universes, and the
-  rules' closure over them) and the path-sensitive **must** set (`fact_must.rs`: a forward
+  (`fact_env.rs`, seeds, every live `::assert` in the root, reserved-relation universes, and the
+  rules' closure over them) and the path-sensitive **must** set (`fact_must.rs`, a forward
   must-dataflow over each document, propagated across the `after:` graph with the scalar
   envelope's structural recursion; only monotone facts cross a document boundary, and guards
-  are assumptions inside their regions). `fact_check.rs` feeds the verdict: impossible,
-  guaranteed, or possible: into `decide`, so a dead relational guard reuses its slot's code
+  are assumptions inside their regions). `fact_check.rs` feeds the verdict (impossible,
+  guaranteed, or possible) into `decide`, so a dead relational guard reuses its slot's code
   (`E-ARM-DEAD`, `E-OBJECTIVE-UNSATISFIABLE`, `E-QUEST-UNREACHABLE`, `W-OBJECTIVE-HIDDEN`, and
   the new `E-ENTRY-UNREACHABLE`) and a guaranteed one inside a guard is `W-FACT-GUARANTEED`.
   Single-file `check()` leaves relational queries undecided: a sibling's asserts are invisible
@@ -839,7 +839,7 @@ above, never a rule-body dependency):
 may declare an anchor path of this type, but an AUTHOR `state:` decl of `type: narrativeTime`
 is rejected (`E-TEMPORAL-ARG` at the decl site). The only checker surface over narrative time is
 **ordering-only** (`temporal.rs`): `<`, `<=`, `==`, `>`, `>=` between two narrative-time values
-are admitted; `!=` is rejected (D8: identity-negation is a broader predicate than §6's ordering
+are admitted; `!=` is rejected (D8; identity-negation is a broader predicate than §6's ordering
 surface; write `!(a == b)` instead). Interval/tombstone/key-auto-invalidation/evaluation-instant
 semantics (spec §3.2/§6.1/§8.1) are entirely engine-side; Lute only emits the data that drives
 them.
@@ -917,8 +917,8 @@ no interval/path-sensitive narrowing, no cross-section state flow); a non-finite
 result (overflow, `/0`) also stays undecided rather than deciding to `NaN`/`inf`:
 
 - **R1 (literals)**: a literal AST node decides to itself.
-- **R2 (domain membership)**: `S == lit` / `S != lit` / `S in […]` where `S` is a
-  finite-domain subject (`DollarBinding::Domain`: a declared `enum`/`bool` path, `$` bound
+- **R2 (domain membership)**, `S == lit` / `S != lit` / `S in […]` where `S` is a
+  finite-domain subject (`DollarBinding::Domain`, a declared `enum`/`bool` path, `$` bound
   to one, or an `enum`/`bool` component param) decide by set membership against `lit`
   outside/inside the domain. `unset` is a domain member only when the subject is
   maybe-unset: a defaulted path or a bound param is never `unset`.
@@ -928,8 +928,8 @@ result (overflow, `/0`) also stays undecided rather than deciding to `NaN`/`inf`
 - **R4 (connectives)**: `&&`/`||` short-circuit on a decided-false/decided-true side even
   with an undecided other side (K2); `!d` negates; `c ? x : y` with a decided `c` decides to
   the chosen branch's decision.
- - **R5 (everything else undecided)**: a state-path read, `has(a.b)`, any fact query
-  (`holds`/`count`/`validAt`), `now()`, comprehensions: `None`, always. No assumption about
+ - **R5 (everything else undecided)**, a state-path read, `has(a.b)`, any fact query
+  (`holds`/`count`/`validAt`), `now()`, comprehensions, `None`, always. No assumption about
   runtime values is ever made.
 
 `decide_slot(raw, defs, ctx)` is the §5.1 entry point: it textually expands `@def`s
@@ -943,10 +943,10 @@ reasoning over `$`) and `Value(Decided)` for the compile-time §6.4 fold, where 
 is already a decided literal.
 
 Soundness follows the boundary discipline: a decided constant is provably the
-expression's runtime value on *every* reachable run (R2 by schema closure: the same schema
-is the source of truth for checker and engine: the rest by literal semantics), so `decide()`
+expression's runtime value on *every* reachable run (R2 by schema closure (the same schema
+is the source of truth for checker and engine) the rest by literal semantics), so `decide()`
 can never false-positive. Every consumer's soundness argument reduces to "correctly consuming
-`Option<Decided>`: never treating `None` as a value" (spelled out in
+`Option<Decided>` — never treating `None` as a value" (spelled out in
 `reachability.rs`'s module doc).
 
 ### Reachability & the provable-only boundary (spec §5)
@@ -975,15 +975,15 @@ reasoning (spec §9 non-goals).
 **Limitation: reachability is *not* proven for fact-query-gated objectives.** §5's
 provable-only guarantee covers *decided* guards only; per R5 a `holds`/`count`/`validAt`
 query is always **undecided**, so `E-OBJECTIVE-UNSATISFIABLE`/`E-QUEST-UNREACHABLE` can
-never fire on an objective whose `done` is gated by a relational fact query: even one that
+never fire on an objective whose `done` is gated by a relational fact query, even one that
 no authored rule, seed `facts:`, or `::assert` can ever produce. Such a relation may still
 be legitimately engine-populated (`reserved: true`, `0.3 §4`), so "no author-side producer"
 is not a sound impossibility signal (the §5 Closure clause forbids firing an error on
 reasoning outside R1–R5). Consequently a genuinely unreachable *relational* objective can
 pass `check` clean, and `lute trace` can be driven to a false "complete" by mocking the exact
 fact that was never achievable: `trace` trusts its mocks and never runs the Datalog
-fixpoint (D1, §4.2). **Neither a check-clean verdict (§5) nor a trace-clean run (§4: no
-unresolved atoms) proves (or disproves) the runtime reachability of a relationally-gated
+fixpoint (D1, §4.2). **Neither a check-clean verdict (§5) nor a trace-clean run (§4, no
+unresolved atoms) proves, or disproves: the runtime reachability of a relationally-gated
 objective** (a trace under different or under-specified mocks can report "incomplete" for a
 reachable objective and "complete" for an unreachable one). `lute trace` only explores the *authored mock scenarios* you supply (a coverage
 aid, never a proof: §4.2); genuinely proving a derived-fact objective reachable requires
@@ -992,10 +992,10 @@ both the static surface (§5) and `trace`.
 
 Interaction with the pre-existing checker: an `E-ARM-DEAD` arm suppresses the pre-existing
 `W-OVERLAP-ARMS` on the same span (a new post-pass suppressor, modeled on
-`suppress_exhaustive_subject_reads`): the dead-arm error is the root (C4); `E-HUB-NO-EXIT`
+`suppress_exhaustive_subject_reads`); the dead-arm error is the root (C4); `E-HUB-NO-EXIT`
 and `E-BRANCH-ALL-GUARDED` keep their purely-structural definitions unchanged.
 **Corpus fixture (D17):** `cargo run -p lute-cli -- check --project docs/examples` is the
-normative gate that the shipped example corpus checks clean under §5: re-run in every task
+normative gate that the shipped example corpus checks clean under §5; re-run in every task
 that touches this pass and again at the final release gate (below).
 
 ### Component param dispatch (spec §6)
@@ -1009,19 +1009,19 @@ forbidden (recording a choice is a state *write*, which no component-body shape 
 `walk_component_body` (`lute-check/src/check/component_body.rs`) admits the param-`<match>` shape and
 recurses through its arms; every other shape hits one of two diagnostics:
 
-- **`E-COMPONENT-STATE`**: new (D6): a **positive scan** (unlike the ordinary
+- **`E-COMPONENT-STATE`**, new (D6): a **positive scan** (unlike the ordinary
   declared-schema resolution `check_cel_slot` uses) over every component-body CEL slot and
-  `{{…}}` interpolation for a state-path read, fact query, or `now()`: and, orthogonally
+  `{{…}}` interpolation for a state-path read, fact query, or `now()`, and, orthogonally
   (D7), any directive anywhere in the body whose *resolved* decl declares actual writes
-  (`DirectiveState.declares` or `DirectiveEffects.writes` non-empty: tested for
+  (`DirectiveState.declares` or `DirectiveEffects.writes` non-empty; tested for
   non-emptiness, not merely `Option::is_some`, so a future write-free `DirectiveEffects`
   variant can't false-flag a presentational directive). The empty component env's incidental
   `E-UNDECLARED`/`E-RELATION-UNKNOWN` for the same sites are then RETAIN-filtered out (they'd
   misreport a path that may be perfectly declared *in the consuming scene*); `E-UNDECLARED-REF`
   (an unknown `@param`) is untouched.
-- **`E-COMPONENT-BODY`**: narrowed, not removed: still fires for `<branch>`/`<hub>`/
+- **`E-COMPONENT-BODY`**, narrowed, not removed: still fires for `<branch>`/`<hub>`/
   `<timeline>`/`<on>`/`<objective>`/`::set`/`::assert`/`::retract` and for a `<match>` whose
-  subject is anything other than a bare param (a compound expression, a literal: no domain
+  subject is anything other than a bare param (a compound expression, a literal, no domain
   to dispatch on).
 
 **Exhaustiveness (§6.3)** applies the existing `0.1 §11.2` obligation over the param's
@@ -1055,7 +1055,7 @@ affinity-reaction pair from spec §6.5.
 The audited ceremony tax concentrated in the gated line: 8 lines (`<match>` + `<when>` +
 the line + closers + mandatory `<otherwise>`) to show one line conditionally. `when=` joins
 the content-line attr vocabulary (`lute-syntax/src/ast.rs`: `Line.when: Option<CelSlot>`,
-parsed by `parse_line`'s `take_cel`) as a `CelString` guard: same key/type/closed profile as
+parsed by `parse_line`'s `take_cel`) as a `CelString` guard; same key/type/closed profile as
 `<choice when>`/`<on when>`.
 
 - **Desugar shape (D8, `lute-compile/src/normalize.rs::synth_when_match`)**: a normalize-pass
@@ -1078,7 +1078,7 @@ parsed by `parse_line`'s `take_cel`) as a `CelString` guard: same key/type/close
 - **`W-CHOICE-INTO-NO-PERSIST` (§7.3)**: the audit's obvious second sugar (implying
   `persist="run"` from a bare `into=`) was **rejected**: today `into=` without `persist=`
   silently records nothing, and reinterpreting it would silently start writing `run.*` state
-  in documents that are valid *today*: exactly the meaning-change B1–B3 forbid. 0.4.0 instead
+  in documents that are valid *today*; exactly the meaning-change B1–B3 forbid. 0.4.0 instead
   names the trap as a warning offering both remedies (add `persist="run"`, or remove the dead
   `into=`) as `fixits` with `kind: "refactor"`: **never** `"migrate"`, and **never** applied
   by `lute fix`, since both remedies change the author's meaning (D16); the only surface is an
@@ -1095,22 +1095,22 @@ surface).
 skip_serializing_if = "Vec::is_empty")]`), populated only by `lute-check`'s post-passes,
 wired at the tail of `check()` step 8/9, in this order:
 
-1. **C3: `suppress_unproven_absence`** (D12): when a `uses:`/`extends:`/`components:` import
+1. **C3, `suppress_unproven_absence`** (D12): when a `uses:`/`extends:`/`components:` import
    fails (`E-USES-NOT-FOUND`/`-PARSE`/`-CYCLE`, `E-COMPONENT-PARSE`), drop every
-   absence-of-declaration diagnostic whose claim depends on the merge that failed to build:
+   absence-of-declaration diagnostic whose claim depends on the merge that failed to build,
    `E-UNDECLARED`, `E-UNDECLARED-REF`, `E-MAYBE-UNSET`, `E-RELATION-UNKNOWN`,
    `E-COMPONENT-UNDECLARED`. Runs BEFORE C1 so a suppressed diagnostic never reaches C1's
    key-building pass.
-2. **C1: `collapse_same_root`** (D11): diagnostics sharing a code and a root subject (the
-   undeclared path / ref name / relation name / reserved path / component name: the first
+2. **C1, `collapse_same_root`** (D11): diagnostics sharing a code and a root subject (the
+   undeclared path / ref name / relation name / reserved path / component name, the first
    backtick-quoted token of the message) collapse to one primary at the first document-order
    occurrence, carrying every further occurrence's span in `covered`. Site-specific analyses
    (e.g. `E-MAYBE-UNSET`, whose verdict depends on each site's own dominators/guards) are
    exempt. Human output renders the primary with a trailing `(+N more: 12:3, 47:9, …)`;
    `ok`/error counting is by primaries: five reads of one typo is one error.
-3. **C4: implied-consequence suppression**: covered above (`E-ARM-DEAD` ⇒ no
+3. **C4, implied-consequence suppression**: covered above (`E-ARM-DEAD` ⇒ no
    `W-OVERLAP-ARMS`; `E-OBJECTIVE-UNSATISFIABLE` ⇒ its quest consequence rides as a note,
-   never a second `E-QUEST-UNREACHABLE`): enforced by construction at each emission site,
+   never a second `E-QUEST-UNREACHABLE`), enforced by construction at each emission site,
    not a separate post-pass.
 4. **C5: presentation only**: collapse never changes ordering (primaries still sort exactly
    as today) or determinism, and never crosses files.
@@ -1131,8 +1131,8 @@ raw slot text (string-mask aware via `cel_string_mask`, so `&`/`|`/`=`/`and`/`or
 - **T3 (fallback)**: a neutral "not a valid condition expression" plus the slot text, at the
   backend's recovered span when it looks like a real position in this slot, else the whole
   slot. Never the raw backend text, even on the panic path.
-- **T4 (unchanged mechanics)**: code, severity, and the existing parse-failure suppression of
-  downstream per-slot analyses (profile, refs, paths, temporal, domain: C2) are untouched;
+- **T4 (unchanged mechanics)**, code, severity, and the existing parse-failure suppression of
+  downstream per-slot analyses (profile, refs, paths, temporal, domain, C2) are untouched;
   this is a message contract only. `lute-cel` itself stays byte-untouched and keeps no message
   policy of its own: the "one evaluator" discipline extended to "one message policy, and it
   lives in the checker".
@@ -1142,23 +1142,23 @@ raw slot text (string-mask aware via `cel_string_mask`, so `&`/`|`/`=`/`and`/`or
 `lute trace` is the third leg of the authoring loop (`check` proves, `compile` emits, `trace`
 *explains*) and, by design, the weakest: it holds **no** authority. It is the tree's first
 expression evaluator, so D1 ("Lute declares; the engine executes") is restated as hard,
-structurally-enforced conformance rules: not conventions.
+structurally-enforced conformance rules, not conventions.
 
 Crate map: `lute-trace` is a **terminal crate** depending on `lute-core-span`,
-`lute-syntax`, `lute-cel`, `lute-manifest`, `lute-check`, `lute-compile`: wired **only** into
+`lute-syntax`, `lute-cel`, `lute-manifest`, `lute-check`, `lute-compile`; wired **only** into
 `lute-cli` and `lute-wasm` (the only reverse edges, their `Cargo.toml`s' `lute-trace` path
 deps). The workspace
 `members = ["crates/*"]` glob picks it up with no root edit. `crates/lute-trace/tests/
-quarantine.rs` reads every sibling manifest's raw `Cargo.toml` text — `lute-core-span`,
-`lute-syntax`, `lute-cel`, `lute-manifest`, `lute-check`, `lute-compile`, `lute-lsp`: and
+quarantine.rs` reads every sibling manifest's raw `Cargo.toml` text (`lute-core-span`,
+`lute-syntax`, `lute-cel`, `lute-manifest`, `lute-check`, `lute-compile`, `lute-lsp`) and
 fails the build if **any** contains the string `lute-trace`; this is a reviewable one-line
 manifest diff, not a convention.
 
 **One runtime (dsl 0.27.0, [`design/runtime-unification.md`](design/runtime-unification.md)).**
 Since 0.27 `lute-trace` also owns the one executor every tool runs a document on:
 `exec::Machine` walks a COMPILED artifact and a `Driver` (`exec/driver.rs`) supplies only what
-the runtimes decide differently: decisions, refusals, bridge answers, whether an unknown
-halts: and receives every transcript record. `lute run` drives it with `RunDriver`
+the runtimes decide differently (decisions, refusals, bridge answers, whether an unknown
+halts) and receives every transcript record. `lute run` drives it with `RunDriver`
 (`lute-cli/src/runner.rs`), `lute play` with `PlayDriver` (`exec/session/`, the playthrough
 world: tiers, `once` spending, the clock, quest settling, `engine:` writes), and `lute trace` /
 `lute test` / the playground's `trace_source` with `TraceDriver` (`trace.rs`). `exec/seam.rs`
@@ -1183,7 +1183,7 @@ any difference in transcript, final state, facts, quest states or exit.
    results come from the mock's `bridges:` answers or stay unknown), dice, or scheduler.
 4. **Isolation is structural.** Per the crate map above.
 5. **The evaluated subset is closed.** `eval::eval` implements exactly §4.3's subset under
-   three-valued (Kleene/K3) logic: `Value::Unknown` propagates: `false && unknown = false`,
+   three-valued (Kleene/K3) logic: `Value::Unknown` propagates; `false && unknown = false`,
    `true || unknown = true`, otherwise unknown; a comparison/arithmetic/`?:` node with an
    unknown operand is unknown. The ONE shared seam with `decide()` is `apply_op` (D3): R3's
    ground-operation semantics, lifted over `Unknown` here, written once in `lute-check`.
@@ -1194,7 +1194,7 @@ Walk (§4.4, `trace::trace_document`): the document is gated, its mocks validate
 compiled (`lute_compile::compile_mapped`) and the artifact executed by the `Machine` with a
 `TraceDriver`: writes apply as it goes (`::set`, directive effects, `::assert` / `::retract`);
 `<match>` arms top-to-bottom, an `unknown` arm halts the trace at that point (exit 3,
-unresolved atoms reported: trace never guesses past an unknown guard); `<branch>`/`<hub>`
+unresolved atoms reported; trace never guesses past an unknown guard); `<branch>`/`<hub>`
 eligibility is re-evaluated at each presentation point against the then-effective state, so a
 choice enabled by an earlier in-flow write is never wrongly refused. Because trace runs what
 the compiler emits, component binding, the `when=` desugar and the persist desugar are
@@ -1206,14 +1206,14 @@ Output (§4.5): deterministic for identical inputs; human transcript or
 `command: "trace"`/`schemaVersion: "0.43.0.trace"`/`ok` plus
 `file`/`seeds`/`steps`/`decisions`/`unresolved`/`coverage`). `ok` is true
 exactly for exit 0; JSON refusals use the common `0.43.0.error` envelope.
-Exit codes: `0` complete, `1` refused (check errors or invalid mocks:
+Exit codes: `0` complete, `1` refused (check errors or invalid mocks;
 `E-TRACE-*` render exactly as check diagnostics do), `2` I/O, `3` incomplete
 (an `unknown` guard halted the walk).
 
 D20 (auto-selection honesty, confirmed and ratified in spec §4.4): at a `<branch>`/`<hub>`
 with no `--choose` entry, zero true-eligible choices, and at least one unknown-guarded
 choice, the walk halts incomplete (exit 3) rather than guessing past the unknown eligibility
-,  `--choose` remains the documented escape hatch. Confirmed by the hub design decision (hub is
+; `--choose` remains the documented escape hatch. Confirmed by the hub design decision (hub is
 an interactive conversation wheel, `0.1 §7.3.2`): trace cannot simulate the player's weave
 under unknown eligibility, so halting honestly is the correct preview behavior.
 
@@ -1222,7 +1222,7 @@ under unknown eligibility, so halting honestly is the correct preview behavior.
 | Code | Status | Note |
 |---|---|---|
 | `E-TRACE-MOCK-UNDECLARED`, `E-TRACE-MOCK-TYPE`, `E-TRACE-MOCK-FACT`, `E-TRACE-CHOICE` | New | Trace-only mock validation (§4.3) and forced-choice refusal (§4.4); render exactly as check diagnostics in both output forms. |
-| `E-TRACE-EVENT`, `E-TRACE-ACCEPT` | New | Two-path quest activation (§4.4): `E-TRACE-EVENT` rejects a lifecycle name (`questActive`/`questComplete`/`questFailed`) in `--event`/`events:`: those are engine-derived, never user-fired; `E-TRACE-ACCEPT` rejects `--accept`/`accepts:` naming an unknown quest id or a `start`-having quest (declarative, needs no accept). |
+| `E-TRACE-EVENT`, `E-TRACE-ACCEPT` | New | Two-path quest activation (§4.4): `E-TRACE-EVENT` rejects a lifecycle name (`questActive`/`questComplete`/`questFailed`) in `--event`/`events:`; those are engine-derived, never user-fired; `E-TRACE-ACCEPT` rejects `--accept`/`accepts:` naming an unknown quest id or a `start`-having quest (declarative, needs no accept). |
 | `E-ARM-DEAD`, `E-WHEN-LITERAL-DOMAIN`, `W-OTHERWISE-DEAD`, `E-OBJECTIVE-UNSATISFIABLE`, `E-QUEST-UNREACHABLE`, `W-OBJECTIVE-HIDDEN` | New | §5 reachability: see the table above. |
 | `W-CHOICE-INTO-NO-PERSIST` | New | §7.3 bare-`into=` trap. |
 | `E-COMPONENT-STATE` | New | §6 component purity: see above. |
@@ -1248,7 +1248,7 @@ matches), `E-COMPONENT-ARG`/`-UNDECLARED`/`-CYCLE`/`-DUP`/`-PARSE`, `E-UNKNOWN-A
 
 Worked example: [`examples/gated-line.lute`](examples/gated-line.lute) (§7.2) and
 [`examples/choice-persist.lute`](examples/choice-persist.lute) (the spec §4.6 trace walkthrough
-,  `lute trace docs/examples/choice-persist.lute --choose sofaHelp=help`).
+: `lute trace docs/examples/choice-persist.lute --choose sofaHelp=help`).
 
 ## Capability permission architecture (0.17.0)
 
@@ -1377,8 +1377,8 @@ sugar, one-writer-per-track, lowering to flat records + a barrier). Key reversal
 deleted subject-elided `is` in favor of a `$` placeholder
 (pure CEL); kept fluent ergonomics but moved leaf staging back to directives (nesting-vs-leaf
 rule); `::set` compound-assignment operators over string values. Human review then dropped
-`<parallel>` and `detached`: the engine's existing per-directive **`wait`** flag (`wait=true`
-holds, absent = non-blocking) already expresses both blocking and concurrency: and corrected
+`<parallel>` and `detached`, the engine's existing per-directive **`wait`** flag (`wait=true`
+holds, absent = non-blocking) already expresses both blocking and concurrency, and corrected
 the invented `::sfx`/`::music`/`::scene`/`::char` attrs back to the real
 `::bg`/`::music`/`::sfx`/`::auto` vocabulary (`::auto` became `::actor` in 0.37.0). (The
 recurring failure mode: designing in the abstract instead of reading the parser, the compiled
