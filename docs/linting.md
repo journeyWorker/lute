@@ -50,8 +50,8 @@ custom:
 | `rules` | map | `{}` | Per-rule level and option overrides for core and active plugin rules. |
 | `custom` | list of rules | `[]` | Project-local declarative CEL rules. |
 
-A `rules` map entry may be either a level shorthand—for example,
-`my-plugin/variant-coverage: off`—or `{ level, options }`. Levels are `off`,
+A `rules` map entry may be either a level shorthand, for example,
+`my-plugin/variant-coverage: off`, or `{ level, options }`. Levels are `off`,
 `hint`, `info`, `warn`, and `error`, mapping to diagnostic severities Hint, Info,
 Warning, and Error. `off` disables the rule. An omitted level retains that rule's
 default. Options deep-merge over the rule's declared defaults; scalar values
@@ -79,8 +79,8 @@ Every custom entry has the same shape as a plugin rule:
 | `message` | yes | Finding text. `{path.to.field}` interpolates a metric or option path. `{expr:%}` renders shares as percentages. |
 | `options` | no | Defaults exposed to the predicates and the message. |
 
-A key that does not fit the target—`when` on `pair`, or `open`, `close`,
-`inside` or `scope` on any other target—or a `pair` rule without `open` or
+A key that does not fit the target, `when` on `pair`, or `open`, `close`,
+`inside` or `scope` on any other target, or a `pair` rule without `open` or
 `close`, is `E-LINT-CONFIG` here and `E-PLUGIN-PARSE` in a plugin's `lints/`.
 
 The lint CEL fragment is ground-only: no `@ref` or `$` DSL tokens, state paths,
@@ -90,7 +90,7 @@ lists, and maps, and the string members `s.startsWith(t)`, `s.endsWith(t)` and
 `s.contains(t)` (member-call form only; both operands must be strings). There
 are no regular expressions. An unresolved field (an absent map key included), a
 type mismatch, or a non-boolean predicate result is `E-LINT-EXPR`, reported once at
-the rule declaration, and skips that rule for that document—it is never a
+the rule declaration, and skips that rule for that document, it is never a
 silent pass. `&&` and `||` short-circuit, so a rule guards each key it indexes
 (`"x" in node.attrs && node.attrs["x"] == "y"`).
 
@@ -114,7 +114,7 @@ scalar counts.
 `beat` for a scene with `on:`, `component` for a document declaring
 `component:`, and otherwise its authored `kind:` (`quest`, `lore`, …);
 `section.kind` repeats its document's value. `scene.directives` and
-`section.firstStagingTag` count staging directives only — `::accept`, `::use`,
+`section.firstStagingTag` count staging directives only: `::accept`, `::use`,
 `::end`, `::label`, and `::jump` are skipped.
 
 `scene.dialogueRatio` is `dialogueLines / bodyNodes`, or `0.0` when there are no
@@ -169,7 +169,7 @@ each row that reads it, so prefer keyed lookups.
 Every index a rule takes must be guarded, because a missing key is
 `E-LINT-EXPR`. A rule whose legal values depend on another attribute (a
 discriminator) excludes a discriminator it has no case for, and a separate
-`*-known` rule reports the unknown discriminator itself — so each mistake is
+`*-known` rule reports the unknown discriminator itself: so each mistake is
 reported once, by the rule that names it.
 
 ```yaml
@@ -316,9 +316,9 @@ lints:
 ```
 
 With `group-balanced`, a `::bg` between `::group{mode="begin"}` and
-`::group{mode="end"}` in one body is reported as `::group begin/end — not
-allowed inside the pair opened at line N`, N being the begin's line; a line or
-an `::sfx` there is not. A `<branch>` between them is itself a sibling and is
+`::group{mode="end"}` in one body is reported as
+`::group begin/end — not allowed inside the pair opened at line N`,
+where N is the begin's line; a line or an `::sfx` there is not. A `<branch>` between them is itself a sibling and is
 reported, but the rows inside it are not checked. With `letterbox-balanced`,
 `::letterbox{on}` before a `<branch>` and `::letterbox{off}` in its one
 `<choice>` balance; as a `body` rule the same document would report both.
@@ -360,13 +360,13 @@ The loader keeps `id` raw. When a plugin id is `my-plugin`, the active rule id i
 `my-plugin/variant-coverage`, which is the name users put under `rules:` and the
 basis for its diagnostic code. A malformed plugin entry is `E-PLUGIN-PARSE` at
 load time (reported by `lute check`), and the plugin does not load. Plugin rules
-come from the project's **default profile** activation — one rule set per
+come from the project's **default profile** activation: one rule set per
 project root, applied to every document (per-document profile activation is a
 future refinement).
 
 A plugin rule is data only: it asserts over the core-computed rows above.
-Structural predicates — what follows, precedes or encloses a node, and which
-attribute values another attribute allows — are `node` rules. A rule that needs
+Structural predicates: what follows, precedes or encloses a node, and which
+attribute values another attribute allows: are `node` rules. A rule that needs
 another metric or evaluation primitive is a core change, not a YAML extension.
 Balanced pairs (an opener that needs a matching closer) are `pair` rules. Plugin
 lint declarations are advisory and are excluded from both the capability

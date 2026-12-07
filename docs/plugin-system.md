@@ -1,11 +1,11 @@
-# Lute — Plugin System (overview & rationale)
+# Lute: Plugin System (overview & rationale)
 
-**Status:** **implemented.** The manifest loader, capability resolution, profile
+Status: **implemented.** The manifest loader, capability resolution, profile
 activation, the capability snapshot + `capabilitySnapshot`, providers, bridge
 declarations, and declarative lowering all ship in `lute-manifest` /
 `lute-check` / `lute-compile`. (This line previously read "draft /
-forward-looking, not yet implemented" long after the system shipped — a stale
-doc, not a stale feature.)
+forward-looking, not yet implemented" long after the system shipped, which was a stale
+doc rather than a stale feature.)
 
 > **Normative spec:** the plugin formats and semantics — the YAML manifest schemas, the capability
 > resolution algorithm, the capability snapshot, and the data↔code boundary — are specified with
@@ -25,17 +25,17 @@ doc, not a stale feature.)
 > **Those proposals are the source of truth.** This document is the human-facing **overview +
 > rationale** (the *why* and the author's mental model); where they differ, the proposals win.
 
-**Audience:** plugin authors, and the compiler/checker/LSP implementers who consume what a plugin
+Audience: plugin authors, and the compiler/checker/LSP implementers who consume what a plugin
 declares.
 
-**See also:** [`proposals/scenario-dsl/0.0.1.md`](proposals/scenario-dsl/0.0.1.md) (the language),
+See also: [`proposals/scenario-dsl/0.0.1.md`](proposals/scenario-dsl/0.0.1.md) (the language),
 [`architecture.md`](architecture.md) (compiler/AST/validation/LSP),
 [`examples/arcia-project/date-minigame.lute`](examples/arcia-project/date-minigame.lute) (a worked plugin scene).
 
 ## The one rule
 
 Plugins add *vocabulary* (directive names, attrs, enums, state shapes, providers, bridge
-signatures, definitions, diagnostics, advisory lint rules) and *capability surfaces* — **never grammar and never
+signatures, definitions, diagnostics, advisory lint rules) and *capability surfaces*: **never grammar and never
 behavior**. The fixed grammar lives in the language spec; behavior (control flow, lowering
 algorithms, exhaustiveness, auto-injection) lives in the compiler core. The line that decides which
 side a new capability falls on is the [data↔code boundary](#the-datacode-boundary-read-this-first)
@@ -44,19 +44,19 @@ side a new capability falls on is the [data↔code boundary](#the-datacode-bound
 ## Why one capability manifest
 
 Today the vocabulary is hardcoded across four places (`parser.ts` enums + inline attr checks,
-`generator.ts` lowering, the future LSP, the future tree-sitter grammar) — drift-prone (this design
+`generator.ts` lowering, the future LSP, the future tree-sitter grammar): drift-prone (this design
 repeatedly hit that class: invented `::scene`, an unused `track` attr, a redundant `<parallel>`).
 The fix is a **single declarative capability manifest** that all four consumers derive from: add a
 capability once → parser, compiler, LSP, and grammar all update. Activation resolves the installed
 plugins + selected profile into one immutable **capability snapshot** (the exact field list is
 proposal §13) that the checker, LSP, and compiler all validate against.
 
-**Semantic tags in the manifest, algorithms in code.** A provider returning ids is too weak: the
+Use semantic tags in the manifest and keep algorithms in code. A provider returning ids is too weak: the
 compiler also needs to know what a kind *means* (`bg` scene-persistent, `sfx` fire-and-forget,
 `music` channel/action, `character` binds pose/anchor/layer, `cut` pairs show/hide). Encode those
 as reusable **semantic flags** from a closed vocabulary (`semantics: ["writes.characterState",
-"mayExitCharacter", "usesAnchor"]`, proposal §8.1) so parser/compiler/LSP agree on meaning — but
-keep the bespoke algorithm in code.
+"mayExitCharacter", "usesAnchor"]`, proposal §8.1) so parser, compiler, and LSP agree on meaning, while
+keeping the bespoke algorithm in code.
 
 ## The data↔code boundary (read this first)
 
@@ -74,27 +74,27 @@ false → **code** (a compiler-core change, not a plugin).
   was **aspirational**: the six baseline vocabularies shipped as closed members inside
   `lute.core`, so a project schema declaring `emotion:` got `E-DOMAIN-DUP` and a plugin
   exporting it failed whole-project resolution. As of 0.9.0 it is simply true. **The core ships
-  no members at all** — it declares the vocabulary slots (since 0.37.0: `emotion`, `action`,
+  no members at all**: it declares the vocabulary slots (since 0.37.0: `emotion`, `action`,
   `anchor`, `costume`, `mood`, `volume`, `musicPlayback`, `vfxType`, plus the staging domains
   `framing`, `cameraMove`, `transition`, `cgLayout`, `sequence`, and `textStyle`) and nothing
   else, so every member comes from one of three
-  declaration routes — an `enums:` block in the using document's own frontmatter, a project
-  schema's `enums:` reached through `uses:`/`extends:`, or a plugin's `enums` export — and using a
+  declaration routes: an `enums:` block in the using document's own frontmatter, a project
+  schema's `enums:` reached through `uses:`/`extends:`, or a plugin's `enums` export: and using a
   slot nobody declared is `E-DOMAIN-UNKNOWN` rather than silently unchecked (dsl 0.9.0 §2–§3).
   The routes differ only in reach and reporting: a plugin export is capability surface
   (`capabilitySnapshot`), the two project routes are project data that travels into the artifact,
   a plugin wins an `E-DOMAIN-DUP` clash against either, and inline wins over an imported
   declaration of the same slot provided it re-declares a superset of its members. One scope
-  limit: a component body resolves vocabulary against the **importing** document — a component's
-  own `uses:` is discarded at parse — so a component naming a domain only it declares passes
+  limit: a component body resolves vocabulary against the **importing** document: a component's
+  own `uses:` is discarded at parse: so a component naming a domain only it declares passes
   standalone and is `E-DOMAIN-UNKNOWN` through a scene that does not import the same vocabulary.
 - *Code:* a new branching construct, a new timeline-resolver behavior, a new exhaustiveness rule,
   "run until interrupted", "bind this action to future dialogue state", "auto-place characters".
 
-**The trap to name:** authors/LLMs most want things that *feel* like vocabulary but are compiler
-behavior — "have her leave naturally", "keep the same pose unless mood changes", "hit this SFX
+Watch out for the common trap: authors and LLMs most want things that *feel* like vocabulary but are compiler
+behavior: "have her leave naturally", "keep the same pose unless mood changes", "hit this SFX
 exactly as the line appears", "hide whoever is no longer speaking". Treating these as registrable
-data is precisely where you'd accidentally need a scripting language. They are code — served, if at
+data is precisely where you'd accidentally need a scripting language. They are code: served, if at
 all, by a **named builtin lowering hook** added to the core (proposal §8.2), gated by a
 golden-test-per-directive (proposal §12).
 
@@ -122,15 +122,15 @@ plugins/<id>/
 ```
 
 Everything a plugin declares is **typed** by one small manifest type system (`enum`, `list`,
-`record`, `map`, `bool`/`number`/`string`, `enumFromOption`, `providerRef`, `slotId`, shape refs — proposal §7), and
+`record`, `map`, `bool`/`number`/`string`, `enumFromOption`, `providerRef`, `slotId`, shape refs: proposal §7), and
 all variable state paths use **structured segments**, never `$name` string interpolation (proposal
 §6.3, §7.4). A directive declares its `attrs`, optional `semantics` flags, the state slots it
 `declares`, the state it `writes`, an optional `bridge` binding, and how it lowers (`record` for a
-finite mapping, or a named `builtin` hook) — full schema in proposal §8.
+finite mapping, or a named `builtin` hook): full schema in proposal §8.
 
 Bridge calls are typed directives that write declared state, not arbitrary tool calls: the DSL
 emits data, the engine executes the bridge, and story control-flow observes only the declared state
-effects (proposal §9). With `wait="false"` a bridge result is read **before it is produced** — and
+effects (proposal §9). With `wait="false"` a bridge result is read **before it is produced**: and
 because result slots are shape-defaulted, that reads the **default**, not the outcome (a
 stale-default diagnostic, distinct from `E-MAYBE-UNSET`; proposal §9).
 
@@ -142,7 +142,7 @@ frontmatter `profile:` and MAY layer scene-local `plugins:` on top. Activation i
 the plugin id** in a `plugins` map (its value is the typed option object); there is **no**
 `plugins.use` list, and 0.0.1 has no scene-local *deactivation*. Resolution is deterministic
 (`lute.core` → `global` → `extends` chain → selected profile → scene-local → dependency closure),
-with scalar options overriding, maps deep-merging, and lists replacing — the normative algorithm
+with scalar options overriding, maps deep-merging, and lists replacing: the normative algorithm
 and merge rules are proposal §11. A reference to a directive from an installed-but-inactive plugin
 is a diagnostic with fix-its, never silently accepted.
 
@@ -163,8 +163,8 @@ changing the source-selected profile.
 
 The resolved permission layers are folded into `capabilitySnapshot` only when
 restrictive, preserving every policy-free hash byte-for-byte. The checker gates
-authored directives and effects—including defaults, seed facts, transitive
-components, quests, and rewards—and the compiler rechecks the same pass before
+authored directives and effects, including defaults, seed facts, transitive
+components, quests, and rewards, and the compiler rechecks the same pass before
 lowering. This is compile-time admission control, not a runtime sandbox:
 bridge implementations, persistence, resource authorization, and reward
 settlement remain host responsibilities. See the
@@ -176,14 +176,14 @@ settlement remain host responsibilities. See the
 Compiler/checker correctness must never depend on a live or remote catalog. Providers resolve
 against a pinned **snapshot artifact**; the compiler fails if required data is missing (never blocks
 on the network), and the LSP keeps a stale snapshot + emits a *catalog-stale* diagnostic when
-offline rather than false *unknown-id* errors. The parser never calls providers — only the checker
+offline rather than false *unknown-id* errors. The parser never calls providers: only the checker
 does (proposal §10).
 
 ## Declarative lowering vs named hooks
 
 Trivial one-record directives lower as data (`lower: { record: bg, fields: {…} }`).
 Lowering that reads prior commands, pairs show/hide, allocates timeline tracks, expands to a
-variable number of records, or inspects siblings needs an **imperative hook** — but a *narrow,
+variable number of records, or inspects siblings needs an **imperative hook**: but a *narrow,
 named* one from a closed core registry (`lower: { kind: builtin, name: actorStage }`). No
 inline code in a manifest; each hook declares input/output record schemas + unit tests; the
 directive still declares attrs/validation/writes/semantics as data. **Adding a hook is a core code
@@ -213,18 +213,18 @@ tables. 4. generate LSP completion/diagnostics. 5. keep compiler lowering handwr
 every generated artifact. **Start with the easiest consumers (validation + completion); generate
 tree-sitter grammar last.**
 
-## Highest risk — semantic drift disguised as extensibility
+## Highest risk: semantic drift disguised as extensibility
 
 The manifest says a directive is valid, the LSP completes it, the parser accepts it, but compiler
 behavior still depends on hidden `generator.ts` rules the manifest didn't model → *statically valid
 scripts that lower incorrectly.* Mitigation: every directive declares
 `attrs / reads / writes / semantics / loweringKind / recordSchema / examples`, plus a **golden test
-per directive** (proposal §12). **If a directive can't get a clean golden test, it isn't just data —
+per directive** (proposal §12). **If a directive can't get a clean golden test, it isn't just data:
 it's code.**
 
 Stated the other way (the single biggest whole-design risk): **the manifest becoming a "semantic
 god object."** Vocabulary, namespaces, directive names, asset kinds, and completion data belong in
 it; the moment real *behavior* leaks in, you get a brittle generated system where parser, compiler,
 LSP, and tree-sitter all *appear* unified but nobody knows where behavior actually lives. **Keep the
-manifest declarative and boring — it describes vocabulary and capability surfaces; the core owns
+manifest declarative and boring: it describes vocabulary and capability surfaces; the core owns
 meaning** (named, tested checker/lowering/injection rules with provenance).
