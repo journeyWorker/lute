@@ -6,7 +6,17 @@ use sha2::{Digest, Sha256};
 pub fn sha256_hex(bytes: &[u8]) -> String {
     let mut h = Sha256::new();
     h.update(bytes);
-    format!("{:x}", h.finalize())
+    hex_lower(&h.finalize())
+}
+
+fn hex_lower(digest: &[u8]) -> String {
+    use std::fmt::Write;
+    digest
+        .iter()
+        .fold(String::with_capacity(digest.len() * 2), |mut out, byte| {
+            let _ = write!(out, "{byte:02x}");
+            out
+        })
 }
 
 use crate::permissions::Permissions;
@@ -463,7 +473,7 @@ pub fn capability_version(snap: &CapabilitySnapshot) -> String {
         h.update(b"\npermissions\n");
         h.update(format!("{:?}", snap.permissions.normalized().layers).as_bytes());
     }
-    format!("{:x}", h.finalize())
+    hex_lower(&h.finalize())
 }
 
 #[cfg(test)]
