@@ -1,0 +1,6 @@
+schema: agent-packs/1
+packs:
+  writing:
+    version: 1.1.1
+    config:
+      baseline: .writing-baseline.json
