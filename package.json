@@ -1,6 +1,7 @@
 {
   "name": "lute-workspace",
   "private": true,
+  "packageManager": "bun@1.4.3",
   "workspaces": {
     "packages": [
       "packages/*"
