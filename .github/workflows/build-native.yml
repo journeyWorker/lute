@@ -73,7 +73,7 @@ jobs:
           key: lute-cli-${{ matrix.settings.target }}-cargo-${{ hashFiles('Cargo.lock') }}
 
       - name: Build lute-cli + lute-lsp binaries
-        run: cargo build --release -p lute-cli -p lute-lsp --target ${{ matrix.settings.target }}
+        run: cargo build --locked --release -p lute-cli -p lute-lsp --target ${{ matrix.settings.target }}
 
       - name: Strip binaries
         if: matrix.settings.binary_ext == ''
