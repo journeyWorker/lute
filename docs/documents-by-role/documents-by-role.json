@@ -1,0 +1,72 @@
+{
+  "$schema": "./documents-by-role.schema.json",
+  "schemaVersion": 1,
+  "roles": [
+    {
+      "id": "writing-scenarios",
+      "role": "writing `.lute` scenarios",
+      "normativeSpec": "Base [`0.1.0`](../proposals/scenario-dsl/0.1.0.md) plus per-release deltas through the current tip [`0.53.2`](../proposals/scenario-dsl/0.53.2.md) (names as written, paths like JavaScript: every name a condition reaches is letters, digits, `_` or `-`, not starting with `-`, and a name that is not an identifier is written in a condition as a quoted index, `quest[\"zero-coke-001\"].state`, or a quoted fact argument, `holds('at', [\"lab-b2\"])`; only a name read bare as `@name` stays an identifier). [`docs/versioning.md`](../versioning.md) lists every release and what each axis earned.",
+      "overview": "Worked examples below the table in [`README.md`](../../README.md); [`architecture.md`](../architecture.md)"
+    },
+    {
+      "id": "writing-scenarios-fast",
+      "role": "writing scenarios, fast (one page to keep open: every construct, CLI, diagnostics, gotchas)",
+      "normativeSpec": "Versioned spec stack above",
+      "overview": "Website [Cheatsheet](https://lute-lang.vercel.app/reference/cheatsheet/) (every snippet is compile-checked in CI)"
+    },
+    {
+      "id": "authoring-quests",
+      "role": "authoring quests (lifecycle, objectives, subquests, rewards)",
+      "normativeSpec": "• [`0.2.0`](../proposals/scenario-dsl/0.2.0.md) §6 (quest kind, objectives, lifecycle events)<br>• [`0.14.0`](../proposals/scenario-dsl/0.14.0.md) (subquests)<br>• [`0.16.0`](../proposals/scenario-dsl/0.16.0.md) (`<reward/>`)<br>• [`0.24.0`](../proposals/scenario-dsl/0.24.0.md) §2 (`activate=\"accept\"`, `complete=\"any\"`, `by=` / `until=` deadlines, `failedBy`)<br>• [`0.25.0`](../proposals/scenario-dsl/0.25.0.md) §§4–5 (subquest and `start` graph anchors, `accept=\"external\"`)<br>• [`0.27.0`](../proposals/scenario-dsl/0.27.0.md) §5 (`rearm=`, `tier=\"season:<name>\"`)<br>• [`0.28.0`](../proposals/scenario-dsl/0.28.0.md) §§5–6 (`follows=`, `outcome=`, `visibleWhen=`, `failedBy: subquest`)",
+      "overview": "[`runtime/quest-lifecycle.md`](../runtime/quest-lifecycle.md)"
+    },
+    {
+      "id": "authoring-lore",
+      "role": "authoring lore (item descriptions, found notes, codex pages, barks)",
+      "normativeSpec": "[`0.19.0`](../proposals/scenario-dsl/0.19.0.md) (`kind: lore`, `<entry>`, `entry.<id>.read`, document bundles) and [`0.23.0`](../proposals/scenario-dsl/0.23.0.md) §4 (`<beat>` bundles)",
+      "overview": "[`runtime/lore-entries.md`](../runtime/lore-entries.md)"
+    },
+    {
+      "id": "writing-plugin",
+      "role": "writing a plugin (directives, state, providers, bridge, `stampAttrs`, `rewardKinds`, `occasions`)",
+      "normativeSpec": "[`proposals/plugin-system/0.0.1.md`](../proposals/plugin-system/0.0.1.md) (manifest YAML schemas and resolution), deltas [`0.0.2`](../proposals/plugin-system/0.0.2.md)–[`0.0.7`](../proposals/plugin-system/0.0.7.md), and [`0.21.0`](../proposals/scenario-dsl/0.21.0.md) §2 (`occasions:` export)",
+      "overview": "[`plugin-system.md`](../plugin-system.md)"
+    },
+    {
+      "id": "building-engine",
+      "role": "building an engine (consuming the execution IR)",
+      "normativeSpec": "[`docs/runtime/`](../runtime) (execution model, semantic negotiation, quest and state lifecycle, timeline, CEL and facts, bridge, lore, beats), [`schemas/lute-ir-0.53.schema.json`](../../schemas/lute-ir-0.53.schema.json), `lute.engine.yaml` matrices, and [`conformance/`](../../conformance) fixtures",
+      "overview": "[`architecture.md`](../architecture.md)"
+    },
+    {
+      "id": "building-compiler",
+      "role": "building the compiler / checker / LSP",
+      "normativeSpec": "Proposals above",
+      "overview": "[`architecture.md`](../architecture.md) (two-tier AST, auto-injection, `check()` core, LSP)"
+    },
+    {
+      "id": "state-model",
+      "role": "reasoning about run / user / app state",
+      "normativeSpec": "[`0.1.0`](../proposals/scenario-dsl/0.1.0.md) §9 (scalar tiers), [`0.3.0`](../proposals/scenario-dsl/0.3.0.md) (relational facts and Datalog), and [`0.20.0`](../proposals/scenario-dsl/0.20.0.md) (`check --project` fact-guard proofs)",
+      "overview": "[`state-model-design.md`](../proposals/scenario-dsl/state-model-design.md)"
+    },
+    {
+      "id": "authoring-characters",
+      "role": "authoring characters (label, costume, `???` reveal, voice)",
+      "normativeSpec": "[`proposals/character-cast/0.0.1.md`](../proposals/character-cast/0.0.1.md) (cast contract)",
+      "overview": "[`character-cast/design.md`](../proposals/character-cast/design.md)"
+    },
+    {
+      "id": "story-beats-play",
+      "role": "choosing story beats / running `lute play`",
+      "normativeSpec": "• [`0.21.0`](../proposals/scenario-dsl/0.21.0.md): occasions, scene and entry beats (`on` / `target` / `when` / `priority` / `once`), selection order, and `lute play`'s script and transcript<br>• [`0.22.0`](../proposals/scenario-dsl/0.22.0.md): `engine:` steps, save seeds, `expect:` assertions, run boundaries, occasion target domains<br>• [`0.23.0`](../proposals/scenario-dsl/0.23.0.md): `lute beats` / `lute calendar` overviews, `select: sequence`, `also`, bundle beats<br>• [`0.24.0`](../proposals/scenario-dsl/0.24.0.md): a declared clock, `once: day` / `once: slot`, `advance:` / `include:` steps, `judge: before`, `bridges:` answers<br>• [`0.25.0`](../proposals/scenario-dsl/0.25.0.md): `share` keys spent together, bundle `<beat after=…>` edges, bridge answers that omit unread fields<br>• [`0.26.0`](../proposals/scenario-dsl/0.26.0.md) §§5, 7: `target=\"kind:<kind>\"` beats, `::next` followed by trace/test, `eligible:` for an ineligible beat, `advance: { to: … }`<br>• [`0.27.0`](../proposals/scenario-dsl/0.27.0.md) §§3–6, 8: `for=\"kind:<kind>\"`, occasion `payload:`, `raisedWhen:` gates, `terminal:`, a finite clock, `once: week`, `seasons:`, `rearm=`, `spentBy:`, beat templates, the manifest's `sequence:`<br>• [`0.28.0`](../proposals/scenario-dsl/0.28.0.md) §§2–6: the manifest's `chapters:`, a latching `spentBy`, `select: sequence` judged at each turn, `expect.end`, `outsideRun:` occasions<br>• [`0.29.0`](../proposals/scenario-dsl/0.29.0.md) §§3–5: `W-CHAPTER-STALL` only for a chain, `lute new scene --occasion` writing `on:`, the `terminal:` long form `{ when, persists: true }`",
+      "overview": "[`runtime/beats-and-occasions.md`](../runtime/beats-and-occasions.md); the website's [Playing a story](https://lute-lang.vercel.app/tooling/play/)"
+    },
+    {
+      "id": "configuring-lints",
+      "role": "configuring lints",
+      "normativeSpec": "[`specs/2026-08-26-lute-lint-system-design.md`](../superpowers/specs/2026-08-26-lute-lint-system-design.md) (`lute.lint.yaml`, rule levels, project-local `custom:` rules)",
+      "overview": "[`docs/linting.md`](../linting.md)"
+    }
+  ]
+}

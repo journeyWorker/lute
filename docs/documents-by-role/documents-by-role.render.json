@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "documents-by-role",
+  "tables": [
+    {
+      "id": "roles",
+      "title": "Role directory",
+      "rows": "$.roles[*]",
+      "anchor": "role",
+      "columns": [
+        { "title": "If you are...", "value": "$.role" },
+        { "title": "Normative spec (source of truth)", "value": "$.normativeSpec" },
+        { "title": "Overview / rationale", "value": "$.overview" }
+      ]
+    }
+  ]
+}
