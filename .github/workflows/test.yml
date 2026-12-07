@@ -221,6 +221,9 @@ jobs:
       - name: crate clippy.toml extends the workspace one
         run: python3 scripts/check-clippy-config.py && python3 scripts/check-clippy-config.py --self-test
 
+      - name: cargo deny check
+        uses: EmbarkStudios/cargo-deny-action@v2
+
   gates:
     name: JS harnesses + doc gates (offline)
     runs-on: ubuntu-latest
