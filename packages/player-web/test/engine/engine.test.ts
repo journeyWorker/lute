@@ -167,6 +167,80 @@ describe("world", () => {
     })), World.layer)
     await Effect.runPromise(Effect.provideService(program, PixiApp, fake))
   })
+  it("keeps a behaviour launched when a waiter cancels an earlier entry and starts another", async () => {
+    const queue = await Effect.runPromise(Queue.unbounded<number>())
+    const layers: Layers = {
+      background: new Container(), cg: new Container(), camera: new Container(), actors: new Container(),
+      video: new Container(), dialogue: new Container(), choice: new Container(), overlay: new Container(),
+      transition: new Container()
+    }
+    const fake = { app: new Application(), layers, design: { width: 100, height: 100 }, frames: Stream.fromQueue(queue) }
+    const camera = new Container()
+    const curtain = new Container()
+    curtain.alpha = 0
+    let followUpDone = false
+    const program = Effect.provide(Effect.scoped(Effect.gen(function* () {
+      const world = yield* World
+      // Earlier entry at index 0; curtain cover at index 1 (matches restoreStage during a fade cue).
+      const running = yield* Effect.forkChild(world.run(camera, fade(camera, 0, 2)))
+      const restore = yield* Effect.forkChild(
+        world.run(curtain, fade(curtain, 1, 0.2)).pipe(
+          Effect.andThen(world.cancel(camera)),
+          Effect.andThen(Effect.sync(() => {
+            Effect.runFork(world.run(curtain, fade(curtain, 0, 0.4)).pipe(
+              Effect.tap(() => Effect.sync(() => { followUpDone = true }))
+            ))
+          }))
+        )
+      )
+      yield* Effect.yieldNow
+      expect(yield* world.size).toBe(2)
+      // Complete the curtain cover: its continuation cancels `camera` and launches the lift fade.
+      yield* Queue.offer(queue, 0.2)
+      yield* Fiber.join(running)
+      yield* Fiber.join(restore)
+      yield* Effect.yieldNow
+      expect(curtain.alpha).toBe(1)
+      expect(yield* world.size).toBe(1)
+      // The follow-up fade must still be scheduled and run to completion.
+      yield* Queue.offer(queue, 0.4)
+      yield* Effect.yieldNow
+      expect(curtain.alpha).toBe(0)
+      expect(followUpDone).toBe(true)
+      expect(yield* world.size).toBe(0)
+    })), World.layer)
+    await Effect.runPromise(Effect.provideService(program, PixiApp, fake))
+  })
+  it("keeps a behaviour launched while cancel or finishAll completes a waiter", async () => {
+    const queue = await Effect.runPromise(Queue.unbounded<number>())
+    const layers: Layers = {
+      background: new Container(), cg: new Container(), camera: new Container(), actors: new Container(),
+      video: new Container(), dialogue: new Container(), choice: new Container(), overlay: new Container(),
+      transition: new Container()
+    }
+    const fake = { app: new Application(), layers, design: { width: 100, height: 100 }, frames: Stream.fromQueue(queue) }
+    const target = new Container()
+    const program = Effect.provide(Effect.scoped(Effect.gen(function* () {
+      const world = yield* World
+      const first = yield* Effect.forkChild(
+        world.run(target, fade(target, 0, 1)).pipe(
+          Effect.andThen(Effect.sync(() => {
+            Effect.runFork(world.run(target, fade(target, 0.5, 0.5)))
+          }))
+        )
+      )
+      yield* Effect.yieldNow
+      yield* world.cancel(target)
+      yield* Fiber.join(first)
+      yield* Effect.yieldNow
+      expect(yield* world.size).toBe(1)
+      yield* Queue.offer(queue, 0.5)
+      yield* Effect.yieldNow
+      expect(target.alpha).toBeCloseTo(0.5)
+      expect(yield* world.size).toBe(0)
+    })), World.layer)
+    await Effect.runPromise(Effect.provideService(program, PixiApp, fake))
+  })
   it("finishAll(target) preserves other targets and repeated cycles keep stable size", async () => {
     const queue = await Effect.runPromise(Queue.unbounded<number>())
     const layers: Layers = {
