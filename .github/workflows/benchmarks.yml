@@ -46,10 +46,13 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
-      # One toolchain for both revisions within the job; matches the other
-      # workflows.
+      # One toolchain for both revisions within the job: the merge base may
+      # predate rust-toolchain.toml, so RUSTUP_TOOLCHAIN carries the head's
+      # toolchain into the base worktree too.
       - name: Install Rust
-        run: rustup toolchain install --profile minimal
+        run: |
+          rustup toolchain install --profile minimal
+          echo "RUSTUP_TOOLCHAIN=$(rustup show active-toolchain | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
       - name: Cache Cargo registry and benchmark target
         uses: actions/cache@v4
