@@ -74,7 +74,7 @@ jobs:
           key: lute-docs-examples-cargo-${{ hashFiles('Cargo.lock') }}
 
       - name: Build lute-cli
-        run: cargo build -q -p lute-cli
+        run: cargo build --locked -q -p lute-cli
       # Formatting is a source-preservation contract for both the dogfood corpus and
       # runtime conformance fixtures; check mode must not rewrite the checkout.
       # conformance/diagnostics/ holds deliberately invalid sources (some do not

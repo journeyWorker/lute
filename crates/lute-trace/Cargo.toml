@@ -13,7 +13,7 @@ lute-manifest = { path = "../lute-manifest" }
 lute-check = { path = "../lute-check" }
 lute-compile = { path = "../lute-compile" }
 lute-runtime = { path = "../lute-runtime" }
-cel-parser = "0.10.1"
+cel-parser = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 yaml_serde = { workspace = true }

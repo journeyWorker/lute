@@ -139,11 +139,11 @@ jobs:
           key: lute-test-offline-cargo-${{ hashFiles('Cargo.lock') }}
 
       - name: cargo nextest run --workspace
-        run: cargo nextest run --workspace --no-fail-fast
+        run: cargo nextest run --locked --workspace --no-fail-fast
 
       # nextest does not run doctests.
       - name: cargo test --doc --workspace
-        run: cargo test --workspace --doc
+        run: cargo test --locked --workspace --doc
 
       - name: lute-runtime dependency boundary
         run: |
@@ -152,13 +152,13 @@ jobs:
           [ "$deps" = "$allowed" ] || { echo "lute-runtime deps: '$deps' (allowed: '$allowed')"; exit 1; }
 
       - name: lute-runtime builds for wasm32
-        run: cargo check -p lute-runtime --target wasm32-unknown-unknown
+        run: cargo check --locked -p lute-runtime --target wasm32-unknown-unknown
 
       - name: lute-runtime-wasm builds for wasm32
-        run: cargo check -p lute-runtime-wasm --target wasm32-unknown-unknown
+        run: cargo check --locked -p lute-runtime-wasm --target wasm32-unknown-unknown
 
       - name: Generated runtime contract schemas are current
-        run: cargo run -q -p lute-runtime --features json-schema --bin lute-contract-schema && git diff --exit-code schemas/
+        run: cargo run --locked -q -p lute-runtime --features json-schema --bin lute-contract-schema && git diff --exit-code schemas/
 
   clippy:
     name: cargo clippy -D warnings (pinned toolchain)
@@ -239,7 +239,7 @@ jobs:
       # dev-profile binary explicitly; every gate below reuses it. `lute-bench`
       # is the project generator of the vocab cost gate.
       - name: Build lute and lute-bench (dev profile)
-        run: cargo build -q -p lute-cli -p lute-bench
+        run: cargo build --locked -q -p lute-cli -p lute-bench
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -433,7 +433,7 @@ jobs:
           fi
 
       - name: Build lute CLI
-        run: cargo build -q -p lute-cli
+        run: cargo build --locked -q -p lute-cli
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -496,7 +496,7 @@ jobs:
           fi
 
       - name: Build lute CLI
-        run: cargo build -q -p lute-cli
+        run: cargo build --locked -q -p lute-cli
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2

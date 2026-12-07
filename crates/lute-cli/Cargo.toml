@@ -23,12 +23,12 @@ lute-trace = { path = "../lute-trace" }
 lute-runtime = { path = "../lute-runtime" }
 lute-cel = { path = "../lute-cel" }
 lute-lint = { path = "../lute-lint" }
-clap = { version = "4", features = ["derive"] }
-cel-parser = "0.10.1"
+clap = { workspace = true }
+cel-parser = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 yaml_serde = { workspace = true }
-rayon = "1.12"
+rayon = { workspace = true }
 
 [dev-dependencies]
 lute-scratch = { path = "../lute-scratch" }
