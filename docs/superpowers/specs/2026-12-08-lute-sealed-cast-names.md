@@ -7,9 +7,10 @@ title: "Sealed cast names and W-CAST-SEALED-NAME — spec delta draft"
 
 This is a draft of a normative delta to the Lute language. The words **MUST**,
 **MUST NOT**, **SHOULD** and **MAY** have their RFC 2119 meanings. The base is
-`main` at `ef3b00ce` (the 0.53.2 line). It targets the next minor release;
-when it is accepted it is folded into that release's
-`docs/proposals/scenario-dsl/<version>.md` and this file becomes
+`main` at `085ce54b` (the 0.53.2 line); every file this draft cites is the same
+there as at the draft's first base, `ef3b00ce`. It ships in **0.54.0** (a
+language minor and an IR minor, for `castSeals`); when it is accepted it is
+folded into `docs/proposals/scenario-dsl/0.54.0.md` and this file becomes
 `Implemented` or `Superseded`.
 
 ## 1. Problem
@@ -20,21 +21,30 @@ Many stories hold back a character's name: the stranger at the counter is
 - The cast (dsl 0.23.0 §7) gives each speaker one display `name`. A line's
   `as=` (dsl 0.1.0 §7.1) overrides the label for that one line, so a writer
   who hides a name today writes `as="???"` on every line before the reveal
-  (`docs/examples/games/seven-days/scenes/pier-theo-meet.lute:18`–`21` does
-  this three times). One missed line shows the name.
+  (`docs/examples/games/seven-days/scenes/pier-theo-meet.lute` does this on
+  Theo's lines `code="0010"`, `"0020"` and `"0030"`). One missed line shows
+  the name.
 - Nothing checks the text either. A narrator line, a choice, a prompt or
   another speaker can say the name before the reveal, and `lute check` is
   silent.
 - The character/cast proposal (`docs/proposals/character-cast/0.0.1.md`)
   designed a `sealed` flag, a `maskAs` label, `::seal`/`::reveal` and a
   "forgot-to-seal" lint (§4, §5, §7.2, §8, §9) as a capability plugin. No such
-  plugin ships (the "Dialogue and cast" page says so), and in the Rust
-  toolchain `sealed` occurs only in a `lute-manifest` unit test.
-- `@lute-lang/player` ignores `as=` today: `speakerName` in
-  `packages/player/src/cues/index.ts` and `packages/player/src/session/index.ts`
-  reads only `index.cast`, so the seven-days pier scene shows "Theo" where the
-  source says "Boy with the nets". The label rule exists, but two consumers
-  each re-derive it.
+  plugin ships (the "Dialogue and cast" page says so), and `sealed` is not in
+  product code. It occurs only in tests: a `lute-manifest` unit test, a
+  `scene.sealed` path in `lute-check`'s match tests, and a `reserved: true`
+  relation named `sealed` in `crates/lute-check/tests/fact_env.rs`. The new
+  key does not collide with them: `sealed:` is a key of a cast entry, not a
+  state path or a relation name, so a project may keep a relation or a path
+  called `sealed`.
+- `@lute-lang/player` ignores `as=` today. The reference runtime already
+  copies the line's `as` onto the line record it emits
+  (`crates/lute-runtime/src/machine/mod.rs:137`, `LINE_DELIVERY_KEYS`, used at
+  `crates/lute-runtime/src/machine/commands.rs:121`), but the player's
+  `speakerName` reads only `index.cast`
+  (`packages/player/src/cues/index.ts:151`,
+  `packages/player/src/session/index.ts:177`), so the seven-days pier scene
+  shows "Theo" where the source says "Boy with the nets".
 
 ## 2. The model
 
@@ -101,12 +111,16 @@ after the reveal depends on the route.
   `{ "mask": "<maskAs or ???>", "sealed": <celSlot> }`, present only for sealed
   members. `index.cast` keeps its shape. An engine MUST apply step 3 for every
   speaker in `castSeals`; an engine that ignores it shows the name.
-- **Reference runtime.** The runtime resolves the label once, when it
-  presents the line, and carries it on the emitted line (`label`, omitted for
-  narration). `lute play`, `lute run` and `@lute-lang/player` show that value
-  where they show a speaker and MUST NOT re-derive it from `index.cast`. This
-  fixes the player's `as=` defect at its cause: one resolution, not one per
-  consumer.
+- **The line record's `as`.** The resolved label travels in the existing `as`
+  field of the line record the runtime emits; there is no second label field.
+  The reference runtime sets `as` on the emitted record to the label that
+  step 2 or step 3 decided (the authored `as=`, or the mask while the speaker
+  is sealed) and omits it when steps 4 and 5 decide, so the output of a
+  project with no sealed member is unchanged. The IR line record's `as` stays
+  the authored value. A consumer shows the record's `as` when present, else
+  the speaker's `index.cast` name, else the id, and never applies `castSeals`
+  itself. `@lute-lang/player` (`speakerName`, the two sites cited in §1) is
+  changed to read `as` first; that is the whole fix of its `as=` defect.
 
 Only the label is masked. Every name in text, whether written by the author or
 substituted at compile time (a component's `{{@who}}`, dsl 0.26.0 §3.1), is
@@ -141,7 +155,7 @@ A site **names** a sealed member M with `name: N` when:
 
 Not exposures: the label of a line by M (§2.2 masks it); `code=`, ids,
 comments and CEL; quest, objective and entry titles (they have no position in
-the flow; §7); translations in locale bundles (§7).
+the flow; §10); translations in locale bundles (§10).
 
 ### 3.2 Before the reveal
 
@@ -207,8 +221,9 @@ moves to:
 | B2 | `sealed:` is a CEL condition; the reveal is an ordinary fact or state write. | **`sealed: true` plus a reserved `cast.<id>.sealed` path and core `::seal`/`::reveal` directives**: a new reserved namespace and two core directives, and a boolean cannot say whether the reveal lasts a scene, a run or for good; a condition reuses tiers, facts and the decider that already judge `present:`. **`sealed: true` plus `revealedBy: <path>`**: two keys for one concept. **Label-only checking** (keep per-line `as=` and only warn where it is missing): the cast design already chose "flip once, every later line follows". |
 | B3 | Before the reveal means on any route; the site is reported unless the context proves the member revealed. | **Some route revealed**: misses the spoiler on the other routes, which is the bug. **Play and test walks only**: cover only the walked routes. |
 | B4 | Masking is the label only; every name in text is checked. | **Masking names in text at run time**: the engine would have to rewrite prose, in every language, and a compile-time `{{@who}}` is already literal text. |
-| B5 | Exact name, case-sensitive, word boundaries for space-separated scripts. | **Case-insensitive, partial or fuzzy matching**: false positives on ordinary words; partial names are an open question (§7). |
+| B5 | Exact name, case-sensitive, word boundaries for space-separated scripts. | **Case-insensitive, partial or fuzzy matching**: false positives on ordinary words; partial names and aliases come later (§10). |
 | B6 | `W-CAST-SEALED-NAME` is a warning. | **An error**: the analysis is conservative and can report a site the author knows is ordered, like `W-CAST-ABSENT`, which is a warning; a game gate fails it with `--deny-warnings`. |
+| B7 | The resolved label rides the line record's existing `as` field, set only when `as=` or the mask decided it. | **A new `label` field beside `as`**: two fields for one concept, and a consumer would not know which to trust. **`as` on every line** (the cast name included): every event stream and snapshot of every project changes, to carry what `index.cast` already gives. |
 
 ## 7. Prior art
 
@@ -232,11 +247,12 @@ moves to:
 
 ## 8. Acceptance scenarios
 
-All on `docs/examples/games/tea-hollin` (line numbers at `ef3b00ce`), the same
-game as the `writers:` delta. The cook is unnamed in her first line
-(`scenes/kitchen.lute:11`) and named "Mrs. Dunn" in the hub prompt
-(`scenes/kitchen.lute:13`) and in the garden (`scenes/garden.lute:14`, the
-`accuseCook` choice text, and `:15`, Pippa's line).
+All on `docs/examples/games/tea-hollin`, the same game as the `writers:`
+delta. Lines are named by scene, choice id and `code=`, which outlive line
+numbers. The cook is unnamed in her first line (`scenes/kitchen.lute`,
+`@cook{code="0010"}`) and named "Mrs. Dunn" in the prompt of the `askCook`
+hub and in the garden's `accuseCook` choice (its `text` and Pippa's line
+`code="0030"` inside it).
 
 Setup, applied to the game:
 
@@ -256,7 +272,7 @@ Setup, applied to the game:
     introduced: { args: [person], tier: run }
   ```
 
-- `scenes/kitchen.lute` gains, after line 11:
+- `scenes/kitchen.lute` gains, right after `@cook{code="0010"}`:
 
   ```lute
   ::assert{introduced(cook)}
@@ -266,39 +282,44 @@ Setup, applied to the game:
 Scenarios:
 
 1. **The game holds.** `lute check --deny-warnings --project
-   docs/examples/games/tea-hollin` passes: the hub prompt at
-   `kitchen.lute:13` follows the reveal in the same scene, and the garden
-   (after the kitchen in the chapter chain) starts with `introduced(cook)` in
-   its Must set, so `garden.lute:14` and `:15` are not reported. `lute test
-   --project docs/examples/games/tea-hollin` passes its 7 tests and 3 plays.
+   docs/examples/games/tea-hollin` passes: the `askCook` prompt follows the
+   reveal in the same scene, and the garden (after the kitchen in the chapter
+   chain) starts with `introduced(cook)` in its Must set, so the
+   `accuseCook` choice is not reported. `lute test --project
+   docs/examples/games/tea-hollin` passes its 7 tests and 3 plays.
 2. **The label flips once.** In `lute play --events` over
-   `plays/magpie.play.yaml` (it takes `scullery`, then `leave`), the line from
-   `kitchen.lute:11` carries the label `The cook`; the new line and the line
-   from `kitchen.lute:22` carry `Mrs. Dunn`.
-3. **A name in the text is caught.** Add, after `parlour.lute:11`,
-   `@vicar{code="0020"}: Mrs. Dunn would never touch the good silver.`
-   Whole-project `check` reports exactly one `W-CAST-SEALED-NAME` at that
-   line, and `--deny-warnings` fails.
+   `plays/magpie.play.yaml` (it takes `scullery`, then `leave`), the record
+   of the kitchen's `@cook{code="0010"}` carries `as: "The cook"`; the
+   records of the new `code="0040"` line and of the `leave` choice's
+   `@cook{code="0030"}` carry no `as`, and the player labels them
+   `Mrs. Dunn` from `index.cast`.
+3. **A name in the text is caught.** Add, after the parlour's
+   `@vicar{code="0010"}`, `@vicar{code="0020"}: Mrs. Dunn would never touch
+   the good silver.` Whole-project `check` reports exactly one
+   `W-CAST-SEALED-NAME` at that line, and `--deny-warnings` fails.
 4. **A name in the label is caught.** Add, in `parlour.lute`,
    `@cook{code="0010" as="Mrs. Dunn"}: Tea's up!`: one `W-CAST-SEALED-NAME`
    at the `as=` value.
 5. **A masked label is not an exposure.** The same line without `as=`
-   reports nothing, and its emitted label is `The cook`.
+   reports nothing, and its emitted record carries `as: "The cook"`.
 6. **A guard clears it.** Scenario 3's line with
    `when="holds('introduced', ['cook'])"` reports nothing.
 7. **Every route counts.** Move the `::assert{introduced(cook)}` into the
-   `oven` choice of the hub (`kitchen.lute:14`–`16`). Whole-project `check`
-   now reports `W-CAST-SEALED-NAME` at `kitchen.lute:13` and at `garden.lute:14`
-   and `:15`: the cook is revealed on some routes only.
+   `oven` choice of the `askCook` hub. Whole-project `check` now reports
+   `W-CAST-SEALED-NAME` at the `askCook` prompt and at the garden's
+   `accuseCook` choice (its `text` and Pippa's line): the cook is revealed on
+   some routes only.
 8. **Declarations are checked.** `maskAs: Mrs. Dunn` is `E-CAST-DECL`;
    `maskAs: The cook` without `sealed:` is `E-CAST-DECL`;
    `sealed: "!holds('introducd', ['cook'])"` is `E-UNDECLARED`.
-9. **The player shows `as=`.** In `@lute-lang/player`, the line from
-   `docs/examples/games/seven-days/scenes/pier-theo-meet.lute:18` shows the
-   label `Boy with the nets`, not `Theo`.
-10. **Every other game is unchanged.** `lute check --deny-warnings --project
-    <game>` still passes for each of the other 13 games under
-    `docs/examples/games` (none declares `sealed:`).
+9. **The player shows `as=`.** In `@lute-lang/player`, the first Theo line
+   of `docs/examples/games/seven-days/scenes/pier-theo-meet.lute`
+   (`@theo{code="0010" … as="Boy with the nets"}`) shows the label
+   `Boy with the nets`, not `Theo`.
+10. **Every other project is unchanged.** `lute check --deny-warnings
+    --project <game>` still passes for each of the other 13 games under
+    `docs/examples/games` (none declares `sealed:`), and `lute test
+    --project docs/examples` stays green.
 
 ## 9. Breaking changes and migration
 
@@ -307,16 +328,33 @@ Scenarios:
 | Syntax | A cast entry MAY carry `sealed:` and `maskAs:`. | None for projects that do not use them. |
 | Diagnostics | `W-CAST-SEALED-NAME`, `E-CAST-DECL`, a new `E-UNDECLARED` site. | Fire only on projects that declare `sealed:`. |
 | IR | The project index gains `castSeals`; an engine MUST mask the label of a member listed there. | An engine that shows labels implements §2.2 step 3. |
-| Runtime | The reference runtime resolves the label and emits it on the line. | `@lute-lang/player`, `lute play` and `lute run` read the emitted label. |
+| Runtime | The reference runtime puts the resolved label in the emitted line record's `as` (§2.2). | `@lute-lang/player` reads `as` before `index.cast`. |
+| Release | Both deltas ship in 0.54.0. | None. |
 
-## 10. Out of scope and open questions
+## 10. Open items and out of scope
 
-- **Partial names and aliases.** "Dunn" alone, a nickname or a title is not
-  matched. An `aliases:` list on the cast entry would extend §3.1; it is not
-  part of this delta.
-- **Titles.** Quest, objective and entry titles are shown outside the flow, at
-  times the engine chooses, so "before the reveal" has no route to judge.
-- **Translations.** The cast `name` has one language; checking translated
-  text needs per-locale names.
-- **Multi-stage reveals** (`???`, then a nickname, then the name) stay with
-  per-line `as=`, as in the character/cast proposal (Appendix B).
+The owner's answers to the review round are recorded here; an item with no
+answer yet says so.
+
+- **Value of `sealed:`.** Decided: a CEL condition. An entry without the key
+  is never sealed, so the flag stays on the rare side.
+- **Emitted label field.** Decided: the existing `as` of the line record
+  (§2.2, B7); no `label` field.
+- **Release.** Decided: 0.54.0.
+- **Language of the briefs and specs.** Decided: English.
+- **Migration of the proposal's `::seal`/`::reveal`.** Decided: none needed;
+  no project outside this repository is known to use them, so §5 only states
+  what is superseded.
+- **Partial names and aliases.** Decided: later. "Dunn" alone, a nickname or
+  a title is not matched; an `aliases:` list on the cast entry would extend
+  §3.1 in its own delta.
+- **Titles.** Out of scope: quest, objective and entry titles are shown
+  outside the flow, at times the engine chooses, so "before the reveal" has
+  no route to judge.
+- **Translations.** Out of scope: the cast `name` has one language; checking
+  translated text needs per-locale names.
+- **Multi-stage reveals** (`???`, then a nickname, then the name). Out of
+  scope: they stay with per-line `as=`, as in the character/cast proposal
+  (Appendix B).
+- **Approval.** Open: the brief `sealed-cast-names` is approved by the project
+  owner through canon; implementation waits for it.

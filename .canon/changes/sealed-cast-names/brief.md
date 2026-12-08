@@ -8,14 +8,14 @@ A story often hides a character's name until she introduces herself. Lute gives 
 
 ## Desired outcome
 
-A cast entry declares when its name is sealed (`sealed:`, a condition) and what to show meanwhile (`maskAs:`). The label of every line by that member shows the mask until the reveal and the name after it, with no per-line markup, in the reference runtime, `lute play` and the player. ==**The checker reports `W-CAST-SEALED-NAME` wherever the name itself is shown on a route where the member may still be sealed.**== Projects that declare no sealed member check, compile and play as before.
+A cast entry declares when its name is sealed (`sealed:`, a condition) and what to show meanwhile (`maskAs:`). The label of every line by that member shows the mask until the reveal and the name after it, with no per-line markup, in the reference runtime's line records and in the player. ==**The checker reports `W-CAST-SEALED-NAME` wherever the name itself is shown on a route where the member may still be sealed.**== Projects that declare no sealed member check, compile and play as before.
 
 ## User flow
 
 1. F1 The writer sees a character whose name the player should not know yet → declares `sealed:` and `maskAs:` on the cast entry and writes the reveal (`::assert{introduced(cook)}`) where she introduces herself → lines before the reveal show the mask, lines after it show the name, and `lute check --deny-warnings` passes.
 2. F2 The writer sees nothing that stops the name from appearing early → writes the name in a line, an `as=` label, a choice, a prompt or a directive text before the reveal on some route → whole-project `lute check` reports `W-CAST-SEALED-NAME` at that text.
 3. F3 The writer sees a declaration that cannot work → writes `maskAs:` without `sealed:`, a mask equal to the name, a `sealed:` that is not a boolean condition, or one that reads an undeclared path or relation → `lute check` reports `E-CAST-DECL` or `E-UNDECLARED` at the entry.
-4. F4 A player sees a line on screen → the label is resolved once by the runtime (narration, then `as=`, then the mask while sealed, then the name, then the id) → the player and `lute play` show that label, `as=` included.
+4. F4 A player sees a line on screen → the runtime resolves the label (narration, then `as=`, then the mask while sealed, then the name, then the id) and puts the mask or the authored `as=` in the line record's existing `as` field → the player shows the record's `as`, else the cast name, `as=` included.
 
 ## Step detail
 
@@ -43,26 +43,26 @@ A cast entry declares when its name is sealed (`sealed:`, a condition) and what 
 
 ### F4 The label on screen
 
-- The reference runtime emits the resolved label with the line; `lute play`, `lute run` and `@lute-lang/player` show it and do not re-derive it from the cast.
-- This replaces the player's own `speakerName`, which ignores `as=` today.
+- The reference runtime already copies a line's `as` onto the line record it emits; while the speaker is sealed it puts the mask there. The field is omitted when the cast name decides, so projects without sealed members emit the same records as before. There is no separate label field.
+- `@lute-lang/player` reads the record's `as` before `index.cast`; today it reads only `index.cast` and so ignores `as=`.
 
 ## Acceptance
 
-All on `docs/examples/games/tea-hollin`, where the cook is unnamed at `scenes/kitchen.lute` line 11 and named "Mrs. Dunn" at `kitchen.lute` line 13 and `scenes/garden.lute` lines 14 and 15. The game gains a cast (cook: `name: Mrs. Dunn`, `maskAs: The cook`, `sealed: "!holds('introduced', ['cook'])"`), a `person` kind, a `tier: run` relation `introduced`, and, after `kitchen.lute` line 11, `::assert{introduced(cook)}` and a line in which she gives her name.
+All on `docs/examples/games/tea-hollin`, where the cook is unnamed in her first kitchen line (`@cook{code="0010"}`) and named "Mrs. Dunn" in the prompt of the `askCook` hub and in the garden's `accuseCook` choice. The game gains a cast (cook: `name: Mrs. Dunn`, `maskAs: The cook`, `sealed: "!holds('introduced', ['cook'])"`), a `person` kind, a `tier: run` relation `introduced`, and, right after the cook's first kitchen line, `::assert{introduced(cook)}` and a line in which she gives her name.
 
-- F1: `lute check --deny-warnings --project docs/examples/games/tea-hollin` passes and `lute test` passes its 7 tests and 3 plays. In `lute play --events` over `plays/magpie.play.yaml` the line from `kitchen.lute` line 11 has the label `The cook`, and the new line and the line from `kitchen.lute` line 22 have `Mrs. Dunn`. The other 13 games still pass `lute check --deny-warnings`.
-- F2: a vicar line saying "Mrs. Dunn" added to `scenes/parlour.lute` gives exactly one `W-CAST-SEALED-NAME` and fails `--deny-warnings`; the same line under `when="holds('introduced', ['cook'])"` gives none. A cook line with `as="Mrs. Dunn"` in the parlour gives one; without `as=` it gives none and its label is `The cook`. Failure path covered: with the reveal moved into the hub's `oven` choice, `kitchen.lute` line 13 and `garden.lute` lines 14 and 15 are reported, because the cook is revealed on some routes only.
+- F1: `lute check --deny-warnings --project docs/examples/games/tea-hollin` passes and `lute test` passes its 7 tests and 3 plays. In `lute play --events` over `plays/magpie.play.yaml` the record of the cook's first kitchen line carries `as: "The cook"`, and the new line and the `leave` choice's cook line carry no `as`, so they show `Mrs. Dunn`. The other 13 games still pass `lute check --deny-warnings`, and `lute test --project docs/examples` stays green.
+- F2: a vicar line saying "Mrs. Dunn" added to `scenes/parlour.lute` gives exactly one `W-CAST-SEALED-NAME` and fails `--deny-warnings`; the same line under `when="holds('introduced', ['cook'])"` gives none. A cook line with `as="Mrs. Dunn"` in the parlour gives one; without `as=` it gives none and its record carries `as: "The cook"`. Failure path covered: with the reveal moved into the `askCook` hub's `oven` choice, the `askCook` prompt and the garden's `accuseCook` choice are reported, because the cook is revealed on some routes only.
 - F3: `maskAs: Mrs. Dunn` and a `maskAs:` without `sealed:` each give `E-CAST-DECL`; `sealed: "!holds('introducd', ['cook'])"` gives `E-UNDECLARED`.
-- F4: in `@lute-lang/player`, the line from `docs/examples/games/seven-days/scenes/pier-theo-meet.lute` line 18 shows `Boy with the nets`, not `Theo`.
+- F4: in `@lute-lang/player`, Theo's first line in `docs/examples/games/seven-days/scenes/pier-theo-meet.lute` (`code="0010"`) shows `Boy with the nets`, not `Theo`.
 
 ## Questions and assumptions
 
-- Assumption: the brief is in English, the language of the repository's documents, issues and pull requests; the request was in Korean. Confirm or name another language.
-- Assumption: sealing moves into the core cast and supersedes the seal parts of the character/cast proposal; no plugin in the repository implements them, so nothing here migrates. Question: does a project outside this repository implement the proposal's `::seal` and `::reveal`, and need the migration table of the spec draft (section 5)?
-- Assumption: `sealed:` holding a condition, not `true`, keeps the decision that the flag lives on the rare side: an entry without the key is never sealed. Question: does the owner of that decision accept a condition as its value?
-- Assumption: the delta ships in the next minor release with an IR minor bump for `castSeals`; the exact field the runtime uses for the emitted label is the implementer's call.
-- Question: should partial names and nicknames be matched through an `aliases:` list? This brief assumes not yet.
-- Question: the brief brought to this design says 17 example projects must keep passing; the repository's game gate runs 14 games. This brief uses 14.
+- Decided by the owner: English, as the repository's documents.
+- Decided by the owner: sealing moves into the core cast and supersedes the seal parts of the character/cast proposal. No project outside the repository is known to use the proposal's `::seal` and `::reveal`, so no migration beyond saying what is superseded.
+- Decided by the owner: `sealed:` holds a CEL condition. An entry without the key is never sealed, so the flag stays on the rare side.
+- Decided by the owner: the delta ships in 0.54.0, with an IR minor for `castSeals`; the resolved label travels in the line record's existing `as` field.
+- Decided by the owner: partial names and nicknames (`aliases:`) come later.
+- Decided by the owner: the 14 games under `docs/examples/games` pass `lute check --deny-warnings`, and `lute test --project docs/examples` stays green.
 
 ## Out of scope
 

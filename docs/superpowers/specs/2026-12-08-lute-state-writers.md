@@ -7,10 +7,11 @@ title: "Declared writers of a state path (#253) — spec delta draft"
 
 This is a draft of a normative delta to the Lute language. The words **MUST**,
 **MUST NOT**, **SHOULD** and **MAY** have their RFC 2119 meanings. The base is
-`main` at `ef3b00ce` (the 0.53.2 line). The delta adds one key to a state
-declaration, one error, one advisory warning and new sites for an existing
-code. It targets the next minor release; when it is accepted it is folded into
-that release's `docs/proposals/scenario-dsl/<version>.md` and this file
+`main` at `085ce54b` (the 0.53.2 line); every file this draft cites is the same
+there as at the draft's first base, `ef3b00ce`. The delta adds one key to a
+state declaration, one error, one advisory warning and new sites for an
+existing code. It ships in **0.54.0** (a language minor); when it is accepted
+it is folded into `docs/proposals/scenario-dsl/0.54.0.md` and this file
 becomes `Implemented` or `Superseded`.
 
 ## 1. Problem
@@ -197,22 +198,24 @@ from programming languages and databases, and it is declaration-site:
 
 ## 8. Acceptance scenarios
 
-All on `docs/examples/games/tea-hollin` (line numbers at `ef3b00ce`). The
-game already has the case #253 describes: `run.accused` records the
-accusation, and only the three `into=` choices of the garden branch
-(`scenes/garden.lute:14`, `:17`, `:20`) should write it.
+All on `docs/examples/games/tea-hollin`. Content is named by scene, choice id
+and `code=`, which outlive line numbers. The game already has the case #253
+describes: `run.accused` records the accusation, and only the three `into=`
+choices of the garden's `accuse` branch (`accuseCook`, `accuseVicar`,
+`accuseMagpie`) should write it.
 
-1. **The declaration holds.** `world.schema.yaml:2` gains
-   `writers: [scene:garden]`. `lute check --deny-warnings --project
-   docs/examples/games/tea-hollin` passes, and `lute test --project
-   docs/examples/games/tea-hollin` passes its 7 tests and 3 plays.
-2. **A stray `::set` is caught.** Inside the `scullery` choice
-   (`scenes/kitchen.lute:17`–`20`) add `::set{run.accused = 'cook'}`. Both
-   `lute check docs/examples/games/tea-hollin/scenes/kitchen.lute` and the
-   whole-project check report exactly one `E-STATE-WRITER` at that line,
-   naming `scene:kitchen` and `scene:garden`.
-3. **A stray `into=` is caught.** Give the `sugarBowl` choice
-   (`scenes/parlour.lute:14`) `into="run.accused" value="mabel"`: one
+1. **The declaration holds.** The `run.accused` declaration in
+   `world.schema.yaml` gains `writers: [scene:garden]`. `lute check
+   --deny-warnings --project docs/examples/games/tea-hollin` passes, and
+   `lute test --project docs/examples/games/tea-hollin` passes its 7 tests
+   and 3 plays.
+2. **A stray `::set` is caught.** Inside the kitchen's `scullery` choice (hub
+   `askCook`) add `::set{run.accused = 'cook'}`. Both `lute check
+   docs/examples/games/tea-hollin/scenes/kitchen.lute` and the whole-project
+   check report exactly one `E-STATE-WRITER` at that `::set`, naming
+   `scene:kitchen` and `scene:garden`.
+3. **A stray `into=` is caught.** Give the parlour's `sugarBowl` choice
+   (branch `firstLook`) `into="run.accused" value="mabel"`: one
    `E-STATE-WRITER` at that choice, naming `scene:parlour`.
 4. **The engine-owned dead end stays dead.** Add `owner: engine` to the same
    declaration: `E-STATE-DECL` at the declaration; the garden's `into=`
@@ -220,7 +223,8 @@ accusation, and only the three `into=` choices of the garden branch
 5. **A bad key is caught.** `writers: [scene:gardn]`: whole-project `check`
    reports `E-STATE-DECL` with "did you mean `scene:garden`?".
 6. **A stale key is caught.** `writers: [scene:garden, scene:parlour]`:
-   whole-project `check` reports `W-STATE-WRITER-UNUSED` at `scene:parlour`.
+   whole-project `check` reports the warning `W-STATE-WRITER-UNUSED` at
+   `scene:parlour`, and `--deny-warnings` fails.
 7. **`impact` agrees.** `lute impact --project docs/examples/games/tea-hollin
    --node state:run.accused --json` has `writers` with the single key
    `scene:garden` and `declaredWriters: ["scene:garden"]`.
@@ -230,9 +234,11 @@ accusation, and only the three `into=` choices of the garden branch
    `credits: run.gold` and `writers: [scene:shop]` on `run.gold`, a quest that
    grants that reward is `E-STATE-WRITER` at the reward, and `lute impact
    --node state:run.gold` lists the quest among `writers`.
-10. **Every other game is unchanged.** `lute check --deny-warnings --project
-    <game>` still passes for each of the 14 games under
-    `docs/examples/games` (none declares `writers:`).
+10. **Every other project is unchanged.** `lute check --deny-warnings
+    --project <game>` still passes for each of the 14 games under
+    `docs/examples/games` (tea-hollin with its new declaration; the other 13
+    declare no `writers:`), and `lute test --project docs/examples` stays
+    green.
 
 ## 9. Breaking changes and migration
 
@@ -241,13 +247,27 @@ accusation, and only the three `into=` choices of the garden branch
 | Syntax | A state declaration MAY carry `writers:`. | None: a project that does not use it is unchanged. |
 | Diagnostics | `E-STATE-WRITER`, `W-STATE-WRITER-UNUSED`, new `E-STATE-DECL` sites. | Fire only on projects that declare `writers:`. |
 | CLI | `lute impact`: reward credits in `writers`; optional `declaredWriters`. | Additive. |
+| Release | Both deltas ship in 0.54.0. | None. |
 
 There are no IR, Plugin, Runtime or Identity rows.
 
-## 10. Out of scope and open questions
+## 10. Open items and out of scope
 
-- **Relations.** The same restriction for facts (`writers:` on a relation
-  declaration, checked against `::assert` and `::retract`) is the natural next
-  step and would use the same key; it is not part of this delta.
-- **Per-member writers.** A `per:` declaration has one list for all members.
-- **Patterns.** See A5.
+The owner's answers to the review round are recorded here; an item with no
+answer yet says so.
+
+- **`W-STATE-WRITER-UNUSED`.** Decided: keep it, as a warning. A listed
+  writer that never writes is a stale declaration.
+- **Release.** Decided: 0.54.0.
+- **Language of the briefs and specs.** Decided: English.
+- **Projects held to the rule.** Decided: the 14 games under
+  `docs/examples/games` pass `lute check --deny-warnings`, and `lute test
+  --project docs/examples` stays green (§8 scenario 10).
+- **Relations.** Decided: later, as its own delta. The same restriction for
+  facts (`writers:` on a relation declaration, checked against `::assert` and
+  `::retract`) would use the same key.
+- **Per-member writers.** Out of scope: a `per:` declaration has one list for
+  all members.
+- **Patterns.** Out of scope; see A5.
+- **Approval.** Open: the brief `state-writers` is approved by the project
+  owner through canon; implementation waits for it.

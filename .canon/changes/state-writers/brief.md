@@ -52,9 +52,9 @@ A state declaration lists the units allowed to write it with `writers:`. ==**The
 
 ## Acceptance
 
-All on `docs/examples/games/tea-hollin`, whose `run.accused` is written only by the three `into=` choices in `scenes/garden.lute` (lines 14, 17 and 20).
+All on `docs/examples/games/tea-hollin`, whose `run.accused` is written only by the three `into=` choices of the garden's `accuse` branch (`accuseCook`, `accuseVicar`, `accuseMagpie`).
 
-- F1: with `writers: [scene:garden]` on `run.accused` (`world.schema.yaml` line 2), `lute check --deny-warnings --project docs/examples/games/tea-hollin` passes, `lute test` passes its 7 tests and 3 plays, and `lute compile` output is byte-identical with and without the line. The other 13 games still pass `lute check --deny-warnings`.
+- F1: with `writers: [scene:garden]` on the `run.accused` declaration in `world.schema.yaml`, `lute check --deny-warnings --project docs/examples/games/tea-hollin` passes, `lute test` passes its 7 tests and 3 plays, and `lute compile` output is byte-identical with and without the line. The other 13 games still pass `lute check --deny-warnings`, and `lute test --project docs/examples` stays green.
 - F2: `::set{run.accused = 'cook'}` added inside the `scullery` choice of `scenes/kitchen.lute` gives exactly one `E-STATE-WRITER` at that line, naming `scene:kitchen`, in both single-document and whole-project `check`. `into="run.accused" value="mabel"` on the `sugarBowl` choice of `scenes/parlour.lute` gives one `E-STATE-WRITER` at that choice. Failure path covered: a reward of a kind with `credits: run.gold` granted by a quest not in `writers: [scene:shop]` gives `E-STATE-WRITER` at the reward.
 - F3: `owner: engine` added to the declaration gives `E-STATE-DECL`, and the garden's `into=` writes stay `E-ENGINE-OWNED-WRITE`. `writers: [scene:gardn]` gives `E-STATE-DECL` with "did you mean `scene:garden`?".
 - F4: `writers: [scene:garden, scene:parlour]` gives `W-STATE-WRITER-UNUSED` at `scene:parlour`.
@@ -62,11 +62,11 @@ All on `docs/examples/games/tea-hollin`, whose `run.accused` is written only by 
 
 ## Questions and assumptions
 
-- Assumption: the brief is in English, the language of the repository's documents, issues and pull requests; the request was in Korean. Confirm or name another language.
-- Assumption: the delta ships in the next minor release; its number is the owner's call.
-- Question: should relations get the same key (`writers:` on a relation, checked against `::assert` and `::retract`) in this release or a later one? This brief assumes later.
-- Question: is `W-STATE-WRITER-UNUSED` wanted, or should a stale list stay silent? This brief assumes the warning.
-- Question: the brief brought to this design says 17 example projects must keep passing `lute check --deny-warnings`; the repository's game gate runs 14 games under `docs/examples/games`. This brief uses 14.
+- Decided by the owner: English, as the repository's documents.
+- Decided by the owner: the delta ships in 0.54.0.
+- Decided by the owner: `writers:` for relations comes later, as its own delta.
+- Decided by the owner: keep `W-STATE-WRITER-UNUSED` as a warning; a listed writer that never writes is a stale declaration.
+- Decided by the owner: the 14 games under `docs/examples/games` pass `lute check --deny-warnings`, and `lute test --project docs/examples` stays green.
 
 ## Out of scope
 
