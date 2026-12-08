@@ -22,11 +22,7 @@ command -v lute-lsp
 
 ## Clients
 
-| Editor | Setup | Highlighting |
-| --- | --- | --- |
-| **VS Code** | [`vscode/`](vscode) — `npm install`, then <kbd>F5</kbd> or `vsce package` + `code --install-extension`. See [`vscode/README.md`](vscode/README.md). | TextMate grammar ([`vscode/syntaxes/lute.tmLanguage.json`](vscode/syntaxes/lute.tmLanguage.json)) + LSP semantic tokens |
-| **Neovim** | [`nvim/`](nvim) — drop `plugin/lute.lua` on `runtimepath` or use the nvim-lspconfig snippet. See [`nvim/README.md`](nvim/README.md). | tree-sitter grammar ([`../tree-sitter-lute/`](../tree-sitter-lute)) + LSP semantic tokens |
-| **Oh My Pi** | [`../.omp/lsp.json`](../.omp/lsp.json) — auto-detects `lute-lsp` for `.lute` when the binary is on `PATH` and a root marker (`lute.project.yaml` / `.git`) is present. Zero extra setup. | LSP semantic tokens |
+See [Editor clients](../docs/editors/editors.gen.md#editor-vs-code) in [`editors.gen.md`](../docs/editors/editors.gen.md) (source: [`editors.json`](../docs/editors/editors.json)).
 
 ## Language features (from `lute-lsp`)
 

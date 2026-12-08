@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "kind": "editors",
+  "tables": [
+    {
+      "id": "editor-clients",
+      "title": "Editor clients",
+      "rows": "$.clients[*]",
+      "anchor": "editor",
+      "columns": [
+        {
+          "title": "Editor",
+          "value": "$.editor"
+        },
+        {
+          "title": "Setup",
+          "value": "$.setup"
+        },
+        {
+          "title": "Highlighting",
+          "value": "$.highlighting"
+        }
+      ]
+    }
+  ]
+}

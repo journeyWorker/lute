@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "kind": "event-contract",
+  "tables": [
+    {
+      "id": "runtime-inputs",
+      "title": "Runtime inputs",
+      "rows": "$.inputs[*]",
+      "anchor": "input",
+      "columns": [
+        {
+          "title": "Type",
+          "value": "$.type"
+        },
+        {
+          "title": "Accepted at",
+          "value": "$.acceptedAt"
+        },
+        {
+          "title": "Effect",
+          "value": "$.effect"
+        }
+      ]
+    },
+    {
+      "id": "output-event-types",
+      "title": "Output event types",
+      "rows": "$.outputs[*]",
+      "anchor": "output",
+      "columns": [
+        {
+          "title": "Type",
+          "value": "$.type"
+        },
+        {
+          "title": "Fields",
+          "value": "$.fields"
+        },
+        {
+          "title": "Host interpretation",
+          "value": "$.hostInterpretation"
+        }
+      ]
+    },
+    {
+      "id": "staging-record-attributes",
+      "title": "Staging record attributes",
+      "rows": "$.stagingAttrs[*]",
+      "anchor": "staging-attr",
+      "columns": [
+        {
+          "title": "kind",
+          "value": "$.kind"
+        },
+        {
+          "title": "`attrs`",
+          "value": "$.attrs"
+        }
+      ]
+    },
+    {
+      "id": "await-types",
+      "title": "Await types",
+      "rows": "$.awaits[*]",
+      "anchor": "await",
+      "columns": [
+        {
+          "title": "Await type",
+          "value": "$.awaitType"
+        },
+        {
+          "title": "Fields",
+          "value": "$.fields"
+        },
+        {
+          "title": "What the host can send next",
+          "value": "$.whatTheHostCanSendNext"
+        }
+      ]
+    }
+  ]
+}

@@ -1,11 +1,4 @@
-| Surface | Stability |
-|---|---|
-| execution IR (schema, `irVersion`) | public, versioned |
-| CLI commands and `--json` outputs | public, versioned |
-| bridge protocol | public, versioned |
-| `lute context` output | public, versioned |
-| semantic-model query API | experimental |
-| AST, checker and compiler internals | internal |
+See the [Surface stability](architecture-tables/architecture-tables.gen.md#surface-execution-ir-schema-irversion) table in [`architecture-tables.gen.md`](architecture-tables/architecture-tables.gen.md) (source: [`architecture-tables.json`](architecture-tables/architecture-tables.json)).
 
 # Lute: Architecture (compiler · AST · validation · LSP)
 

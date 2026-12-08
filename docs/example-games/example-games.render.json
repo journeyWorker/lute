@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "kind": "example-games",
+  "tables": [
+    {
+      "id": "example-games",
+      "title": "Example games",
+      "rows": "$.games[*]",
+      "anchor": "game",
+      "columns": [
+        {
+          "title": "Game",
+          "value": "$.game"
+        },
+        {
+          "title": "Title",
+          "value": "$.title"
+        },
+        {
+          "title": "Genre",
+          "value": "$.genre"
+        },
+        {
+          "title": "What it shows",
+          "value": "$.whatItShows"
+        }
+      ]
+    }
+  ]
+}

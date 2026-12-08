@@ -62,18 +62,7 @@ Inputs have a `type` tag. Values are JSON scalars—boolean, number or string—
 resolved against the destination's declared type just as in `lute play`.
 Unknown names or values that do not resolve are rejected. Arrays are applied
 in written order.
-The eight inputs are:
-
-| Type | Accepted at | Effect |
-|---|---|---|
-| `raiseOccasion` | `idle`; `ended` only for an `outsideRun` occasion | Apply optional writes, bind payload, judge the seam and candidates, present selected beats, settle quests. |
-| `choose` | Matching `awaitChoice` request | Resume with an open option. |
-| `timeout` | Matching timed `awaitChoice` request | Resume exactly as choosing that menu's `default` option. |
-| `bridgeResult` | Matching `awaitBridge` request | Apply result-dependent effects, then the optional `writes` (`state`, `facts`, `retract`, `accept`, recorded `effectOf` the tag with `by: "host"`), and resume. |
-| `advanceClock` | `idle` | Apply optional writes and settle (if `terminal` then holds, stop: the clock stays, await `ended`), then move the clock, settling and raising the clock's occasions; optional `pick` controls the slot raise. The `clock` event follows every event of the move. |
-| `hostWrite` | `idle` | Apply engine-owned writes and settle. |
-| `worldEvent` | `idle` | Raise a declared world event to quest handlers. |
-| `newRun` | `idle`, `ended` | Reset run-tier state and quests, apply queued `nextRun` accepts and optional writes, settle. |
+For the runtime input shapes, see [Runtime inputs](../event-contract/event-contract.gen.md#input-raiseoccasion) in [`event-contract.gen.md`](../event-contract/event-contract.gen.md) (source: [`event-contract.json`](../event-contract/event-contract.json)).
 
 An occasion can carry a target, payload, pick and writes. Every writes key is
 optional: `state` mutations, ground `facts`, `retract` patterns (including
@@ -162,15 +151,7 @@ A wire `Output` has `eventVersion`, ordered `events` and one `await`:
 {"eventVersion": "0.53.2", "events": [], "await": {"type": "idle"}}
 ```
 
-Consume events in execution order before acting on the await. Events are:
-
-| Type | Fields | Host interpretation |
-|---|---|---|
-| `record` | `document`, `record` | A machine execution record: lines, staging with resolved timing, state/fact effects, grants, entries, decisions or plugins. |
-| `presentation` | `occasion?`, `target?`, `beat`, `document`, `kind` | A presentation starts. |
-| `presentationEnd` | `beat`, `document`, `reason?` | The walk finishes or encounters `end`. |
-| `quest` | The `QuestAdvance` fields used by play's `quests[]` | A quest or objective changes status in a settle. |
-| `clock` | `from`, `to`, `passed?` | The in-game clock moves. |
+Consume events in execution order before acting on the await. For event shapes, see [Output event types](../event-contract/event-contract.gen.md#output-record) in [`event-contract.gen.md`](../event-contract/event-contract.gen.md) (source: [`event-contract.json`](../event-contract/event-contract.json)).
 `Event.record.record` is decoded by the generated `Ir.Command` schema for
 command-shaped records; supporting IR definitions are exported from
 `@lute-lang/runtime` as `Ir`.
@@ -181,17 +162,7 @@ fields: authored values and lowered defaults, absent optional fields omitted,
 always an object, never `kind`, `position`, `timing`, provenance or plugin
 `stampAttrs`. A host reads media fields from `attrs`, not from the artifact.
 
-| kind | `attrs` |
-| --- | --- |
-| `bg` | `location?`, `time?`, `assetId?` |
-| `music` | `playback?`, `stop?`, `mood?`, `volume?`, `assetId?` |
-| `sfx` | `sound?`, `assetId?` |
-| `vfx` | `type`, `label?`, `transition?` |
-| `actor` | `character`, `anchor?`, `action?`, `exit?`, `emotion?`, `costume?`, `posReset?`, `preload?` |
-| `camera` | `focus?`, `framing?`, `move?`, `transition?` |
-| `cg` | `assetId`, `display`, `layout?` |
-| `video` | `assetId`, `display` |
-| `sequence` | `name` |
+See [Staging record attributes](../event-contract/event-contract.gen.md#staging-attr-bg) in [`event-contract.gen.md`](../event-contract/event-contract.gen.md) (source: [`event-contract.json`](../event-contract/event-contract.json)).
 
 `record.record` preserves the `lute run --json` execution-record shape plus
 play-only line `delivery` and menu markers that run strips. A `line` record's
@@ -353,13 +324,7 @@ survives snapshot/restore. A state suspended at `awaitChoice` or
 `awaitBridge` keeps the world from before its input, so the stage at that
 await is serialized as `continuation.stage`, and `stage()` returns it.
 
-| Await type | Fields | What the host can send next |
-|---|---|---|
-| `awaitChoice` | `request`, `menu` | `choose` with this request and an open option. |
-| `awaitBridge` | `request`, `tag`, `document`, `position`, `attrs` (the call's IR `fields` — authored attributes, `@ref`s folded, omitted ones at their declared `default`; never the stamp's `wait`/`duration`/`delay` or an undeclared cross-cutting `stampAttrs` attribute — with `occasion.target` bound; `{}` when none), `results` (each result field content reads → its declared type from index `bridgeResults`) | Perform the bridge call outside the runtime, then send `bridgeResult` (optionally with `writes`). Non-blocking plugin records are write-free: answer them with `hostWrite` at the next `idle`, or declare the call a bridge. |
-| `idle` | — | An idle input from the input table. |
-| `ended` | `reason: "terminal"` | `newRun` or an `outsideRun` occasion. |
-| `halted` | `kind`, `message`, optional `site` | None; restore an earlier snapshot to continue. |
+See [Await types](../event-contract/event-contract.gen.md#await-awaitchoice) in [`event-contract.gen.md`](../event-contract/event-contract.gen.md) (source: [`event-contract.json`](../event-contract/event-contract.json)).
 
  A choice menu carries `construct` (`branch` or `hub`), `id`, `document`,
 `position`, `presentation`, optional `prompt`, `promptTexts`, `timeout` and

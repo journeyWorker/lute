@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/journeyWorker/lute/docs/event-contract/event-contract.schema.json",
+  "title": "Runtime event contract tables",
+  "description": "Runtime input types, output event types, staging record attributes, and await types.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "inputs",
+    "outputs",
+    "stagingAttrs",
+    "awaits"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "acceptedAt",
+          "effect"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "type": {
+            "type": "string"
+          },
+          "acceptedAt": {
+            "type": "string"
+          },
+          "effect": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "fields",
+          "hostInterpretation"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "type": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "string"
+          },
+          "hostInterpretation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "stagingAttrs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "attrs"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "attrs": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "awaits": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "awaitType",
+          "fields",
+          "whatTheHostCanSendNext"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "awaitType": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "string"
+          },
+          "whatTheHostCanSendNext": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
