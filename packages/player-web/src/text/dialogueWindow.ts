@@ -1,171 +1,197 @@
-import { Effect } from "effect"
-import { Container, Graphics, Text, TextStyle } from "pixi.js"
-import type { LineView, PlayMode, Settings } from "@lute-lang/player"
-import type { Behaviour, Theme, WorldShape } from "../engine/types.js"
-import { appear, launch, vanish } from "../engine/presence.js"
-import { swapMotion, uiMotion } from "../motion.js"
-import { buildRevealTimeline, type RevealTimeline } from "./segments.js"
-import { mapTextStyle, type TextStyleBindings } from "./richText.js"
+import { Effect } from "effect";
+import { Container, Graphics, Text, TextStyle } from "pixi.js";
+import type { LineView, PlayMode, Settings } from "@lute-lang/player";
+import type { Behaviour, Theme, WorldShape } from "../engine/types.js";
+import { appear, launch, vanish } from "../engine/presence.js";
+import { swapMotion, uiMotion } from "../motion.js";
+import { buildRevealTimeline, type RevealTimeline } from "./segments.js";
+import { mapTextStyle, type TextStyleBindings } from "./richText.js";
 
 /** Design-space dimensions used to place the dialogue window. */
 export interface DialogueDesign {
-  readonly width: number
-  readonly height: number
+  readonly width: number;
+  readonly height: number;
 }
 
 /** Optional visual configuration for the dialogue entity. */
 export interface DialogueWindowOptions {
-  readonly nameColors?: Readonly<Record<string, number>>
-  readonly textStyles?: TextStyleBindings
-  readonly boxWidth?: number
-  readonly boxHeight?: number
-  readonly fontSize?: number
+  readonly nameColors?: Readonly<Record<string, number>>;
+  readonly textStyles?: TextStyleBindings;
+  readonly boxWidth?: number;
+  readonly boxHeight?: number;
+  readonly fontSize?: number;
 }
 
 const textStyle = (font: string, fill: number, size: number, italic = false): TextStyle =>
-  new TextStyle({ fontFamily: font, fontSize: size, fill, fontStyle: italic ? "italic" : "normal" })
+  new TextStyle({
+    fontFamily: font,
+    fontSize: size,
+    fill,
+    fontStyle: italic ? "italic" : "normal",
+  });
 
-const rolePrefix = (role: string): string => role === "os" ? "(" : ""
-const roleSuffix = (role: string): string => role === "os" ? ")" : ""
+const rolePrefix = (role: string): string => (role === "os" ? "(" : "");
+const roleSuffix = (role: string): string => (role === "os" ? ")" : "");
 
 /** A Pixi dialogue panel with a world-owned typewriter behaviour. */
 export class DialogueWindow {
-  readonly target: Container
-  private readonly panel: Graphics
-  private readonly namePlate: Container
-  private readonly nameText: Text
-  private readonly textArea: Container
-  private readonly indicator: Text
-  private readonly world: WorldShape
-  private readonly theme: Theme
-  private readonly options: DialogueWindowOptions
-  private readonly graphemeTexts: Text[] = []
-  private timeline: RevealTimeline = { graphemes: [], pauses: [], duration: 0, locale: "" }
-  private currentLine: LineView | undefined
-  private revealed = false
-  private panelOpacity = 1
+  readonly target: Container;
+  private readonly panel: Graphics;
+  private readonly namePlate: Container;
+  private readonly nameText: Text;
+  private readonly textArea: Container;
+  private readonly indicator: Text;
+  private readonly world: WorldShape;
+  private readonly theme: Theme;
+  private readonly options: DialogueWindowOptions;
+  private readonly graphemeTexts: Text[] = [];
+  private timeline: RevealTimeline = { graphemes: [], pauses: [], duration: 0, locale: "" };
+  private currentLine: LineView | undefined;
+  private revealed = false;
+  private panelOpacity = 1;
   /** Whether the window is meant to be showing (it keeps showing while it leaves). */
-  private shown = false
-  private plateY = 0
-  private indicatorY = 0
+  private shown = false;
+  private plateY = 0;
+  private indicatorY = 0;
 
-  constructor(parent: Container, world: WorldShape, theme: Theme, options: DialogueWindowOptions = {}) {
-    this.world = world
-    this.theme = theme
-    this.options = options
-    this.target = new Container()
-    this.target.label = "DialogueWindow"
-    this.panel = new Graphics()
-    this.namePlate = new Container()
-    const plate = new Graphics()
-    this.nameText = new Text({ text: "", style: textStyle(theme.font, theme.text, options.fontSize ?? 24) })
-    this.textArea = new Container()
-    this.indicator = new Text({ text: "▼", style: textStyle(theme.font, theme.accent, 18) })
-    this.indicator.visible = false
-    this.namePlate.visible = false
-    this.namePlate.addChild(plate, this.nameText)
-    this.target.addChild(this.panel, this.namePlate, this.textArea, this.indicator)
-    parent.addChild(this.target)
-    this.target.visible = false
-    this.relayout({ width: 1280, height: 720 })
+  constructor(
+    parent: Container,
+    world: WorldShape,
+    theme: Theme,
+    options: DialogueWindowOptions = {},
+  ) {
+    this.world = world;
+    this.theme = theme;
+    this.options = options;
+    this.target = new Container();
+    this.target.label = "DialogueWindow";
+    this.panel = new Graphics();
+    this.namePlate = new Container();
+    const plate = new Graphics();
+    this.nameText = new Text({
+      text: "",
+      style: textStyle(theme.font, theme.text, options.fontSize ?? 24),
+    });
+    this.textArea = new Container();
+    this.indicator = new Text({ text: "▼", style: textStyle(theme.font, theme.accent, 18) });
+    this.indicator.visible = false;
+    this.namePlate.visible = false;
+    this.namePlate.addChild(plate, this.nameText);
+    this.target.addChild(this.panel, this.namePlate, this.textArea, this.indicator);
+    parent.addChild(this.target);
+    this.target.visible = false;
+    this.relayout({ width: 1280, height: 720 });
   }
 
   /** Shows a line and completes when its reveal behaviour ends. */
   show = (line: LineView, settings: Settings, mode: PlayMode): Effect.Effect<void> => {
-    const self = this
+    const self = this;
     return Effect.gen(function* () {
-      const animate = mode !== "skip"
-      yield* self.world.cancel(self.textArea)
-      self.present(true, animate)
-      self.currentLine = line
-      self.timeline = buildRevealTimeline(line.segments, settings.textSpeed, settings.locale)
-      self.revealed = mode === "skip" || self.timeline.duration === 0
-      self.hideIndicator(animate)
-      const role = line.role
-      const displayName = `${rolePrefix(role)}${line.speakerName}${roleSuffix(role)}`
-      const previousName = self.namePlate.visible ? self.nameText.text : ""
-      if (animate && previousName !== "" && previousName !== displayName) self.retireName(previousName)
-      self.setPlate(line.speakerName.length > 0, animate)
-      self.nameText.text = displayName
+      const animate = mode !== "skip";
+      yield* self.world.cancel(self.textArea);
+      self.present(true, animate);
+      self.currentLine = line;
+      self.timeline = buildRevealTimeline(line.segments, settings.textSpeed, settings.locale);
+      self.revealed = mode === "skip" || self.timeline.duration === 0;
+      self.hideIndicator(animate);
+      const role = line.role;
+      const displayName = `${rolePrefix(role)}${line.speakerName}${roleSuffix(role)}`;
+      const previousName = self.namePlate.visible ? self.nameText.text : "";
+      if (animate && previousName !== "" && previousName !== displayName)
+        self.retireName(previousName);
+      self.setPlate(line.speakerName.length > 0, animate);
+      self.nameText.text = displayName;
       self.nameText.style = textStyle(
         self.theme.font,
         self.options.nameColors?.[line.speaker] ?? self.theme.accent,
         self.options.fontSize ?? 24,
-        role === "mono" || role === "vo"
-      )
-      if (animate && previousName !== "" && previousName !== displayName && line.speakerName.length > 0) {
-        launch(self.world, self.nameText, appear(self.nameText, { duration: swapMotion().enter, restY: 5 }))
+        role === "mono" || role === "vo",
+      );
+      if (
+        animate &&
+        previousName !== "" &&
+        previousName !== displayName &&
+        line.speakerName.length > 0
+      ) {
+        launch(
+          self.world,
+          self.nameText,
+          appear(self.nameText, { duration: swapMotion().enter, restY: 5 }),
+        );
       }
-      self.retireText(animate)
-      self.buildTextChildren(line, settings)
-      self.setOpacity(settings.windowOpacity)
-      if (line.read && settings.readColour) self.tintText(self.theme.readText)
-      else self.tintText(self.theme.text)
-      const behaviour = self.typewriterBehaviour()
-      if (self.revealed) behaviour.finish()
-      yield* self.world.run(self.textArea, behaviour)
-      self.showIndicator(animate)
-    })
-  }
+      self.retireText(animate);
+      self.buildTextChildren(line, settings);
+      self.setOpacity(settings.windowOpacity);
+      if (line.read && settings.readColour) self.tintText(self.theme.readText);
+      else self.tintText(self.theme.text);
+      const behaviour = self.typewriterBehaviour();
+      if (self.revealed) behaviour.finish();
+      yield* self.world.run(self.textArea, behaviour);
+      self.showIndicator(animate);
+    });
+  };
 
   /** Finishes the current typewriter and makes the complete line visible. */
   get reveal(): Effect.Effect<void> {
-    const self = this
+    const self = this;
     return Effect.gen(function* () {
-      yield* self.world.finishAll(self.textArea)
-      self.revealed = true
-      if (self.currentLine !== undefined) self.showIndicator(true)
-    })
+      yield* self.world.finishAll(self.textArea);
+      self.revealed = true;
+      if (self.currentLine !== undefined) self.showIndicator(true);
+    });
   }
 
   /** Removes line content and cancels behaviours attached to the window. */
   get clear(): Effect.Effect<void> {
-    const self = this
+    const self = this;
     return Effect.gen(function* () {
-      yield* self.world.cancel(self.textArea)
+      yield* self.world.cancel(self.textArea);
       // Keep the dialogue chrome present between staged lines; full screens and
       // the explicit Hide action control visibility separately.
-      self.present(true, true)
-      self.currentLine = undefined
-      self.timeline = { graphemes: [], pauses: [], duration: 0, locale: "" }
-      self.retireText(true)
-      self.hideIndicator(true)
-      self.setPlate(false, true)
-    })
+      self.present(true, true);
+      self.currentLine = undefined;
+      self.timeline = { graphemes: [], pauses: [], duration: 0, locale: "" };
+      self.retireText(true);
+      self.hideIndicator(true);
+      self.setPlate(false, true);
+    });
   }
 
   /** Changes panel opacity without changing the user's configured setting. */
   setOpacity = (alpha: number): void => {
-    this.panelOpacity = Math.min(1, Math.max(0, alpha))
-    this.panel.alpha = this.panelOpacity
-  }
+    this.panelOpacity = Math.min(1, Math.max(0, alpha));
+    this.panel.alpha = this.panelOpacity;
+  };
 
   /** Hides or shows the complete dialogue entity. */
   setHidden = (hidden: boolean): void => {
-    this.present(!hidden, true)
-  }
+    this.present(!hidden, true);
+  };
 
   /** Repositions and resizes the panel for a new design resolution. */
   relayout = (design: DialogueDesign): void => {
-    const width = this.options.boxWidth ?? Math.min(1180, design.width - 100)
-    const height = this.options.boxHeight ?? 190
-    const x = (design.width - width) / 2
-    const y = design.height - height - 30
-    this.panel.clear().roundRect(x, y, width, height, 18).fill({ color: this.theme.panel, alpha: this.panelOpacity * this.theme.panelAlpha })
-    const plate = this.namePlate.children[0]
-    if (!(plate instanceof Graphics)) throw new Error("dialogue name plate background is missing")
-    plate.clear().roundRect(0, 0, 190, 38, 10).fill({ color: this.theme.panel, alpha: 0.92 })
-    this.namePlate.x = x + 26
-    this.plateY = y - 40
-    this.namePlate.y = this.plateY
-    this.nameText.x = 14
-    this.nameText.y = 5
-    this.textArea.x = x + 28
-    this.textArea.y = y + 52
-    this.indicator.x = x + width - 42
-    this.indicatorY = y + height - 36
-    this.indicator.y = this.indicatorY
-  }
+    const width = this.options.boxWidth ?? Math.min(1180, design.width - 100);
+    const height = this.options.boxHeight ?? 190;
+    const x = (design.width - width) / 2;
+    const y = design.height - height - 30;
+    this.panel
+      .clear()
+      .roundRect(x, y, width, height, 18)
+      .fill({ color: this.theme.panel, alpha: this.panelOpacity * this.theme.panelAlpha });
+    const plate = this.namePlate.children[0];
+    if (!(plate instanceof Graphics)) throw new Error("dialogue name plate background is missing");
+    plate.clear().roundRect(0, 0, 190, 38, 10).fill({ color: this.theme.panel, alpha: 0.92 });
+    this.namePlate.x = x + 26;
+    this.plateY = y - 40;
+    this.namePlate.y = this.plateY;
+    this.nameText.x = 14;
+    this.nameText.y = 5;
+    this.textArea.x = x + 28;
+    this.textArea.y = y + 52;
+    this.indicator.x = x + width - 42;
+    this.indicatorY = y + height - 36;
+    this.indicator.y = this.indicatorY;
+  };
 
   /**
    * The whole window arrives (fading and sliding up a little) or leaves. A
@@ -173,199 +199,268 @@ export class DialogueWindow {
    * round from where it is.
    */
   private present = (show: boolean, animate: boolean): void => {
-    const cancel = (): void => Effect.runSync(this.world.cancel(this.target))
+    const cancel = (): void => Effect.runSync(this.world.cancel(this.target));
     if (show) {
-      const wasShown = this.shown
-      this.shown = true
-      if (wasShown && this.target.visible && this.target.alpha >= 1) return
-      cancel()
-      const resuming = this.target.visible && this.target.alpha > 0
-      this.target.visible = true
+      const wasShown = this.shown;
+      this.shown = true;
+      if (wasShown && this.target.visible && this.target.alpha >= 1) return;
+      cancel();
+      const resuming = this.target.visible && this.target.alpha > 0;
+      this.target.visible = true;
       if (!animate) {
-        this.target.alpha = 1
-        this.target.y = 0
-        return
+        this.target.alpha = 1;
+        this.target.y = 0;
+        return;
       }
-      const motion = uiMotion()
-      launch(this.world, this.target, appear(this.target, { duration: motion.enter, slide: motion.slide, restY: 0, resume: resuming }))
-      return
+      const motion = uiMotion();
+      launch(
+        this.world,
+        this.target,
+        appear(this.target, {
+          duration: motion.enter,
+          slide: motion.slide,
+          restY: 0,
+          resume: resuming,
+        }),
+      );
+      return;
     }
-    this.shown = false
-    if (!this.target.visible) return
-    cancel()
+    this.shown = false;
+    if (!this.target.visible) return;
+    cancel();
     const gone = (): void => {
-      if (this.shown) return
-      this.target.visible = false
-      this.target.alpha = 1
-      this.target.y = 0
-    }
-    if (!animate) return gone()
-    const motion = uiMotion()
-    launch(this.world, this.target, vanish(this.target, { duration: motion.exit, slide: motion.slide, restY: 0, onGone: gone }))
-  }
+      if (this.shown) return;
+      this.target.visible = false;
+      this.target.alpha = 1;
+      this.target.y = 0;
+    };
+    if (!animate) return gone();
+    const motion = uiMotion();
+    launch(
+      this.world,
+      this.target,
+      vanish(this.target, { duration: motion.exit, slide: motion.slide, restY: 0, onGone: gone }),
+    );
+  };
 
   /** The speaker's name plate arrives or leaves; the name it shows stays until it has left. */
   private setPlate = (show: boolean, animate: boolean): void => {
-    const cancel = (): void => Effect.runSync(this.world.cancel(this.namePlate))
+    const cancel = (): void => Effect.runSync(this.world.cancel(this.namePlate));
     if (show) {
-      if (this.namePlate.visible && this.namePlate.alpha >= 1) return
-      cancel()
-      const resuming = this.namePlate.visible && this.namePlate.alpha > 0
-      this.namePlate.visible = true
+      if (this.namePlate.visible && this.namePlate.alpha >= 1) return;
+      cancel();
+      const resuming = this.namePlate.visible && this.namePlate.alpha > 0;
+      this.namePlate.visible = true;
       if (!animate) {
-        this.namePlate.alpha = 1
-        this.namePlate.y = this.plateY
-        return
+        this.namePlate.alpha = 1;
+        this.namePlate.y = this.plateY;
+        return;
       }
-      const motion = uiMotion()
-      launch(this.world, this.namePlate, appear(this.namePlate, { duration: motion.enter, slide: motion.slide / 2, restY: this.plateY, resume: resuming }))
-      return
+      const motion = uiMotion();
+      launch(
+        this.world,
+        this.namePlate,
+        appear(this.namePlate, {
+          duration: motion.enter,
+          slide: motion.slide / 2,
+          restY: this.plateY,
+          resume: resuming,
+        }),
+      );
+      return;
     }
-    if (!this.namePlate.visible) return
-    cancel()
+    if (!this.namePlate.visible) return;
+    cancel();
     // What leaves is a copy: the plate itself is already gone, so nothing
     // reading the window sees a speaker who no longer speaks.
-    if (animate) this.retirePlate()
-    this.namePlate.visible = false
-    this.namePlate.alpha = 1
-    this.namePlate.y = this.plateY
-    this.nameText.text = ""
-  }
+    if (animate) this.retirePlate();
+    this.namePlate.visible = false;
+    this.namePlate.alpha = 1;
+    this.namePlate.y = this.plateY;
+    this.nameText.text = "";
+  };
 
   private retirePlate = (): void => {
-    const ghost = new Container()
-    ghost.label = "DialogueGhost"
-    ghost.position.set(this.namePlate.x, this.namePlate.y)
-    const plate = this.namePlate.children[0]
-    if (plate instanceof Graphics) ghost.addChild(plate.clone())
-    const name = new Text({ text: this.nameText.text, style: this.nameText.style })
-    name.position.set(this.nameText.x, this.nameText.y)
-    ghost.addChild(name)
-    this.target.addChild(ghost)
-    const motion = uiMotion()
-    launch(this.world, ghost, vanish(ghost, { duration: motion.exit, slide: motion.slide / 2, restY: ghost.y, onGone: () => ghost.destroy({ children: true }) }))
-  }
+    const ghost = new Container();
+    ghost.label = "DialogueGhost";
+    ghost.position.set(this.namePlate.x, this.namePlate.y);
+    const plate = this.namePlate.children[0];
+    if (plate instanceof Graphics) ghost.addChild(plate.clone());
+    const name = new Text({ text: this.nameText.text, style: this.nameText.style });
+    name.position.set(this.nameText.x, this.nameText.y);
+    ghost.addChild(name);
+    this.target.addChild(ghost);
+    const motion = uiMotion();
+    launch(
+      this.world,
+      ghost,
+      vanish(ghost, {
+        duration: motion.exit,
+        slide: motion.slide / 2,
+        restY: ghost.y,
+        onGone: () => ghost.destroy({ children: true }),
+      }),
+    );
+  };
 
   /** The advance indicator (▼) fades in once the line is whole and out when the next begins. */
   private showIndicator = (animate: boolean): void => {
-    if (this.indicator.visible && this.indicator.alpha >= 1) return
-    Effect.runSync(this.world.cancel(this.indicator))
-    const resuming = this.indicator.visible && this.indicator.alpha > 0
-    this.indicator.visible = true
-    this.indicator.y = this.indicatorY
+    if (this.indicator.visible && this.indicator.alpha >= 1) return;
+    Effect.runSync(this.world.cancel(this.indicator));
+    const resuming = this.indicator.visible && this.indicator.alpha > 0;
+    this.indicator.visible = true;
+    this.indicator.y = this.indicatorY;
     if (!animate) {
-      this.indicator.alpha = 1
-      return
+      this.indicator.alpha = 1;
+      return;
     }
-    launch(this.world, this.indicator, appear(this.indicator, { duration: swapMotion().enter, restY: this.indicatorY, resume: resuming }))
-  }
+    launch(
+      this.world,
+      this.indicator,
+      appear(this.indicator, {
+        duration: swapMotion().enter,
+        restY: this.indicatorY,
+        resume: resuming,
+      }),
+    );
+  };
 
   private hideIndicator = (animate: boolean): void => {
-    if (!this.indicator.visible) return
-    Effect.runSync(this.world.cancel(this.indicator))
+    if (!this.indicator.visible) return;
+    Effect.runSync(this.world.cancel(this.indicator));
     const gone = (): void => {
-      this.indicator.visible = false
-      this.indicator.alpha = 1
-    }
-    if (!animate) return gone()
-    launch(this.world, this.indicator, vanish(this.indicator, { duration: swapMotion().exit, restY: this.indicatorY, onGone: gone }))
-  }
+      this.indicator.visible = false;
+      this.indicator.alpha = 1;
+    };
+    if (!animate) return gone();
+    launch(
+      this.world,
+      this.indicator,
+      vanish(this.indicator, { duration: swapMotion().exit, restY: this.indicatorY, onGone: gone }),
+    );
+  };
 
   /** What is on screen as a line stays in place and fades out while the next line types over it. */
   private retireText = (animate: boolean): void => {
-    if (!animate || this.textArea.children.length === 0 || !this.target.visible) return this.clearTextChildren()
-    const ghost = new Container()
-    ghost.label = "DialogueGhost"
-    ghost.position.copyFrom(this.textArea.position)
-    ghost.addChild(...this.textArea.removeChildren())
-    this.graphemeTexts.length = 0
-    this.target.addChild(ghost)
-    launch(this.world, ghost, vanish(ghost, { duration: swapMotion().exit, restY: ghost.y, onGone: () => ghost.destroy({ children: true }) }))
-  }
+    if (!animate || this.textArea.children.length === 0 || !this.target.visible)
+      return this.clearTextChildren();
+    const ghost = new Container();
+    ghost.label = "DialogueGhost";
+    ghost.position.copyFrom(this.textArea.position);
+    ghost.addChild(...this.textArea.removeChildren());
+    this.graphemeTexts.length = 0;
+    this.target.addChild(ghost);
+    launch(
+      this.world,
+      ghost,
+      vanish(ghost, {
+        duration: swapMotion().exit,
+        restY: ghost.y,
+        onGone: () => ghost.destroy({ children: true }),
+      }),
+    );
+  };
 
   /** The speaker name being replaced stays in place and fades out. */
   private retireName = (name: string): void => {
-    const ghost = new Text({ text: name, style: this.nameText.style })
-    ghost.label = "DialogueGhost"
-    ghost.position.set(this.namePlate.x + this.nameText.x, this.namePlate.y + this.nameText.y)
-    this.target.addChild(ghost)
-    launch(this.world, ghost, vanish(ghost, { duration: swapMotion().exit, restY: ghost.y, onGone: () => ghost.destroy() }))
-  }
+    const ghost = new Text({ text: name, style: this.nameText.style });
+    ghost.label = "DialogueGhost";
+    ghost.position.set(this.namePlate.x + this.nameText.x, this.namePlate.y + this.nameText.y);
+    this.target.addChild(ghost);
+    launch(
+      this.world,
+      ghost,
+      vanish(ghost, { duration: swapMotion().exit, restY: ghost.y, onGone: () => ghost.destroy() }),
+    );
+  };
 
   private clearTextChildren = (): void => {
-    for (const child of this.textArea.removeChildren()) child.visible = false
-    this.graphemeTexts.length = 0
-  }
+    for (const child of this.textArea.removeChildren()) child.visible = false;
+    this.graphemeTexts.length = 0;
+  };
 
   private buildTextChildren = (line: LineView, settings: Settings): void => {
-    const fontSize = this.options.fontSize ?? 24
-    const byStyle: Array<{ styles: ReadonlyArray<string>; text: string }> = []
+    const fontSize = this.options.fontSize ?? 24;
+    const byStyle: Array<{ styles: ReadonlyArray<string>; text: string }> = [];
     for (const segment of line.segments) {
-      if (segment._tag !== "Text") continue
-      const previous = byStyle[byStyle.length - 1]
-      if (previous !== undefined && previous.styles.length === segment.styles.length && previous.styles.every((s, i) => s === segment.styles[i])) {
-        previous.text += segment.text
-      } else byStyle.push({ styles: segment.styles, text: segment.text })
+      if (segment._tag !== "Text") continue;
+      const previous = byStyle[byStyle.length - 1];
+      if (
+        previous !== undefined &&
+        previous.styles.length === segment.styles.length &&
+        previous.styles.every((s, i) => s === segment.styles[i])
+      ) {
+        previous.text += segment.text;
+      } else byStyle.push({ styles: segment.styles, text: segment.text });
     }
     for (const run of byStyle) {
       const style = mapTextStyle(run.styles, this.options.textStyles ?? {}, {
         fontFamily: this.theme.font,
         fontSize,
-        color: this.theme.text
-      })
+        color: this.theme.text,
+      });
       const text = new Text({
         text: "",
         style: {
-          ...textStyle(style.fontFamily ?? this.theme.font, typeof style.color === "number" ? style.color : this.theme.text, style.fontSize ?? fontSize, style.fontStyle === "italic"),
+          ...textStyle(
+            style.fontFamily ?? this.theme.font,
+            typeof style.color === "number" ? style.color : this.theme.text,
+            style.fontSize ?? fontSize,
+            style.fontStyle === "italic",
+          ),
           wordWrap: true,
           wordWrapWidth: 1110,
-          breakWords: true
-        }
-      })
-      text.alpha = style.alpha ?? 1
-      text.scale.set(style.scale ?? 1)
-      this.textArea.addChild(text)
-      const count = Array.from(new Intl.Segmenter(settings.locale || undefined, { granularity: "grapheme" }).segment(run.text)).length
-      for (let i = 0; i < count; i += 1) this.graphemeTexts.push(text)
+          breakWords: true,
+        },
+      });
+      text.alpha = style.alpha ?? 1;
+      text.scale.set(style.scale ?? 1);
+      this.textArea.addChild(text);
+      const count = Array.from(
+        new Intl.Segmenter(settings.locale || undefined, { granularity: "grapheme" }).segment(
+          run.text,
+        ),
+      ).length;
+      for (let i = 0; i < count; i += 1) this.graphemeTexts.push(text);
     }
-  }
+  };
 
   private tintText = (colour: number): void => {
     for (const text of this.textArea.children) {
-      if (text instanceof Text) text.style.fill = colour
+      if (text instanceof Text) text.style.fill = colour;
     }
-  }
+  };
 
   private typewriterBehaviour = (): Behaviour => {
-    let elapsed = 0
-    let revealedCount = 0
+    let elapsed = 0;
+    let revealedCount = 0;
     return {
       update: (dt) => {
-        elapsed += Math.max(0, dt)
+        elapsed += Math.max(0, dt);
         while (revealedCount < this.timeline.graphemes.length) {
-          const item = this.timeline.graphemes[revealedCount]
-          if (item === undefined || item.end > elapsed) break
-          const text = this.graphemeTexts[revealedCount]
-          if (text !== undefined) text.text += item.grapheme
-          revealedCount += 1
+          const item = this.timeline.graphemes[revealedCount];
+          if (item === undefined || item.end > elapsed) break;
+          const text = this.graphemeTexts[revealedCount];
+          if (text !== undefined) text.text += item.grapheme;
+          revealedCount += 1;
         }
         if (revealedCount >= this.timeline.graphemes.length && elapsed >= this.timeline.duration) {
-          this.revealed = true
-          return "done"
+          this.revealed = true;
+          return "done";
         }
-        return "running"
+        return "running";
       },
       finish: () => {
         for (let index = revealedCount; index < this.timeline.graphemes.length; index += 1) {
-          const item = this.timeline.graphemes[index]
-          const text = this.graphemeTexts[index]
-          if (item !== undefined && text !== undefined) text.text += item.grapheme
+          const item = this.timeline.graphemes[index];
+          const text = this.graphemeTexts[index];
+          if (item !== undefined && text !== undefined) text.text += item.grapheme;
         }
-        revealedCount = this.timeline.graphemes.length
-        elapsed = this.timeline.duration
-        this.revealed = true
+        revealedCount = this.timeline.graphemes.length;
+        elapsed = this.timeline.duration;
+        this.revealed = true;
       },
-      dispose: () => undefined
-    }
-  }
+      dispose: () => undefined,
+    };
+  };
 }

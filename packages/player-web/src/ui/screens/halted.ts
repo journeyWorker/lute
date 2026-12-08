@@ -1,1 +1,1 @@
-export { HaltedScreen } from "./common.js"
+export { HaltedScreen } from "./common.js";

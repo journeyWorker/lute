@@ -5,6 +5,6 @@ export default defineConfig({
     include: ["test/**/*.test.ts"],
     exclude: ["test/browser/**"],
     globalSetup: "./test/globalSetup.ts",
-    testTimeout: 120_000
-  }
+    testTimeout: 120_000,
+  },
 });

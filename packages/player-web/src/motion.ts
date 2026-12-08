@@ -31,27 +31,30 @@ export const MOTION = Object.freeze({
   /** Reduced motion: every enter. */
   reducedEnter: 0.12,
   /** Reduced motion: every exit. */
-  reducedExit: 0.08
-})
+  reducedExit: 0.08,
+});
 
 /** Whether the reader asked for less movement; read each time, so a change applies at once. */
 export const reducedMotion = (): boolean =>
-  typeof globalThis.matchMedia === "function" && globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches
+  typeof globalThis.matchMedia === "function" &&
+  globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The durations and travel of one kind of change, for the current reduced-motion setting. */
 export interface Motion {
-  readonly enter: number
-  readonly exit: number
+  readonly enter: number;
+  readonly exit: number;
   /** Design pixels the change travels; 0 means it fades in place. */
-  readonly slide: number
+  readonly slide: number;
 }
 
 const pick = (enter: number, exit: number, slide: number): Motion =>
-  reducedMotion() ? { enter: MOTION.reducedEnter, exit: MOTION.reducedExit, slide: 0 } : { enter, exit, slide }
+  reducedMotion()
+    ? { enter: MOTION.reducedEnter, exit: MOTION.reducedExit, slide: 0 }
+    : { enter, exit, slide };
 
 /** UI chrome: slides a little and fades. */
-export const uiMotion = (): Motion => pick(MOTION.uiEnter, MOTION.uiExit, MOTION.slide)
+export const uiMotion = (): Motion => pick(MOTION.uiEnter, MOTION.uiExit, MOTION.slide);
 /** Scene content: fades in place. */
-export const sceneMotion = (): Motion => pick(MOTION.sceneEnter, MOTION.sceneExit, 0)
+export const sceneMotion = (): Motion => pick(MOTION.sceneEnter, MOTION.sceneExit, 0);
 /** A replacement in place: fades in place. */
-export const swapMotion = (): Motion => pick(MOTION.swapEnter, MOTION.swapExit, 0)
+export const swapMotion = (): Motion => pick(MOTION.swapEnter, MOTION.swapExit, 0);
