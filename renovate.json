@@ -1,0 +1,33 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>journeyWorker/ci//renovate/default#v1.0.0"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Keep wasm-bindgen-cli version in CI workflows synced with Cargo.toml",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/.*\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "wasm-bindgen-cli --version (?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "wasm-bindgen (?<currentValue>\\d+\\.\\d+\\.\\d+)\""
+      ],
+      "depNameTemplate": "wasm-bindgen-cli",
+      "datasourceTemplate": "crate"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Group wasm-bindgen exact pin in Cargo.toml with wasm-bindgen-cli in workflows",
+      "matchPackageNames": [
+        "wasm-bindgen",
+        "wasm-bindgen-cli",
+        "/^wasm-bindgen-/"
+      ],
+      "groupName": "wasm-bindgen",
+      "automerge": false
+    }
+  ]
+}
