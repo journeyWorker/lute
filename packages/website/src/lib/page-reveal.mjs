@@ -11,7 +11,7 @@
 // transition to lean on either way, so the page does both halves itself: it
 // fades in on arrival, and a plain link click fades the page out first and then
 // navigates. Durations and curves are read from the motion tokens
-// (`--motion-enter`, `--motion-exit`, `--motion-ease-*`), so reduced motion
+// (`--motion-enter`, `--motion-exit`, `--ease-*`), so reduced motion
 // shortens them with no code of its own.
 //
 // Inline in <head> (not a module): `pagereveal` fires at the first rendering
@@ -32,7 +32,7 @@ function pageMotion() {
   var fadeIn = function () {
     return root.animate([{ opacity: 0 }, { opacity: 1 }], {
       duration: ms("--motion-enter", 240),
-      easing: token("--motion-ease-out", "ease-out"),
+      easing: token("--ease-out", "ease-out"),
     });
   };
 
@@ -65,7 +65,7 @@ function pageMotion() {
       if (arriving.playState === "running") {
         arriving.effect.updateTiming({
           duration: ms("--motion-enter", 240),
-          easing: token("--motion-ease-out", "ease-out"),
+          easing: token("--ease-out", "ease-out"),
         });
       }
     });
@@ -127,7 +127,7 @@ function pageMotion() {
     var duration = ms("--motion-exit", 140);
     var exit = root.animate([{ opacity: 1 }, { opacity: 0 }], {
       duration: duration,
-      easing: token("--motion-ease-in", "ease-in"),
+      easing: token("--ease-in", "ease-in"),
       fill: "forwards",
     });
     // Never wait longer than the exit itself.

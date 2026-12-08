@@ -30,8 +30,8 @@
   --motion-shift: 0.5rem;
 
   /* Curves: out for entering, in for leaving. */
-  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --motion-ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -87,15 +87,15 @@
 
 ::view-transition-group(*) {
   animation-duration: var(--motion-move);
-  animation-timing-function: var(--motion-ease-out);
+  animation-timing-function: var(--ease-out);
 }
 
 ::view-transition-new(*) {
-  animation: lute-fade-in var(--motion-enter) var(--motion-ease-out) both;
+  animation: lute-fade-in var(--motion-enter) var(--ease-out) both;
 }
 
 ::view-transition-old(*) {
-  animation: lute-fade-out var(--motion-exit) var(--motion-ease-in)
+  animation: lute-fade-out var(--motion-exit) var(--ease-in)
     calc(var(--motion-enter) - var(--motion-exit)) both;
 }
 
@@ -137,8 +137,8 @@ body > a[href="#_top"] {
   transform: translateY(calc(-1 * var(--motion-shift)));
   pointer-events: none;
   transition:
-    opacity var(--motion-exit) var(--motion-ease-in),
-    transform var(--motion-exit) var(--motion-ease-in);
+    opacity var(--motion-exit) var(--ease-in),
+    transform var(--motion-exit) var(--ease-in);
 }
 
 body > a[href="#_top"]:focus {
@@ -147,8 +147,8 @@ body > a[href="#_top"]:focus {
   transform: none;
   pointer-events: auto;
   transition:
-    opacity var(--motion-enter) var(--motion-ease-out),
-    transform var(--motion-enter) var(--motion-ease-out);
+    opacity var(--motion-enter) var(--ease-out),
+    transform var(--motion-enter) var(--ease-out);
 }
 
 /* ---------- Jumping to an anchor ---------- */
@@ -174,7 +174,7 @@ body > a[href="#_top"]:focus {
 }
 
 .sl-markdown-content :is(h2, h3, h4, h5, h6):target {
-  animation: lute-target var(--motion-hold) var(--motion-ease-out);
+  animation: lute-target var(--motion-hold) var(--ease-out);
 }
 
 /* ---------- Search dialog: in and out ----------
@@ -185,8 +185,8 @@ site-search dialog {
   opacity: 0;
   transform: translateY(var(--motion-shift));
   transition:
-    opacity var(--motion-exit) var(--motion-ease-in),
-    transform var(--motion-exit) var(--motion-ease-in),
+    opacity var(--motion-exit) var(--ease-in),
+    transform var(--motion-exit) var(--ease-in),
     overlay var(--motion-exit) allow-discrete,
     display var(--motion-exit) allow-discrete;
 }
@@ -195,7 +195,7 @@ site-search dialog[open] {
   opacity: 1;
   transform: none;
   transition-duration: var(--motion-enter);
-  transition-timing-function: var(--motion-ease-out);
+  transition-timing-function: var(--ease-out);
 }
 
 @starting-style {
@@ -208,7 +208,7 @@ site-search dialog[open] {
 site-search dialog::backdrop {
   opacity: 0;
   transition:
-    opacity var(--motion-exit) var(--motion-ease-in),
+    opacity var(--motion-exit) var(--ease-in),
     overlay var(--motion-exit) allow-discrete,
     display var(--motion-exit) allow-discrete;
 }
@@ -216,7 +216,7 @@ site-search dialog::backdrop {
 site-search dialog[open]::backdrop {
   opacity: 1;
   transition-duration: var(--motion-enter);
-  transition-timing-function: var(--motion-ease-out);
+  transition-timing-function: var(--ease-out);
 }
 
 @starting-style {
@@ -233,13 +233,13 @@ site-search dialog[open]::backdrop {
 }
 
 #starlight__search :is(.pagefind-ui__result, .pagefind-ui__message) {
-  animation: lute-enter var(--motion-enter) var(--motion-ease-out) both;
+  animation: lute-enter var(--motion-enter) var(--ease-out) both;
 }
 
 .lute-search-ghost {
   position: absolute;
   pointer-events: none;
-  animation: lute-fade-out var(--motion-exit) var(--motion-ease-in) both;
+  animation: lute-fade-out var(--motion-exit) var(--ease-in) both;
 }
 
 /* ---------- Mobile sidebar menu ---------- */
@@ -249,8 +249,8 @@ site-search dialog[open]::backdrop {
     opacity: 0;
     transform: translateY(calc(-1 * var(--motion-shift)));
     transition:
-      opacity var(--motion-exit) var(--motion-ease-in),
-      transform var(--motion-exit) var(--motion-ease-in),
+      opacity var(--motion-exit) var(--ease-in),
+      transform var(--motion-exit) var(--ease-in),
       visibility 0s linear var(--motion-exit);
   }
 
@@ -258,8 +258,8 @@ site-search dialog[open]::backdrop {
     opacity: 1;
     transform: none;
     transition:
-      opacity var(--motion-enter) var(--motion-ease-out),
-      transform var(--motion-enter) var(--motion-ease-out),
+      opacity var(--motion-enter) var(--ease-out),
+      transform var(--motion-enter) var(--ease-out),
       visibility 0s;
   }
 
@@ -270,8 +270,8 @@ site-search dialog[open]::backdrop {
     inset: 0;
     margin: auto;
     transition:
-      opacity var(--motion-exit) var(--motion-ease-in),
-      transform var(--motion-exit) var(--motion-ease-in);
+      opacity var(--motion-exit) var(--ease-in),
+      transform var(--motion-exit) var(--ease-in);
   }
 
   starlight-menu-button button .close-menu,
@@ -287,7 +287,7 @@ site-search dialog[open]::backdrop {
 
   starlight-menu-button[aria-expanded="true"] button :is(.open-menu, .close-menu) {
     transition-duration: var(--motion-enter);
-    transition-timing-function: var(--motion-ease-out);
+    transition-timing-function: var(--ease-out);
   }
 }
 

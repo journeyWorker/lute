@@ -12,7 +12,7 @@
   /* Night reading: inks lifted until they read on the near-black ground. */
   --gb-mark: var(--sl-color-accent);
   --gb-red-ink: #ff8f78;
-  --gb-code-tint: var(--sl-color-gray-6);
+  --muted: var(--sl-color-gray-6);
   --gb-on-spine: var(--gb-paper);
   --gb-on-spine-2: #c4dccd;
   --gb-on-spine-3: #a8c8b5;
@@ -25,7 +25,7 @@
 :root[data-theme="light"] {
   --gb-mark: var(--gb-green);
   --gb-red-ink: var(--gb-red);
-  --gb-code-tint: var(--gb-paper-2);
+  --muted: var(--gb-paper-2);
 }
 
 /* Shared voices */
@@ -201,7 +201,7 @@
 /* ---------- Header ---------- */
 
 header.header {
-  border-bottom: 1px solid var(--gb-rule);
+  border-bottom: 1px solid var(--border);
   background-color: var(--sl-color-bg-nav);
 }
 
@@ -245,7 +245,7 @@ site-search button[data-open-modal] {
 
 @media (min-width: 50rem) {
   site-search button[data-open-modal] {
-    border: 1px solid var(--gb-rule);
+    border: 1px solid var(--border);
     background-color: var(--sl-color-black);
     color: var(--sl-color-gray-3);
     font-size: 0.9375rem;
@@ -260,20 +260,20 @@ site-search button[data-open-modal] {
     border-radius: 0;
     background-color: transparent;
     border: 1px solid var(--sl-color-gray-5);
-    font-family: var(--gb-mono);
+    font-family: var(--font-mono);
     font-size: 0.6875rem;
   }
 }
 
 site-search dialog {
   border-radius: 0;
-  border: 1px solid var(--gb-rule);
+  border: 1px solid var(--border);
   background-color: var(--sl-color-black);
   box-shadow: none;
 }
 
 site-search button[data-close-modal] {
-  font-family: var(--gb-mono);
+  font-family: var(--font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -281,7 +281,7 @@ site-search button[data-close-modal] {
 }
 
 #starlight__search {
-  --pagefind-ui-border: var(--gb-rule);
+  --pagefind-ui-border: var(--border);
   --pagefind-ui-border-radius: 0;
   --pagefind-ui-font: var(--gb-text);
   --pagefind-ui-primary: var(--sl-color-white);
@@ -304,7 +304,7 @@ header.header :is(starlight-theme-select, starlight-lang-select) select {
   border: 1px solid var(--sl-color-gray-5);
   border-radius: 0;
   padding-block: 0.5rem;
-  font-family: var(--gb-mono);
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.1em;
@@ -312,7 +312,7 @@ header.header :is(starlight-theme-select, starlight-lang-select) select {
 }
 
 header.header :is(starlight-theme-select, starlight-lang-select) select:hover {
-  border-color: var(--gb-rule);
+  border-color: var(--border);
 }
 
 :is(starlight-theme-select, starlight-lang-select) .label-icon {
@@ -370,7 +370,7 @@ header.header .social-icons::after {
 /* ---------- Page title ---------- */
 
 .content-panel + .content-panel {
-  border-top-color: var(--gb-rule);
+  border-top-color: var(--border);
 }
 
 .gb-title {
@@ -440,7 +440,7 @@ header.header .social-icons::after {
 
 .sl-markdown-content .sl-heading-wrapper.level-h2 {
   margin-top: 3.5rem;
-  border-top: 1px solid var(--gb-rule);
+  border-top: 1px solid var(--border);
   padding-top: 0.875rem;
   font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
 }
@@ -488,7 +488,7 @@ header.header .social-icons::after {
 }
 
 .sl-markdown-content h4 {
-  font-family: var(--gb-mono);
+  font-family: var(--font-mono);
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -526,9 +526,9 @@ header.header .social-icons::after {
 /* Inline code */
 .sl-markdown-content code:not(:where(.not-content *)) {
   border-radius: 0;
-  background-color: var(--gb-code-tint);
+  background-color: var(--muted);
   color: var(--sl-color-white);
-  font-family: var(--gb-mono);
+  font-family: var(--font-mono);
   font-size: 0.84em;
 }
 
@@ -549,7 +549,7 @@ header.header .social-icons::after {
 /* Blockquote, rule, keys */
 .sl-markdown-content blockquote:not(:where(.not-content *)) {
   margin-inline: 0;
-  border-inline-start: 1px solid var(--gb-rule);
+  border-inline-start: 1px solid var(--border);
   padding-inline-start: 1.25rem;
   font-style: italic;
   color: var(--sl-color-gray-2);
@@ -558,22 +558,22 @@ header.header .social-icons::after {
 .sl-markdown-content hr:not(:where(.not-content *)) {
   margin-block: 2.5rem;
   border: 0;
-  border-top: 1px solid var(--gb-rule);
+  border-top: 1px solid var(--border);
 }
 
 .sl-markdown-content kbd {
-  border: 1px solid var(--gb-rule);
+  border: 1px solid var(--border);
   border-bottom-width: 2px;
   border-radius: 0;
   padding: 0.05em 0.35em;
   background-color: var(--sl-color-black);
-  font-family: var(--gb-mono);
+  font-family: var(--font-mono);
   font-size: 0.8em;
 }
 
 /* Details: a ruled box whose summary is its label row. */
 .sl-markdown-content details:not(:where(.not-content *)) {
-  border: 1px solid var(--gb-rule);
+  border: 1px solid var(--border);
   padding: 0;
 }
 
@@ -591,7 +591,7 @@ header.header .social-icons::after {
 
 .sl-markdown-content details[open]:not(:where(.not-content *)) > summary {
   margin: 0;
-  border-bottom: 1px solid var(--gb-rule);
+  border-bottom: 1px solid var(--border);
 }
 
 .sl-markdown-content details:not(:where(.not-content *)) > :not(summary) {
@@ -609,7 +609,7 @@ header.header .social-icons::after {
 /* Tables: ruled adventure-sheet grids. */
 .sl-markdown-content table:not(:where(.not-content *)) {
   border-collapse: collapse;
-  border: 1px solid var(--gb-rule);
+  border: 1px solid var(--border);
   /* Starlight scrolls tables as blocks; hug the grid so the ruled box closes on it. */
   width: fit-content;
   max-width: 100%;
@@ -637,7 +637,7 @@ header.header .social-icons::after {
 }
 
 .sl-markdown-content th:not(:where(.not-content *)) {
-  border-bottom: 1px solid var(--gb-rule);
+  border-bottom: 1px solid var(--border);
   background-color: transparent;
   font-size: 1.0625rem;
   font-weight: 700;
@@ -652,7 +652,7 @@ header.header .social-icons::after {
 /* ---------- Asides: adventure-sheet notes ---------- */
 
 .starlight-aside {
-  border: 1px solid var(--gb-rule);
+  border: 1px solid var(--border);
   border-radius: 0;
   padding: 0;
   background: transparent;
@@ -668,7 +668,7 @@ header.header .social-icons::after {
   padding: 0.375rem 0.75rem;
   background-color: var(--gb-aside-cell);
   color: var(--gb-aside-on-cell);
-  font-family: var(--gb-mono);
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
   font-weight: 600;
   line-height: 1.4;
@@ -690,7 +690,7 @@ header.header .social-icons::after {
 
 .starlight-aside__title + .starlight-aside__content {
   margin-top: 0;
-  border-top: 1px solid var(--gb-rule);
+  border-top: 1px solid var(--border);
 }
 
 .starlight-aside__content a {
@@ -722,7 +722,7 @@ header.header .social-icons::after {
 }
 
 .sl-markdown-content .starlight-aside code:not(:where(.not-content *)) {
-  background-color: var(--gb-code-tint);
+  background-color: var(--muted);
 }
 
 .sl-markdown-content .starlight-aside :is(th, td, hr, blockquote):not(:where(.not-content *)) {
@@ -745,7 +745,7 @@ header.header .social-icons::after {
 
 .right-sidebar-panel h2#starlight__on-this-page,
 mobile-starlight-toc .toggle {
-  font-family: var(--gb-mono);
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -754,7 +754,7 @@ mobile-starlight-toc .toggle {
 
 .right-sidebar-panel h2#starlight__on-this-page {
   margin-bottom: 0.75rem;
-  border-bottom: 1px solid var(--gb-rule);
+  border-bottom: 1px solid var(--border);
   padding-bottom: 0.5rem;
   color: var(--sl-color-white);
 }
@@ -817,15 +817,15 @@ mobile-starlight-toc .dropdown > ul {
   opacity: 0;
   transform: scale(0.4);
   transition:
-    opacity var(--motion-exit) var(--motion-ease-in),
-    transform var(--motion-exit) var(--motion-ease-in);
+    opacity var(--motion-exit) var(--ease-in),
+    transform var(--motion-exit) var(--ease-in);
 }
 
 .right-sidebar-panel starlight-toc a[aria-current="true"]::after {
   opacity: 1;
   transform: none;
   transition-duration: var(--motion-enter);
-  transition-timing-function: var(--motion-ease-out);
+  transition-timing-function: var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -835,15 +835,15 @@ mobile-starlight-toc .dropdown > ul {
 }
 
 mobile-starlight-toc nav {
-  border-top-color: var(--gb-rule);
+  border-top-color: var(--border);
 }
 
 mobile-starlight-toc summary {
-  border-bottom-color: var(--gb-rule);
+  border-bottom-color: var(--border);
 }
 
 mobile-starlight-toc .toggle {
-  border: 1px solid var(--gb-rule);
+  border: 1px solid var(--border);
   border-radius: 0;
 }
 
@@ -858,7 +858,7 @@ mobile-starlight-toc .display-current {
 }
 
 mobile-starlight-toc .dropdown {
-  border-color: var(--gb-rule);
+  border-color: var(--border);
   box-shadow: none;
 }
 
@@ -875,7 +875,7 @@ mobile-starlight-toc .dropdown a > span {
 /* ---------- Footer: turn-to lines and the colophon ---------- */
 
 .content-panel footer .meta {
-  font-family: var(--gb-mono);
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.12em;
@@ -905,7 +905,7 @@ mobile-starlight-toc .dropdown a > span {
   display: flex;
   align-items: stretch;
   min-height: 4.75rem;
-  border: 1px solid var(--gb-rule);
+  border: 1px solid var(--border);
   color: var(--sl-color-white);
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -942,7 +942,7 @@ mobile-starlight-toc .dropdown a > span {
   display: inline-flex;
   align-items: center;
   gap: 0.375em;
-  font-family: var(--gb-mono);
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.12em;

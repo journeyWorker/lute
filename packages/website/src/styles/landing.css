@@ -133,7 +133,7 @@ html:has(.gb-book) main {
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform var(--motion-enter) var(--motion-ease-out);
+  transition: transform var(--motion-enter) var(--ease-out);
 }
 
 .gb-nav a:hover::after,
@@ -151,7 +151,7 @@ html:has(.gb-book) main {
 .gb-sheet__note,
 .gb-sheet__foot,
 .gb-hero__foot {
-  font-family: var(--gb-mono);
+  font-family: var(--font-mono);
   text-transform: uppercase;
   font-weight: 500;
 }
@@ -308,7 +308,7 @@ html:has(.gb-book) main {
 .gb-box.is-ticked [data-value] {
   color: var(--gb-green);
   font-weight: 700;
-  animation: gb-write var(--motion-write) var(--motion-ease-out) both;
+  animation: gb-write var(--motion-write) var(--ease-out) both;
 }
 
 @keyframes gb-write {
@@ -421,7 +421,7 @@ html:has(.gb-book) main {
 }
 
 .gb-seal.is-stamped {
-  animation: gb-stamp var(--motion-settle) var(--motion-ease-out);
+  animation: gb-stamp var(--motion-settle) var(--ease-out);
 }
 
 @keyframes gb-stamp {
@@ -510,7 +510,7 @@ html:has(.gb-book) main {
   border: max(1px, calc(1.5 * var(--u))) solid var(--gb-ink);
   text-decoration: none;
   background: var(--gb-paper);
-  transition: background-color var(--motion-enter) var(--motion-ease-out);
+  transition: background-color var(--motion-enter) var(--ease-out);
 }
 
 .gb-turn__n {
@@ -558,7 +558,7 @@ html:has(.gb-book) main {
 }
 
 .gb-arrow {
-  transition: transform var(--motion-enter) var(--motion-ease-out);
+  transition: transform var(--motion-enter) var(--ease-out);
 }
 
 .gb-cta {
@@ -597,7 +597,7 @@ html:has(.gb-book) main {
 }
 
 .gb-install__cmd code {
-  font-family: var(--gb-mono);
+  font-family: var(--font-mono);
   font-size: calc(21 * var(--u));
   font-weight: 450;
   letter-spacing: -0.03em;
@@ -609,13 +609,13 @@ html:has(.gb-book) main {
 }
 
 .gb-install__cmd code {
-  transition: color var(--motion-exit) var(--motion-ease-in);
+  transition: color var(--motion-exit) var(--ease-in);
 }
 
 .gb-install__cmd.is-copied code {
   color: #9fd5b3;
   transition-duration: var(--motion-enter);
-  transition-timing-function: var(--motion-ease-out);
+  transition-timing-function: var(--ease-out);
 }
 
 .gb-install__divider {
@@ -754,14 +754,14 @@ html:has(.gb-book) main {
 .gb-chapter .sl-anchor-link {
   color: var(--spot);
   opacity: 0;
-  transition: opacity var(--motion-exit) var(--motion-ease-in);
+  transition: opacity var(--motion-exit) var(--ease-in);
 }
 
 .gb-chapter .sl-heading-wrapper:hover .sl-anchor-link,
 .gb-chapter .sl-anchor-link:focus-visible {
   opacity: 1;
   transition-duration: var(--motion-enter);
-  transition-timing-function: var(--motion-ease-out);
+  transition-timing-function: var(--ease-out);
 }
 
 .gb-chapter .sl-anchor-link svg {
@@ -801,7 +801,7 @@ html:has(.gb-book) main {
 }
 
 .gb-chapter__body :not(pre, .gb-install__cmd) > code {
-  font-family: var(--gb-mono);
+  font-family: var(--font-mono);
   font-size: 0.86em;
   padding: 0.08em 0.28em;
   background: color-mix(in srgb, var(--field-ink) 8%, transparent);
@@ -939,7 +939,7 @@ html:has(.gb-book) main {
 }
 
 .gb-index__pages {
-  font-family: var(--gb-mono);
+  font-family: var(--font-mono);
   font-size: 0.7em;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -1007,7 +1007,7 @@ html:has(.gb-book) main {
 
 ::view-transition-old(gb-page) {
   z-index: 1;
-  animation: gb-turn-page var(--motion-turn) var(--motion-ease-out) both;
+  animation: gb-turn-page var(--motion-turn) var(--ease-out) both;
 }
 
 ::view-transition-new(gb-page) {
@@ -1016,7 +1016,7 @@ html:has(.gb-book) main {
 
 /* Only one side exists (a navigation, not the in-page turn): plain fades. */
 ::view-transition-new(gb-page):only-child {
-  animation: lute-fade-in var(--motion-enter) var(--motion-ease-out) both;
+  animation: lute-fade-in var(--motion-enter) var(--ease-out) both;
 }
 
 @keyframes gb-turn-page {
@@ -1030,7 +1030,7 @@ html:has(.gb-book) main {
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(gb-page) {
-    animation: lute-fade-out var(--motion-turn) var(--motion-ease-in) both;
+    animation: lute-fade-out var(--motion-turn) var(--ease-in) both;
   }
 
   /* Movement becomes a short fade. */
@@ -1262,8 +1262,8 @@ html:has(.gb-book) main {
     opacity: 0;
     transform: translateY(calc(var(--motion-shift) * 6));
     transition:
-      opacity var(--motion-exit) var(--motion-ease-in),
-      transform var(--motion-exit) var(--motion-ease-in),
+      opacity var(--motion-exit) var(--ease-in),
+      transform var(--motion-exit) var(--ease-in),
       display var(--motion-exit) allow-discrete;
   }
 
@@ -1272,7 +1272,7 @@ html:has(.gb-book) main {
     opacity: 1;
     transform: none;
     transition-duration: var(--motion-enter);
-    transition-timing-function: var(--motion-ease-out);
+    transition-timing-function: var(--ease-out);
   }
 
   @starting-style {
