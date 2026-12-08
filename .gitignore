@@ -16,7 +16,7 @@ __pycache__/
 # external review reports (local only)
 /reports/
 # canon's sqlite file for task/handoff/run -- db file + WAL/SHM sidecars.
-.canon/hot.db*
+.canon/progress.db*
 # canon's read-access audit log (canon query/export/purge) -- local, never committed.
 .canon/audit/
 # canon's scenario index -- derived from the .feature files, rebuilt by every reader.

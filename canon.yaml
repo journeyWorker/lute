@@ -1,6 +1,6 @@
 # canon.yaml -- scaffolded by `canon init` (s19 canon-init-scaffold).
 # Where records live is fixed: task, handoff and run in this work tree's
-# `.canon/hot.db` (never committed), every other kind in `.canon/ledger/`.
+# `.canon/progress.db` (never committed), every other kind in `.canon/ledger/`.
 # `attachments` is how the evidence bytes under `.canon/artifacts` go
 # into git: `git` (plain files) or `lfs` (git's LFS filter).
 storage:
@@ -12,11 +12,11 @@ specs:
     - id: root
       root: .canon/specs
 plans:
-  # canon's own changes live in .canon/changes/<slug>/ (`canon change
-  # new` writes brief.md there); every reader reads them
+  # canon's own changes live in .canon/changes/<slug>/ (`canon changes
+  # create` writes brief.md there); every reader reads them
   # with no entry here. `sources` lists external plans you prepare,
   # which canon only reads: it never writes into them, except that
-  # `canon task done` flips a task's checkbox in their tasks.md.
+  # `canon tasks done` flips a task's checkbox in their tasks.md.
   # Their briefs and approvals live in .canon/changes/<change>/brief.md.
   #   - dialect: openspec      # openspec/changes/<change>/proposal.md + tasks.md
   #     root: .
@@ -24,13 +24,13 @@ plans:
   #     root: docs/superpowers/plans
   sources: []
 write:
-  # Staged writes (`canon evidence add`, `canon finding add|close`,
-  # `canon divergence add`) promote in the same run. `manual` keeps
+  # Staged writes (`canon evidence add`, `canon findings create|close`,
+  # `canon divergences add`) promote in the same run. `manual` keeps
   # them staged until `canon gate promote`; `--no-promote` keeps one.
   promote: auto
 # approval:
 #   # An agent may record the answer a human gave in the conversation for
-#   # `canon brief approve`, `canon policy approve`, `canon divergence accept`
+#   # `canon briefs approve`, `canon policy approve`, `canon divergences accept`
 #   # and a `canon migrate --commit` that re-binds approvals, with
 #   # `--relayed-via <tool>`; the record says it was relayed. `deny` refuses that
 #   # (ACTOR_DENIED): the human runs those calls themselves. Default: allow.
@@ -39,7 +39,7 @@ write:
 # `en` and `ko`; any other tag gets `en` headings and the structure rules.
 # language: en
 # Harnesses the canon skill is installed for: any of claude, codex, omp, pi
-# (`[]` for none). `canon skills install|check|doctor` follow this list;
-# `canon skills install --harness <name>` (once per name) or `--no-harness` rewrites it.
+# (`[]` for none). `canon skills-install|check|doctor` follow this list;
+# `canon skills-install --harness <name>` (once per name) or `--no-harness` rewrites it.
 skills:
   providers: [claude, omp]
