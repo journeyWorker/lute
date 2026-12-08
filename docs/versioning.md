@@ -8,22 +8,21 @@ change bumps which, and states the pre-1.0 breaking-change policy.
 
 ## Axes
 
-| Axis | Where it lives | Current | What a bump means |
-|---|---|---|---|
-| **Toolchain** | Cargo workspace version (`CARGO_PKG_VERSION`); `lute version` | `0.53.2` | A release of the CLI, checker, compiler, and LSP shipping together, and the npm launcher that distributes them. Tracked in [`CHANGELOG.md`](../CHANGELOG.md). |
-| **Language** | [`lute_check::LUTE_LANG_VERSION`](../crates/lute-check/src/lib.rs); `luteVersion:` frontmatter | `0.53.2` | A change to the grammar or static semantics the checker enforces. History is the versioned spec stack under [`docs/proposals/scenario-dsl/`](proposals/scenario-dsl/). |
-| **IR** | `irVersion` field of every compiled artifact ([`lute_compile::LUTE_IR_VERSION`](../crates/lute-compile/src/lib.rs)) | `0.53.2` | A change to the compiled JSON artifact schema ([`schemas/lute-ir-0.53.schema.json`](../schemas/lute-ir-0.53.schema.json)). Before 1.0, consuming engines gate on exact major.minor; from 1.0, they gate on MAJOR only. |
-| **Event** | `eventVersion` in runtime outputs; `snapshotVersion` in snapshots | `0.53.2` | A change to the runtime input, output or snapshot JSON ([event contract](runtime/event-contract.md), [`schemas/lute-events-0.53.schema.json`](../schemas/lute-events-0.53.schema.json), [`schemas/lute-snapshot-0.53.schema.json`](../schemas/lute-snapshot-0.53.schema.json)). Before 1.0, hosts gate on exact major.minor. |
-| **Capability** | `capabilityVersion` in resolved provider/plugin snapshots | — | A change to the built-in `lute.core` capability surface (directives, state shapes, providers, bridge signatures) a document resolves against. |
-| **Plugin** | each plugin manifest's own version | — | A change to a specific plugin's declared capabilities, independent of core. |
-| **Player packages** | [`packages/player`](../packages/player) and [`packages/player-web`](../packages/player-web) | `0.53.2` | Renderer-free core and browser player released in lockstep with the toolchain; their public contracts are documented under [`packages/website/src/content/docs/player/`](../packages/website/src/content/docs/player/). |
+The full axes table is generated in [`docs/versioning/versioning.gen.md`](versioning/versioning.gen.md) (source: [`versioning.json`](versioning/versioning.json)):
 
+- [Toolchain](versioning/versioning.gen.md#axis-toolchain)
+- [Language](versioning/versioning.gen.md#axis-language)
+- [IR](versioning/versioning.gen.md#axis-ir)
+- [Event](versioning/versioning.gen.md#axis-event)
+- [Capability](versioning/versioning.gen.md#axis-capability)
+- [Plugin](versioning/versioning.gen.md#axis-plugin)
+- [Player packages](versioning/versioning.gen.md#axis-player-packages)
 
 The axes are **independent in meaning**: a toolchain release need not advance
 the language (e.g. a new CLI subcommand or a bug fix), a language delta can
 ship under any toolchain version, and the IR version answers a pure
 artifact-shape question the grammar never asks. What each number *means* is
-the row above; what each number *reads* is the rule below.
+the [axes table](versioning/versioning.gen.md); what each number *reads* is the rule below.
 
 The compiled artifact is consistently named the **execution IR** (not
 “artifact” or “compiled artifact”) in schemas, CLI contracts, and runtime
@@ -50,8 +49,8 @@ axis did not really change" is a fact for the changelog to record. It is never
 a reason to hold a number back, and the axes are not permitted to drift apart
 again.
 
-Alignment is a **presentation guarantee, not a merge of the axes.** Each row
-above still means exactly what it says, and each still bumps for its own
+Alignment is a **presentation guarantee, not a merge of the axes.** Each axis
+in the table still means exactly what it says, and each still bumps for its own
 reason: `irVersion` remains the artifact-schema contract an engine gates on,
 `luteVersion:` remains the grammar contract the checker enforces, and the
 toolchain version remains the thing you pin in CI. Alignment guarantees only
