@@ -238,8 +238,8 @@ export default defineConfig({
         styleOverrides: {
           borderRadius: "0px",
           borderWidth: "1px",
-          codeFontFamily: "var(--gb-mono)",
-          uiFontFamily: "var(--gb-mono)",
+          codeFontFamily: "var(--font-mono)",
+          uiFontFamily: "var(--font-mono)",
           uiFontSize: "0.6875rem",
           uiFontWeight: "500",
           frames: {

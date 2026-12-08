@@ -40,7 +40,7 @@
   --gb-display: "Anton", "Black Han Sans", "Arial Narrow", sans-serif;
   --gb-cond: "Libre Caslon Condensed Variable", "Noto Serif KR", Georgia, serif;
   --gb-text: "Charis SIL", "Noto Serif KR", Georgia, "Times New Roman", serif;
-  --gb-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo,
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo,
     "Apple SD Gothic Neo", monospace;
 
   /* Starlight: dark theme (night reading) */
@@ -63,14 +63,14 @@
   --sl-color-hairline-shade: #000;
 
   --sl-font: var(--gb-text);
-  --sl-font-mono: var(--gb-mono);
+  --sl-font-mono: var(--font-mono);
   --sl-text-body: 1.0625rem;
   --sl-line-height: 1.65;
 
   /* Paper / ink pair for components that print the same in both themes */
   --gb-page: var(--sl-color-black);
   --gb-print: var(--sl-color-white);
-  --gb-rule: var(--sl-color-gray-4);
+  --border: var(--sl-color-gray-4);
 
   accent-color: var(--sl-color-accent);
 }
@@ -96,7 +96,7 @@
   --sl-color-hairline-light: #e2e2de;
   --sl-color-hairline-shade: var(--gb-ink);
 
-  --gb-rule: var(--gb-ink);
+  --border: var(--gb-ink);
 }
 
 /* ---------- Browser surfaces ---------- */

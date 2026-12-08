@@ -48,8 +48,8 @@ export const motion = (): Motion => ({
   settle: ms("--motion-settle"),
   hold: ms("--motion-hold"),
   shift: px("--motion-shift"),
-  easeOut: root().getPropertyValue("--motion-ease-out").trim(),
-  easeIn: root().getPropertyValue("--motion-ease-in").trim(),
+  easeOut: root().getPropertyValue("--ease-out").trim(),
+  easeIn: root().getPropertyValue("--ease-in").trim(),
 });
 
 /** Whether the reader asked for less movement. Movement then becomes a fade. */
