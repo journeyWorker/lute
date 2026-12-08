@@ -1,8 +1,8 @@
 //! dsl 0.50.0 §8 (#172, #177): the `node` target, through the public
 //! [`lute_lint::lint`] entry and the [`lute_lint::nodes::walk_nodes`] rows.
 //!
-//! The §8.3 recipes are read from `docs/linting.md`, so the documented rules
-//! are the ones tested.
+//! The §8.3 recipes are embedded as a YAML fixture so the test suite does
+//! not read documentation files at test time.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
@@ -64,16 +64,73 @@ fn found(list: &[(&str, u32, &str)]) -> Vec<(String, u32, String)> {
         .collect()
 }
 
-/// The `lints:` block of `docs/linting.md` that holds the §8.3 recipes.
+const NODE_RECIPES_YAML: &str = r#"lints:
+  - id: signal-needs-menu
+    target: node
+    when: 'node.tag == "signal" && "value" in node.attrs && node.attrs["value"] == "puzzle" && node.next.kind != "branch"'
+    level: warn
+    message: "a puzzle ::signal must be followed by a <branch>"
+  - id: section-opens-with-bg
+    target: node
+    when: 'node.first && node.parent.kind == "section" && node.tag != "bg"'
+    level: warn
+    message: "section {node.section.title} opens with {node.tag}"
+  - id: beat-label-prefix
+    target: node
+    when: 'node.tag == "label" && scene.kind == "beat" && "name" in node.attrs && !node.attrs["name"].startsWith("b_")'
+    level: error
+    message: "a beat's labels start with b_"
+  - id: move-mode-known
+    target: node
+    when: 'node.tag == "move" && "mode" in node.attrs && !(node.attrs["mode"] in options.speeds)'
+    level: error
+    message: "unknown move mode {node.attrs.mode}"
+    options: { speeds: { walk: [slow, normal], run: [normal, fast] } }
+  - id: speed-fits-mode
+    target: node
+    when: >-
+      node.tag == "move" && "speed" in node.attrs && "mode" in node.attrs &&
+      node.attrs["mode"] in options.speeds &&
+      !(node.attrs["speed"] in options.speeds[node.attrs["mode"]])
+    level: error
+    message: "speed {node.attrs.speed} is not legal in mode {node.attrs.mode}"
+    options: { speeds: { walk: [slow, normal], run: [normal, fast] } }
+  - id: interaction-kind-known
+    target: node
+    when: 'node.tag == "interaction" && (!("kind" in node.attrs) || !(node.attrs["kind"] in options.cases))'
+    level: error
+    message: "::interaction needs a known kind"
+    options: { cases: { greet: [wave, bow], gift: [accept, decline] } }
+  - id: option-fits-interaction
+    target: node
+    when: >-
+      node.tag == "option" && "value" in node.attrs &&
+      "interaction" in node.preceding && "kind" in node.preceding["interaction"].attrs &&
+      node.preceding["interaction"].attrs["kind"] in options.cases &&
+      !(node.attrs["value"] in options.cases[node.preceding["interaction"].attrs["kind"]])
+    level: error
+    message: "option {node.attrs.value} does not belong to this interaction"
+    options: { cases: { greet: [wave, bow], gift: [accept, decline] } }
+  - id: menu-type-known
+    target: node
+    when: 'node.kind == "branch" && "menuType" in node.attrs && !(node.attrs["menuType"] in options.keys)'
+    level: error
+    message: "unknown menu type {node.attrs.menuType}"
+    options: { keys: { plain: [L1, R1], timed: [T1] } }
+  - id: choice-fits-menu
+    target: node
+    when: >-
+      node.kind == "choice" && "optionKey" in node.attrs &&
+      "menuType" in node.parent.attrs && node.parent.attrs["menuType"] in options.keys &&
+      !(node.attrs["optionKey"] in options.keys[node.parent.attrs["menuType"]])
+    level: error
+    message: "option key {node.attrs.optionKey} is not a {node.parent.attrs.menuType} key"
+    options: { keys: { plain: [L1, R1], timed: [T1] } }
+"#;
+
+/// The `lints:` recipe rules for the `node` target.
 fn recipes() -> BTreeMap<String, LintRuleDecl> {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/linting.md");
-    let text = std::fs::read_to_string(&path).expect("docs/linting.md");
-    let start = text
-        .find("```yaml\nlints:\n  - id: signal-needs-menu")
-        .expect("the recipe block")
-        + "```yaml\n".len();
-    let end = start + text[start..].find("```").expect("its closing fence");
-    let file: yaml_serde::Value = yaml_serde::from_str(&text[start..end]).expect("recipe YAML");
+    let file: yaml_serde::Value = yaml_serde::from_str(NODE_RECIPES_YAML).expect("recipe YAML");
     let lints: Vec<LintRuleDecl> =
         yaml_serde::from_value(file["lints"].clone()).expect("recipes are lint rules");
     lints.into_iter().map(|r| (r.id.clone(), r)).collect()

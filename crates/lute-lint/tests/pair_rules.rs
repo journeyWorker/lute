@@ -1,8 +1,8 @@
 //! dsl 0.51.0 §6 (#172): the `pair` target, through the public
 //! [`lute_lint::lint`] entry and `lute.lint.yaml` parsing.
 //!
-//! The §6.3 recipes are read from `docs/linting.md`, so the documented rules
-//! are the ones tested.
+//! The §6.3 recipes are embedded as a YAML fixture so the test suite does
+//! not read documentation files at test time.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -68,16 +68,27 @@ fn found(list: &[(&str, u32, &str, &[u32])]) -> Vec<Found> {
         .collect()
 }
 
-/// The `lints:` block of `docs/linting.md` that holds the §6.3 recipes.
+const PAIR_RECIPES_YAML: &str = r#"lints:
+  - id: group-balanced
+    target: pair
+    open:   'node.tag == "group" && "mode" in node.attrs && node.attrs["mode"] == "begin"'
+    close:  'node.tag == "group" && "mode" in node.attrs && node.attrs["mode"] == "end"'
+    inside: 'node.kind == "line" || node.tag in ["actor", "sfx"]'
+    scope: body
+    level: error
+    message: "::group begin/end"
+  - id: letterbox-balanced
+    target: pair
+    open:  'node.tag == "letterbox" && "on" in node.attrs'
+    close: 'node.tag == "letterbox" && "off" in node.attrs'
+    scope: section
+    level: warn
+    message: "::letterbox on/off"
+"#;
+
+/// The `lints:` recipe rules for the `pair` target.
 fn recipes() -> BTreeMap<String, LintRuleDecl> {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/linting.md");
-    let text = std::fs::read_to_string(&path).expect("docs/linting.md");
-    let start = text
-        .find("```yaml\nlints:\n  - id: group-balanced")
-        .expect("the pair recipe block")
-        + "```yaml\n".len();
-    let end = start + text[start..].find("```").expect("its closing fence");
-    let file: yaml_serde::Value = yaml_serde::from_str(&text[start..end]).expect("recipe YAML");
+    let file: yaml_serde::Value = yaml_serde::from_str(PAIR_RECIPES_YAML).expect("recipe YAML");
     let lints: Vec<LintRuleDecl> =
         yaml_serde::from_value(file["lints"].clone()).expect("recipes are lint rules");
     lints.into_iter().map(|r| (r.id.clone(), r)).collect()

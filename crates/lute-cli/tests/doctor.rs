@@ -220,20 +220,25 @@ fn doctor_flags_a_lute_lsp_whose_version_differs() {
 #[cfg(target_os = "macos")]
 #[test]
 fn doctor_flags_a_running_lute_lsp_of_another_build() {
+    use std::io::{BufRead, BufReader};
     use std::os::unix::fs::PermissionsExt;
+    use std::process::Stdio;
     let proj = occasions_project("running");
     let ours = env!("CARGO_PKG_VERSION");
     let dir = lute_scratch::ScratchDir::named("running-lsp");
     let exe = dir.join("lute-lsp");
     let script = |version: &str| {
-        format!("#!/bin/sh\nif [ \"$1\" = --version ]; then echo 'lute-lsp {version}'; exit 0; fi\nsleep 30\n")
+        format!("#!/bin/sh\nif [ \"$1\" = --version ]; then echo 'lute-lsp {version}'; exit 0; fi\necho ready\nsleep 30\n")
     };
     std::fs::write(&exe, script(ours)).unwrap();
     std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).unwrap();
-    let mut server = Command::new(&exe).spawn().unwrap();
+    let mut server = Command::new(&exe).stdout(Stdio::piped()).spawn().unwrap();
     let pid = format!("pid {} ({})", server.id(), exe.display());
-    std::thread::sleep(std::time::Duration::from_millis(300));
-
+    let mut ready_line = String::new();
+    BufReader::new(server.stdout.take().unwrap())
+        .read_line(&mut ready_line)
+        .unwrap();
+    assert_eq!(ready_line.trim(), "ready");
     let running = |text: &str| {
         line(text, "running lute-lsp")
             .split("; ")
@@ -249,8 +254,13 @@ fn doctor_flags_a_running_lute_lsp_of_another_build() {
     );
 
     // Reinstalled over the running server: the file on disk is newer.
-    std::thread::sleep(std::time::Duration::from_millis(2500));
     std::fs::write(&exe, script(ours)).unwrap();
+    std::fs::File::options()
+        .write(true)
+        .open(&exe)
+        .unwrap()
+        .set_modified(std::time::SystemTime::now() + std::time::Duration::from_secs(10))
+        .unwrap();
     let text_scratch2 = lute_scratch::ScratchDir::named("running-path2");
     let text = doctor(&proj, &text_scratch2);
     let l = line(&text, "running lute-lsp");

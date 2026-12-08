@@ -325,9 +325,10 @@ fn an_equal_length_edit_with_its_mtime_restored_is_detected() {
     let (_dir, root) = project("lsp-ctime", "");
     let schema = root.join("schema/w.yaml");
     write(&schema, "enums:\n  emotion: [neutral, gleefux]\n");
-    let mtime = std::fs::metadata(&schema).unwrap().modified().unwrap();
     // Past the racy window, so only the fingerprint guards the record.
-    std::thread::sleep(std::time::Duration::from_millis(2_100));
+    let mtime = std::fs::metadata(&schema).unwrap().modified().unwrap()
+        - std::time::Duration::from_secs(10);
+    set_mtime(&schema, mtime);
     let file = root.join("scenes/a.lute");
     let text = scene("uses: [../schema/w.yaml]\n", BAD);
     let inputs = ProjectInputs::default();

@@ -188,3 +188,25 @@ jobs:
           path: ${{ runner.temp }}/lute-bench-reports
           if-no-files-found: warn
           retention-days: 30
+
+  vocab-grid:
+    name: Project-model cost gate (vocab-grid.py)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install Rust
+        run: rustup toolchain install --profile minimal
+      - name: Cache Cargo registry
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: lute-vocab-grid-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+      - name: Build lute and lute-bench (dev profile)
+        run: cargo build --locked -q -p lute-cli -p lute-bench
+      - name: Project-model cost gate (vocab-grid.py gate, ADR D14)
+        timeout-minutes: 15
+        run: python3 scripts/vocab-grid.py gate --lute ./target/debug/lute
