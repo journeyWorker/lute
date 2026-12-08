@@ -35,6 +35,12 @@ change.
 See [`docs/versioning.md`](docs/versioning.md) for the full policy and the axes
 table.
 
+## [Unreleased]
+
+### CLI
+
+- `lute schema` (root, with no command path) adds an `atip` object (`contract: "atip/2"`, `contractVersion: "2.0"`, `binding: "cli"`, `level: "none"`) declaring the ATIP contract target and that `lute` does not yet claim ATIP `L0`, `L1` or `L2` conformance while preserving the `0.43` report and error envelopes.
+
 ## [0.53.2] - 2026-12-08
 
 **Patch on the 0.53 line: checker and `lute impact` / `lute play` fixes, docs

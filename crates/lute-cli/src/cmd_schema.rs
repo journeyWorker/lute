@@ -17,11 +17,19 @@ pub(crate) fn run(path: &[String]) -> ExitCode {
     let mut root = Cli::command();
     root.build();
     let payload = if path.is_empty() {
-        json!({ "commands": visible_subcommands(&root).map(|c| json!({
-            "id": c.get_name(),
-            "summary": summary(c),
-            "hasSubcommands": c.has_subcommands(),
-        })).collect::<Vec<_>>() })
+        json!({
+            "atip": {
+                "contract": "atip/2",
+                "contractVersion": "2.0",
+                "binding": "cli",
+                "level": "none",
+            },
+            "commands": visible_subcommands(&root).map(|c| json!({
+                "id": c.get_name(),
+                "summary": summary(c),
+                "hasSubcommands": c.has_subcommands(),
+            })).collect::<Vec<_>>(),
+        })
     } else {
         let mut command = &root;
         let mut id = String::new();

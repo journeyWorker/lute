@@ -93,6 +93,24 @@ fn the_top_level_list_is_the_help_command_list() {
 }
 
 #[test]
+fn root_schema_declares_atip_contract_and_non_conformance_level() {
+    let root = schema(&[]);
+    assert_eq!(
+        root["atip"],
+        serde_json::json!({
+            "contract": "atip/2",
+            "contractVersion": "2.0",
+            "binding": "cli",
+            "level": "none",
+        })
+    );
+    assert!(
+        schema(&["check"]).get("atip").is_none(),
+        "the contract declaration lives on the root schema report only"
+    );
+}
+
+#[test]
 fn every_command_describes_every_option_its_help_lists() {
     let root = schema(&[]);
     let mut paths: Vec<Vec<String>> = Vec::new();
