@@ -125,26 +125,27 @@ permissions:
   contents: read
 
 jobs:
-  offline:
-    name: cargo nextest --workspace (offline)
+  rust:
+    permissions:
+      contents: read
+      actions: read
+    uses: journeyWorker/ci/.github/workflows/rust.yml@8318990a3855d72c27fadae2ac414b0239ebf8af # v1.0.0
+    with:
+      runs-on: '["ubuntu-latest"]'
+      cache: github
+
+  rust-checks:
+    name: Lute-specific Rust checks
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Install Rust
+
+      - name: Install Rust toolchain from rust-toolchain.toml
         run: rustup toolchain install --profile minimal
 
-      - name: Install cargo-nextest
-        uses: taiki-e/install-action@bb95e69b49e5ba728abc0e6d79646d350c0d9468 # nextest
       - name: Cache cargo
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-
-      - name: cargo nextest run --workspace
-        run: cargo nextest run --locked --workspace --no-fail-fast
-
-      # nextest does not run doctests.
-      - name: cargo test --doc --workspace
-        run: cargo test --locked --workspace --doc
 
       - name: lute-runtime dependency boundary
         run: |
@@ -161,32 +162,6 @@ jobs:
       - name: Generated runtime contract schemas are current
         run: cargo run --locked -q -p lute-runtime --features json-schema --bin lute-contract-schema && git diff --exit-code schemas/
 
-  clippy:
-    name: cargo clippy -D warnings (pinned toolchain)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      # Pinned by rust-toolchain.toml, like every job: every Rust release adds lints
-      # and may change rustfmt output, and a floating toolchain would fail
-      # these gates on a release day with no change in the repo. Bump it
-      # deliberately: set the new version in rust-toolchain.toml, run the commands below locally
-      # with it, fix or `#[expect]` (with a reason) what clippy reports, commit
-      # any `cargo fmt --all` change on its own (and list it in
-      # `.git-blame-ignore-revs`), and land them together.
-      - name: Install Rust toolchain from rust-toolchain.toml
-        run: rustup toolchain install --profile minimal
-
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-
-      - name: cargo fmt --all --check
-        run: cargo fmt --all --check
-
-      - name: cargo clippy --workspace --all-targets
-        run: cargo clippy --workspace --all-targets --locked -- -D warnings
-
       # Feature-gated code (`json-schema`, `test-panic`) is linted too; the
       # default feature set does not build it.
       - name: cargo clippy --workspace --all-targets --all-features
@@ -200,8 +175,7 @@ jobs:
       - name: cargo clippy lute-runtime-wasm (wasm32)
         run: cargo clippy -p lute-runtime-wasm --target wasm32-unknown-unknown --locked -- -D warnings
 
-      # Visibility is private, `pub(crate)` or `pub`; no clippy lint forbids
-      # `pub(super)`/`pub(in …)`, so this script does (rules note §3).
+      # Visibility is private, `pub(super)`/`pub(in …)` forbidden (rules note §3).
       - name: no pub(super) / pub(in …)
         run: python3 scripts/check-visibility.py && python3 scripts/check-visibility.py --self-test
 
@@ -209,9 +183,6 @@ jobs:
       # workspace's entries and the crates add the same probes (rules note §1).
       - name: crate clippy.toml extends the workspace one
         run: python3 scripts/check-clippy-config.py && python3 scripts/check-clippy-config.py --self-test
-
-      - name: cargo deny check
-        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
 
   gates:
     name: JS harnesses + doc gates (offline)
