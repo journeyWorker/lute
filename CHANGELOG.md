@@ -138,11 +138,11 @@ Which axes moved substantively:
 - Fixed: a behavior whose target had been destroyed (an actor removed while it
   was still arriving) stopped the world's frame step, so the next line never
   finished typing. (#263)
-- Fixed: after loading a save while a fade cue was running, the stage curtain
-  could stay black, so the restored actors never showed. A behavior launched
-  while another one finished could be dropped from the world's frame step;
-  finished behaviors now leave the step before their waiters resume. (#265,
-  #274)
+- A behavior launched while another one finished could be dropped from the
+  world's frame step; finished behaviors now leave the step before their
+  waiters resume. Before release this left the stage curtain black after a
+  load during a fade cue (the curtain comes with #263; no released version
+  showed it). (#265, #274)
 - The save and profile format stays `"0.53"`.
 
 ### Diagnostics
@@ -179,8 +179,6 @@ Which axes moved substantively:
 - The website and the web player: Firefox, which has no cross-document view
   transitions, fades the page out and in on navigation (the first paint of the
   arrival fade included). (#263)
-- The web player could leave the stage covered after a load during a fade
-  cue. (#265)
 
 ### Tooling/Repo
 
@@ -192,12 +190,14 @@ Which axes moved substantively:
   later for RUSTSEC-2026-0649, sha2 moves to 0.11, and the Rust toolchain for
   every CI job, the release build included, comes from `rust-toolchain.toml`
   (1.96.1). (#266, #268)
-- CI: actions are pinned by commit, jobs have timeouts, permissions and
-  concurrency groups, cargo commands run `--locked`, shared dependencies are
-  declared once (Cargo `workspace.dependencies`, the Bun catalog), cargo-deny
-  pins its action and every crate is `publish = false`, and the Test workflow
-  runs when the player, the web player or the player demo changes. Not
-  user-facing. (#267, #269–#272, #281)
+- CI: actions are pinned by commit; jobs have timeouts and permissions, and
+  most workflows have concurrency groups; cargo commands run `--locked`;
+  shared dependencies are declared once (Cargo `workspace.dependencies`, the
+  Bun catalog, used in `devDependencies` only); a `cargo deny check`
+  (advisories, licenses, bans, sources; `deny.toml`) runs in the Test
+  workflow and every crate is `publish = false`; the Test workflow runs when
+  the player, the web player or the player demo changes; a stray generated
+  `--help/` directory is removed. Not user-facing. (#267, #269–#272, #281)
 
 ### Documentation
 
