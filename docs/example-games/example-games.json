@@ -1,0 +1,104 @@
+{
+  "$schema": "./example-games.schema.json",
+  "schemaVersion": 1,
+  "games": [
+    {
+      "id": "ashen-stair",
+      "game": "[`ashen-stair`](../examples/games/ashen-stair/)",
+      "title": "The Ashen Stair",
+      "genre": "roguelike hub (Hades-like)",
+      "whatItShows": "the run boundary and `prev.run.*`, engine-owned state and reserved relations, reward kinds, a season, per-NPC send-offs with `for=`"
+    },
+    {
+      "id": "drowned-crown",
+      "game": "[`drowned-crown`](../examples/games/drowned-crown/)",
+      "title": "The Drowned Crown",
+      "genre": "roguelike (Hades-like)",
+      "whatItShows": "run and user tiers, a permanent ending (`terminal: { when, persists: true }`), beat ladders on the hub visit, occasion payloads"
+    },
+    {
+      "id": "ember-road",
+      "game": "[`ember-road`](../examples/games/ember-road/)",
+      "title": "Ember Road",
+      "genre": "party RPG chapter",
+      "whatItShows": "companion approval and faction reputation, a day clock of nights on the road, a `::check` dice bridge, battle payloads"
+    },
+    {
+      "id": "harbor",
+      "game": "[`harbor`](../examples/games/harbor/)",
+      "title": "Harbor Days",
+      "genre": "live-ops life sim",
+      "whatItShows": "a finite clock with a week, a festival season, spend periods, `spentBy` beside `once:`, directive effects, per-villager birthdays"
+    },
+    {
+      "id": "hollow-ward",
+      "game": "[`hollow-ward`](../examples/games/hollow-ward/)",
+      "title": "Hollow Ward",
+      "genre": "survival horror / escape",
+      "whatItShows": "rules as the door graph with `raisedWhen:`, blocking bridges, entries, terminal fates, a large test suite"
+    },
+    {
+      "id": "lamplight",
+      "game": "[`lamplight`](../examples/games/lamplight/)",
+      "title": "Lamplight",
+      "genre": "detective mystery / time loop",
+      "whatItShows": "facts and stratified Datalog rules, user-tier evidence surviving each loop, a casebook `series:`, quests from sub-quests"
+    },
+    {
+      "id": "lantern-academy",
+      "game": "[`lantern-academy`](../examples/games/lantern-academy/)",
+      "title": "Lantern Academy",
+      "genre": "otome / dating sim with NG+",
+      "whatItShows": "route locks as rules, `raiseAtStart: true`, user-tier `cleared` facts across terms, date and exam bridges"
+    },
+    {
+      "id": "ledger",
+      "game": "[`ledger`](../examples/games/ledger/)",
+      "title": "The Lighthouse Keeper's Ledger",
+      "genre": "interactive fiction (Ink port)",
+      "whatItShows": "Ink mapped to Lute: a hub with `<return>`, visit counters, `terminal:` as `-> END`; the Ink source beside it"
+    },
+    {
+      "id": "lighthouse-keeper",
+      "game": "[`lighthouse-keeper`](../examples/games/lighthouse-keeper/)",
+      "title": "Skerry Rock",
+      "genre": "deduction mystery (Obra Dinn-like)",
+      "whatItShows": "stratified rules with `excludes:`, conclusions derived rather than asserted, a clock with `raiseAtStart`, an inquest chapter chain"
+    },
+    {
+      "id": "monster-league",
+      "game": "[`monster-league`](../examples/games/monster-league/)",
+      "title": "Monster League",
+      "genre": "creature-collector RPG",
+      "whatItShows": "scale: five writers, per-area schemas, 18 occasions, 151 species as facts, a template used ~160 times, `sharedName: true`"
+    },
+    {
+      "id": "seven-days",
+      "game": "[`seven-days`](../examples/games/seven-days/)",
+      "title": "Seven Days in Marrow Bay",
+      "genre": "day-clock visual novel",
+      "whatItShows": "deadlines as clock positions, a derived timetable relation, `newRun` and `prev.run.*`, three terminal endings"
+    },
+    {
+      "id": "starfall-gacha",
+      "game": "[`starfall-gacha`](../examples/games/starfall-gacha/)",
+      "title": "Starfall",
+      "genre": "live-service gacha (story layer)",
+      "whatItShows": "three seasons with reruns, the content calendar as defs, rarity sub-kinds, summon payloads, `share=`"
+    },
+    {
+      "id": "summer-station",
+      "game": "[`summer-station`](../examples/games/summer-station/)",
+      "title": "Summer Station",
+      "genre": "visual novel / dating sim on a clock",
+      "whatItShows": "schedules as rules, a `select: sequence` routine plus events, a storm season, sub-kinds with `per:` state"
+    },
+    {
+      "id": "tea-hollin",
+      "game": "[`tea-hollin`](../examples/games/tea-hollin/)",
+      "title": "Tea at Hollin Street",
+      "genre": "cozy mystery",
+      "whatItShows": "the smallest: one chapter chain, a branch and a hub, a one-day clock, a quest with a deadline"
+    }
+  ]
+}

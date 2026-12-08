@@ -1,0 +1,399 @@
+{
+  "$schema": "./rust-coding-rules.schema.json",
+  "schemaVersion": 1,
+  "decisions": [
+    {
+      "id": "lints",
+      "topic": "Lints",
+      "decision": "Lints are declared once in `[workspace.lints]`, and every crate sets `lints.workspace = true`. `clippy.toml` holds the lint configuration. The pedantic group is not enabled as a whole; the lints listed in §1 are. CI keeps `-D warnings`."
+    },
+    {
+      "id": "module-files",
+      "topic": "Module files",
+      "decision": "`foo/mod.rs` is used for every module that has submodules. `foo.rs` next to `foo/` is not."
+    },
+    {
+      "id": "visibility",
+      "topic": "Visibility",
+      "decision": "Three levels: private, `pub(crate)`, `pub`. `pub(super)` and `pub(in …)` are not used."
+    },
+    {
+      "id": "error-types",
+      "topic": "Error types",
+      "decision": "Author mistakes are `Diagnostic`s. Rust error types are typed, per failure domain, and implement `std::error::Error`. A `pub fn` does not return `Result<_, String>`. No `anyhow` or `thiserror`."
+    },
+    {
+      "id": "panics",
+      "topic": "Panics",
+      "decision": "A panic means a bug. Code outside tests does not call `unwrap()`. `expect` and `unreachable!` say why the failure cannot happen. No new `catch_unwind`."
+    },
+    {
+      "id": "newtypes",
+      "topic": "Newtypes",
+      "decision": "A newtype is required when values can be confused, when a value carries an invariant, or when a value carries a unit. Wire bytes do not change."
+    },
+    {
+      "id": "hir-fold",
+      "topic": "HIR / Fold",
+      "decision": "There is no HIR and no Fold pass in 0.49.1. AST passes keep rewriting the tree in place. A traversal of every slot goes through `lute_syntax::walk`."
+    }
+  ],
+  "enabledLints": [
+    {
+      "id": "semicolon-if-nothing-returned",
+      "lint": "`semicolon_if_nothing_returned`",
+      "source": "pedantic",
+      "src": "109",
+      "tests": "2",
+      "autofix": "yes"
+    },
+    {
+      "id": "wildcard-imports",
+      "lint": "`wildcard_imports`",
+      "source": "Google, MS M-NO-GLOB-REEXPORTS",
+      "src": "107",
+      "tests": "0",
+      "autofix": "yes"
+    },
+    {
+      "id": "cast-possible-truncation",
+      "lint": "`cast_possible_truncation`",
+      "source": "§5 panic policy",
+      "src": "97",
+      "tests": "12",
+      "autofix": ""
+    },
+    {
+      "id": "map-unwrap-or",
+      "lint": "`map_unwrap_or`",
+      "source": "pedantic",
+      "src": "84",
+      "tests": "17",
+      "autofix": "97 of 101"
+    },
+    {
+      "id": "missing-debug-implementations",
+      "lint": "`missing_debug_implementations`",
+      "source": "MS M-PUBLIC-DEBUG",
+      "src": "82",
+      "tests": "0",
+      "autofix": ""
+    },
+    {
+      "id": "disallowed-methods-for-each",
+      "lint": "`disallowed_methods` (`for_each`)",
+      "source": "Google, Ed Page F-COMBINATOR",
+      "src": "80",
+      "tests": "16",
+      "autofix": ""
+    },
+    {
+      "id": "redundant-closure-for-method-calls",
+      "lint": "`redundant_closure_for_method_calls`",
+      "source": "pedantic",
+      "src": "77",
+      "tests": "30",
+      "autofix": "yes"
+    },
+    {
+      "id": "clone-on-ref-ptr",
+      "lint": "`clone_on_ref_ptr`",
+      "source": "MS M-AVOID-WRAPPERS",
+      "src": "42",
+      "tests": "0",
+      "autofix": ""
+    },
+    {
+      "id": "allow-attributes-without-reason",
+      "lint": "`allow_attributes_without_reason`",
+      "source": "MS M-LINT-OVERRIDE-EXPECT",
+      "src": "34",
+      "tests": "2",
+      "autofix": ""
+    },
+    {
+      "id": "allow-attributes",
+      "lint": "`allow_attributes`",
+      "source": "MS M-LINT-OVERRIDE-EXPECT",
+      "src": "33",
+      "tests": "1",
+      "autofix": "yes"
+    },
+    {
+      "id": "redundant-imports",
+      "lint": "`redundant_imports`",
+      "source": "MS",
+      "src": "31",
+      "tests": "4",
+      "autofix": ""
+    },
+    {
+      "id": "cast-lossless",
+      "lint": "`cast_lossless`",
+      "source": "pedantic",
+      "src": "27",
+      "tests": "4",
+      "autofix": "yes"
+    },
+    {
+      "id": "cast-possible-wrap",
+      "lint": "`cast_possible_wrap`",
+      "source": "§5 panic policy",
+      "src": "27",
+      "tests": "1",
+      "autofix": ""
+    },
+    {
+      "id": "renamed-function-params",
+      "lint": "`renamed_function_params`",
+      "source": "MS",
+      "src": "27",
+      "tests": "0",
+      "autofix": ""
+    },
+    {
+      "id": "assertions-on-result-states",
+      "lint": "`assertions_on_result_states`",
+      "source": "MS",
+      "src": "23",
+      "tests": "5",
+      "autofix": "yes"
+    },
+    {
+      "id": "cast-sign-loss",
+      "lint": "`cast_sign_loss`",
+      "source": "§5 panic policy",
+      "src": "21",
+      "tests": "0",
+      "autofix": ""
+    },
+    {
+      "id": "unnested-or-patterns",
+      "lint": "`unnested_or_patterns`",
+      "source": "pedantic",
+      "src": "20",
+      "tests": "4",
+      "autofix": "yes"
+    },
+    {
+      "id": "deref-by-slicing",
+      "lint": "`deref_by_slicing`",
+      "source": "MS",
+      "src": "16",
+      "tests": "0",
+      "autofix": "yes"
+    },
+    {
+      "id": "manual-let-else",
+      "lint": "`manual_let_else`",
+      "source": "pedantic",
+      "src": "16",
+      "tests": "1",
+      "autofix": ""
+    },
+    {
+      "id": "unneeded-field-pattern",
+      "lint": "`unneeded_field_pattern`",
+      "source": "MS",
+      "src": "14",
+      "tests": "0",
+      "autofix": ""
+    },
+    {
+      "id": "map-err-ignore",
+      "lint": "`map_err_ignore`",
+      "source": "MS M-FROM-ERROR",
+      "src": "12",
+      "tests": "3",
+      "autofix": ""
+    },
+    {
+      "id": "implicit-clone",
+      "lint": "`implicit_clone`",
+      "source": "pedantic",
+      "src": "10",
+      "tests": "2",
+      "autofix": "yes"
+    },
+    {
+      "id": "unwrap-used-production-job",
+      "lint": "`unwrap_used` (production job)",
+      "source": "Google, MS M-PANIC-ON-BUG",
+      "src": "9",
+      "tests": "—",
+      "autofix": ""
+    },
+    {
+      "id": "explicit-iter-loop",
+      "lint": "`explicit_iter_loop`",
+      "source": "pedantic",
+      "src": "8",
+      "tests": "0",
+      "autofix": "yes"
+    },
+    {
+      "id": "self-named-module-files",
+      "lint": "`self_named_module_files`",
+      "source": "Ed Page P-MOD",
+      "src": "8",
+      "tests": "0",
+      "autofix": ""
+    },
+    {
+      "id": "if-then-some-else-none",
+      "lint": "`if_then_some_else_none`",
+      "source": "MS",
+      "src": "7",
+      "tests": "0",
+      "autofix": "yes"
+    },
+    {
+      "id": "uninlined-format-args",
+      "lint": "`uninlined_format_args`",
+      "source": "pedantic",
+      "src": "7",
+      "tests": "7",
+      "autofix": "yes"
+    },
+    {
+      "id": "enum-glob-use",
+      "lint": "`enum_glob_use`",
+      "source": "Google",
+      "src": "3",
+      "tests": "0",
+      "autofix": "yes"
+    },
+    {
+      "id": "needless-for-each",
+      "lint": "`needless_for_each`",
+      "source": "Google",
+      "src": "3",
+      "tests": "0",
+      "autofix": ""
+    },
+    {
+      "id": "redundant-type-annotations",
+      "lint": "`redundant_type_annotations`",
+      "source": "MS",
+      "src": "2",
+      "tests": "2",
+      "autofix": ""
+    },
+    {
+      "id": "cloned-instead-of-copied",
+      "lint": "`cloned_instead_of_copied`",
+      "source": "pedantic",
+      "src": "1",
+      "tests": "0",
+      "autofix": "yes"
+    },
+    {
+      "id": "unnecessary-safety-comment",
+      "lint": "`unnecessary_safety_comment`",
+      "source": "MS M-UNSAFE",
+      "src": "1",
+      "tests": "0",
+      "autofix": ""
+    },
+    {
+      "id": "unused-result-ok",
+      "lint": "`unused_result_ok`",
+      "source": "MS",
+      "src": "0",
+      "tests": "16",
+      "autofix": ""
+    },
+    {
+      "id": "unsafe-code-and-the-remaining-lints-in-the-block",
+      "lint": "`unsafe_code` and the remaining lints in the block",
+      "source": "MS M-UNSAFE",
+      "src": "0",
+      "tests": "0",
+      "autofix": ""
+    }
+  ],
+  "declinedLints": [
+    {
+      "id": "clippy-pedantic-as-a-group",
+      "lintOrGroup": "`clippy::pedantic` as a group",
+      "sites": "4,632 production, all candidate lints",
+      "reason": "Most of the count is the lints below. The useful pedantic lints are enabled one by one above."
+    },
+    {
+      "id": "indexing-slicing",
+      "lintOrGroup": "`indexing_slicing`",
+      "sites": "1,070 production",
+      "reason": "Compiler code indexes vectors whose bounds the code itself establishes. Replacing those indexes with `get(..).expect(..)` adds noise without finding bugs."
+    },
+    {
+      "id": "must-use-candidate",
+      "lintOrGroup": "`must_use_candidate`",
+      "sites": "855",
+      "reason": "The crates have no external consumers (§4). The cost does not pay."
+    },
+    {
+      "id": "too-long-first-doc-paragraph",
+      "lintOrGroup": "`too_long_first_doc_paragraph`",
+      "sites": "702",
+      "reason": "Rustdoc is not published, and the long crate docs are deliberate."
+    },
+    {
+      "id": "format-push-string",
+      "lintOrGroup": "`format_push_string`",
+      "sites": "196",
+      "reason": "The fix, `write!` into a `String`, returns a `Result` that §5 would then require an `expect` for. Hot spots are handled by profiling, not by a lint."
+    },
+    {
+      "id": "expect-used-panic-unreachable",
+      "lintOrGroup": "`expect_used`, `panic`, `unreachable`",
+      "sites": "65 / 3 / 30 production",
+      "reason": "These are the sanctioned panic forms (§5)."
+    },
+    {
+      "id": "cast-precision-loss",
+      "lintOrGroup": "`cast_precision_loss`",
+      "sites": "50 production",
+      "reason": "Integer-to-float conversions feed metrics and numeric values. The dangerous directions, float-to-int and narrowing, are already covered by `cast_possible_truncation`, `cast_possible_wrap` and `cast_sign_loss`."
+    },
+    {
+      "id": "missing-errors-doc-missing-panics-doc",
+      "lintOrGroup": "`missing_errors_doc`, `missing_panics_doc`",
+      "sites": "98 / 13",
+      "reason": "The crates are internal. Error and panic conditions are documented where they are not obvious."
+    },
+    {
+      "id": "clippy-cargo",
+      "lintOrGroup": "`clippy::cargo`",
+      "sites": "309",
+      "reason": "Crates are not published to crates.io (§4); the lints are about crates.io metadata."
+    },
+    {
+      "id": "mod-module-files",
+      "lintOrGroup": "`mod_module_files`",
+      "sites": "—",
+      "reason": "The opposite of §2."
+    }
+  ],
+  "panicPolicy": [
+    {
+      "id": "author-input-source-project-declarations-plugin",
+      "situation": "Author input: source, project declarations, plugin manifests, bridge YAML",
+      "response": "A `Diagnostic`. Never a panic. D11's \"parser never panics on arbitrary input\" property test stays the guard."
+    },
+    {
+      "id": "input-from-outside-the-toolchain-an-ir-artifact",
+      "situation": "Input from outside the toolchain: an IR artifact read by `lute-runtime`, a host or bridge message, a file system error",
+      "response": "An `Err` of a typed error (§4)."
+    },
+    {
+      "id": "a-broken-internal-invariant-that-is-a-bug",
+      "situation": "A broken internal invariant, that is, a bug",
+      "response": "A panic with a message that states the invariant."
+    },
+    {
+      "id": "tests",
+      "situation": "Tests",
+      "response": "`unwrap()` is fine."
+    }
+  ]
+}

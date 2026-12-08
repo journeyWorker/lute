@@ -1,0 +1,36 @@
+{
+  "$schema": "./architecture-tables.schema.json",
+  "schemaVersion": 1,
+  "surfaces": [
+    {
+      "id": "execution-ir-schema-irversion",
+      "surface": "execution IR (schema, `irVersion`)",
+      "stability": "public, versioned"
+    },
+    {
+      "id": "cli-commands-and-json-outputs",
+      "surface": "CLI commands and `--json` outputs",
+      "stability": "public, versioned"
+    },
+    {
+      "id": "bridge-protocol",
+      "surface": "bridge protocol",
+      "stability": "public, versioned"
+    },
+    {
+      "id": "lute-context-output",
+      "surface": "`lute context` output",
+      "stability": "public, versioned"
+    },
+    {
+      "id": "semantic-model-query-api",
+      "surface": "semantic-model query API",
+      "stability": "experimental"
+    },
+    {
+      "id": "ast-checker-and-compiler-internals",
+      "surface": "AST, checker and compiler internals",
+      "stability": "internal"
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/journeyWorker/lute/docs/rust-coding-rules/rust-coding-rules.schema.json",
+  "title": "Rust coding rules data",
+  "description": "Workspace lint decisions, enabled clippy lints with measured site counts, declined lints, and error-handling responses.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "decisions",
+    "enabledLints",
+    "declinedLints",
+    "panicPolicy"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "decisions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "topic",
+          "decision"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "enabledLints": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "lint",
+          "source",
+          "src",
+          "tests",
+          "autofix"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "lint": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "src": {
+            "type": "string"
+          },
+          "tests": {
+            "type": "string"
+          },
+          "autofix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "declinedLints": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "lintOrGroup",
+          "sites",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "lintOrGroup": {
+            "type": "string"
+          },
+          "sites": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "panicPolicy": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "situation",
+          "response"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "situation": {
+            "type": "string"
+          },
+          "response": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

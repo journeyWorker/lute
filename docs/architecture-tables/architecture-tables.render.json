@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "kind": "architecture-tables",
+  "tables": [
+    {
+      "id": "surface-stability",
+      "title": "Surface stability",
+      "rows": "$.surfaces[*]",
+      "anchor": "surface",
+      "columns": [
+        {
+          "title": "Surface",
+          "value": "$.surface"
+        },
+        {
+          "title": "Stability",
+          "value": "$.stability"
+        }
+      ]
+    }
+  ]
+}

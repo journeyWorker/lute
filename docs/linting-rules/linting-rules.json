@@ -1,0 +1,313 @@
+{
+  "$schema": "./linting-rules.schema.json",
+  "schemaVersion": 1,
+  "topLevelKeys": [
+    {
+      "id": "lsp",
+      "key": "`lsp`",
+      "type": "boolean",
+      "default": "`false`",
+      "meaning": "Publishes lint findings for open documents in the LSP only when this config file exists and sets it to `true`. Linting is otherwise absent from the LSP, even if rules are configured. LSP evaluates `line`, `section`, `scene`, `speaker`, `group`, `node` and `pair` targets; `project` rules are CLI-only in v1."
+    },
+    {
+      "id": "ignore",
+      "key": "`ignore`",
+      "type": "list of project-root-relative globs",
+      "default": "`[]`",
+      "meaning": "Documents excluded from linting."
+    },
+    {
+      "id": "rules",
+      "key": "`rules`",
+      "type": "map",
+      "default": "`{}`",
+      "meaning": "Per-rule level and option overrides for core and active plugin rules."
+    },
+    {
+      "id": "custom",
+      "key": "`custom`",
+      "type": "list of rules",
+      "default": "`[]`",
+      "meaning": "Project-local declarative CEL rules."
+    }
+  ],
+  "customRuleKeys": [
+    {
+      "id": "id",
+      "key": "`id`",
+      "required": "yes",
+      "meaning": "Project-local bare rule id."
+    },
+    {
+      "id": "target",
+      "key": "`target`",
+      "required": "yes",
+      "meaning": "`line`, `section`, `scene`, `speaker`, `group`, `project`, `node`, or `pair`."
+    },
+    {
+      "id": "when",
+      "key": "`when`",
+      "required": "yes, except on `pair`",
+      "meaning": "A CEL assertion over the target row and `options`; it fires when `true`. Refused on `pair`."
+    },
+    {
+      "id": "open-close",
+      "key": "`open`, `close`",
+      "required": "on `pair` only, both required",
+      "meaning": "CEL predicates over the `node` row: where a pair begins and where it ends ([Pair rules](../linting.md#pair-rules))."
+    },
+    {
+      "id": "inside",
+      "key": "`inside`",
+      "required": "no; `pair` only",
+      "meaning": "A CEL predicate every row between an open and its close must satisfy."
+    },
+    {
+      "id": "scope",
+      "key": "`scope`",
+      "required": "no; `pair` only",
+      "meaning": "`body` (the default), `section` or `document`."
+    },
+    {
+      "id": "level",
+      "key": "`level`",
+      "required": "no",
+      "meaning": "`off`, `hint`, `info`, `warn`, or `error`."
+    },
+    {
+      "id": "message",
+      "key": "`message`",
+      "required": "yes",
+      "meaning": "Finding text. `{path.to.field}` interpolates a metric or option path. `{expr:%}` renders shares as percentages."
+    },
+    {
+      "id": "options",
+      "key": "`options`",
+      "required": "no",
+      "meaning": "Defaults exposed to the predicates and the message."
+    }
+  ],
+  "metricTargets": [
+    {
+      "id": "line",
+      "target": "`line`",
+      "row": "each content `Line`",
+      "fields": "`words`, `chars`, `speaker` (`\"\"` for narration), `attrs` (string map; `BoolTrue` is `\"true\"`)"
+    },
+    {
+      "id": "section",
+      "target": "`section`",
+      "row": "each `##` section",
+      "fields": "`index` (1-based), `title`, `dialogueLines`, `words`, `firstStagingTag` (or `\"\"`), `kind`"
+    },
+    {
+      "id": "scene",
+      "target": "`scene`",
+      "row": "each document",
+      "fields": "`kind`, `dialogueLines`, `words`, `bodyNodes` (nested included), `directives`, `sets`, `choices`, `sections`, `maxLineWords`, `avgLineWords`, `dialogueRatio`"
+    },
+    {
+      "id": "speaker",
+      "target": "`speaker`",
+      "row": "each document/speaker with dialogue",
+      "fields": "`lines`, `words`, `axis`, `attrShare`"
+    },
+    {
+      "id": "group",
+      "target": "`group`",
+      "row": "each document/attribute/value for configured `groupBy`",
+      "fields": "`attr`, `key`, `count`, `speakers`"
+    },
+    {
+      "id": "project",
+      "target": "`project`",
+      "row": "project root",
+      "fields": "`scenes`, `sceneWords`, `spreadRatio`"
+    },
+    {
+      "id": "node",
+      "target": "`node`",
+      "row": "each body node",
+      "fields": "`kind`, `tag`, `speaker`, `attrs`, `index`, `first`, `last`, `depth`, `prev`, `next`, `parent`, `preceding`, `section` (see [Node rows](../linting.md#node-rows))"
+    }
+  ],
+  "nodeFields": [
+    {
+      "id": "kind",
+      "field": "`kind`",
+      "meaning": "`line` for a content line; `directive` for every `::tag{…}`, including `::set`, `::assert`, `::retract`, `::accept`, `::use`, `::label`, `::jump`, `::clear` and `::end`; otherwise the element name (`branch`, `hub`, `choice`, `return`, `match`, `when`, `otherwise`, `timeline`, `quest`, `objective`, `on`, `reward`, `entry`, `beat`)."
+    },
+    {
+      "id": "tag",
+      "field": "`tag`",
+      "meaning": "The directive tag or element name; `\"\"` for a line."
+    },
+    {
+      "id": "speaker",
+      "field": "`speaker`",
+      "meaning": "A line's speaker; `\"\"` otherwise."
+    },
+    {
+      "id": "attrs",
+      "field": "`attrs`",
+      "meaning": "A string map of every attribute **as written**: a key is present only when the author wrote it, and its value is the written text without quotes (escapes are not decoded). Attributes the parser lifts into fields (`<branch id>`, `<reward kind target amount>`, `::jump{to}`, `when=`) and plugin stamps are included. A bare flag is `\"true\"`, and an `@ref` value is its source text (`@name`). `<reward kind=\"COINS\" amount=\"+005\"/>` has `amount` `\"+005\"`, and a reward without `amount` has no `amount` key even though it is compiled with a default. `::set`, `::assert` and `::retract` have `{}`."
+    },
+    {
+      "id": "index-first-last",
+      "field": "`index`, `first`, `last`",
+      "meaning": "0-based position in its body; whether it is the body's first or last node."
+    },
+    {
+      "id": "depth",
+      "field": "`depth`",
+      "meaning": "`0` for a section's (or the document's) top-level node, plus one per enclosing element."
+    },
+    {
+      "id": "prev-next",
+      "field": "`prev`, `next`",
+      "meaning": "`{ kind, tag, attrs }` of the sibling before or after it in the same body; every field is empty at a body edge."
+    },
+    {
+      "id": "parent",
+      "field": "`parent`",
+      "meaning": "`{ kind, tag, attrs }` of the enclosing element. At a section's top level `kind` is `\"section\"`; at a quest or lore document's top level it is `\"document\"`."
+    },
+    {
+      "id": "preceding",
+      "field": "`preceding`",
+      "meaning": "A map from tag to `{ attrs }`: for each tag, the nearest node with that tag among the earlier siblings of this node and of each of its ancestors, and the ancestors themselves. It does not look inside an earlier sibling's body, so a marker in another branch arm is not seen. It starts empty at each section and each top-level declaration. Lines are not keyed."
+    },
+    {
+      "id": "section",
+      "field": "`section`",
+      "meaning": "`{ index, title, id }` of the enclosing section; `{ 0, \"\", \"\" }` outside sections."
+    }
+  ],
+  "pairFaults": [
+    {
+      "id": "unclosed-open",
+      "fault": "unclosed open",
+      "phrase": "`— opened here, with no close in this body` (`section` scope: `in this section`; `document` scope: `in this document`)"
+    },
+    {
+      "id": "close-with-no-open-pair",
+      "fault": "close with no open pair",
+      "phrase": "`— a close with no open pair in this body` (`section` scope: `in this section`; `document` scope: `in this document`)"
+    },
+    {
+      "id": "nested-open",
+      "fault": "nested open",
+      "phrase": "`— opened again while the pair from line N is still open`"
+    },
+    {
+      "id": "inside-fault",
+      "fault": "inside fault",
+      "phrase": "`— not allowed inside the pair opened at line N`"
+    }
+  ],
+  "coreRules": [
+    {
+      "id": "dialogue-length",
+      "rule": "`dialogue-length`",
+      "target": "line",
+      "default": "warn",
+      "triggerAndDefaults": "`line.words > maxWords`; `maxWords: 40`. Keeps individual lines readable and performable."
+    },
+    {
+      "id": "dialogue-ratio",
+      "rule": "`dialogue-ratio`",
+      "target": "scene",
+      "default": "warn",
+      "triggerAndDefaults": "`scene.kind == \"scene\"`, `bodyNodes >= minNodes`, and `dialogueRatio < min`; `minNodes: 10`, `min: 0.35`. Flags linear scenes with too little dialogue relative to their authored body."
+    },
+    {
+      "id": "scene-length-spread",
+      "rule": "`scene-length-spread`",
+      "target": "project",
+      "default": "warn",
+      "triggerAndDefaults": "`scenes >= 2` and `spreadRatio > maxRatio`, over linear scenes only; `maxRatio: 3.0`. Finds an unusually uneven scene-length mix."
+    },
+    {
+      "id": "section-starts-with-background",
+      "rule": "`section-starts-with-background`",
+      "target": "section",
+      "default": "warn",
+      "triggerAndDefaults": "`section.kind == \"scene\"` and `firstStagingTag != \"bg\"`, including a section with no staging directive. Encourages each section of a linear scene to establish its background first; a beat, component, quest, or lore entry is presented into staging someone else set."
+    },
+    {
+      "id": "emotion-distribution",
+      "rule": "`emotion-distribution`",
+      "target": "speaker",
+      "default": "warn",
+      "triggerAndDefaults": "Checks the selected axis once a speaker has at least `minLines: 10`: `domain: emotion`, optional `pairWith`, `runMax: 3`, `streakAvgMin: 1.5`, `maxShare: 0.4`. It applies the upstream lineage's hard cap of three identical emotion streaks, thrash floor of 1.5 average streak length, and 40% dominance cap; when `pairWith` is set it also checks the paired axis. One finding per failing speaker joins all reasons."
+    },
+    {
+      "id": "variant-composition",
+      "rule": "`variant-composition`",
+      "target": "speaker and group",
+      "default": "warn",
+      "triggerAndDefaults": "`attr: variant`, optional `groupBy`, `minPerGroup: 2`, `minShare: 0.0`, `minLines: 10`. With `groupBy`, groups below `minPerGroup` fire. With `minShare > 0`, speakers meeting its own `minLines` whose `attrShare[attr]` is below the threshold fire."
+    },
+    {
+      "id": "asset-exists",
+      "rule": "`asset-exists`",
+      "target": "line/directive",
+      "default": "error",
+      "triggerAndDefaults": "`providers: {}` (inert), `sentinels: [clear, empty, false, none, null, stop]`. For each mapped directive tag, checks `assetId` against the pinned provider snapshot. Absent assets fire; stale catalog data downgrades the finding to warn. Sentinel values are case-insensitively exempt."
+    }
+  ],
+  "ruleCodes": [
+    {
+      "id": "dialogue-length",
+      "rule": "`dialogue-length`",
+      "code": "`L-DIALOGUE-LENGTH`"
+    },
+    {
+      "id": "dialogue-ratio",
+      "rule": "`dialogue-ratio`",
+      "code": "`L-DIALOGUE-RATIO`"
+    },
+    {
+      "id": "scene-length-spread",
+      "rule": "`scene-length-spread`",
+      "code": "`L-SCENE-LENGTH-SPREAD`"
+    },
+    {
+      "id": "section-starts-with-background",
+      "rule": "`section-starts-with-background`",
+      "code": "`L-SECTION-STARTS-WITH-BACKGROUND`"
+    },
+    {
+      "id": "emotion-distribution",
+      "rule": "`emotion-distribution`",
+      "code": "`L-EMOTION-DISTRIBUTION`"
+    },
+    {
+      "id": "variant-composition",
+      "rule": "`variant-composition`",
+      "code": "`L-VARIANT-COMPOSITION`"
+    },
+    {
+      "id": "asset-exists",
+      "rule": "`asset-exists`",
+      "code": "`L-ASSET-EXISTS`"
+    }
+  ],
+  "exitCodes": [
+    {
+      "id": "exit-code-0",
+      "exit": "`0`",
+      "meaning": "Clean, or only findings below error severity."
+    },
+    {
+      "id": "exit-code-1",
+      "exit": "`1`",
+      "meaning": "At least one error-severity lint finding (native or denial-promoted), or a semantic config error."
+    },
+    {
+      "id": "exit-code-2",
+      "exit": "`2`",
+      "meaning": "I/O error, malformed YAML, or CLI usage error."
+    }
+  ]
+}

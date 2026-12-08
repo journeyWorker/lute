@@ -43,12 +43,7 @@ custom:
 
 ### Top-level keys
 
-| key | type | default | meaning |
-| --- | --- | --- | --- |
-| `lsp` | boolean | `false` | Publishes lint findings for open documents in the LSP only when this config file exists and sets it to `true`. Linting is otherwise absent from the LSP, even if rules are configured. LSP evaluates `line`, `section`, `scene`, `speaker`, `group`, `node` and `pair` targets; `project` rules are CLI-only in v1. |
-| `ignore` | list of project-root-relative globs | `[]` | Documents excluded from linting. |
-| `rules` | map | `{}` | Per-rule level and option overrides for core and active plugin rules. |
-| `custom` | list of rules | `[]` | Project-local declarative CEL rules. |
+See [Top-level keys](linting-rules/linting-rules.gen.md#top-key-lsp) in [`linting-rules.gen.md`](linting-rules/linting-rules.gen.md) (source: [`linting-rules.json`](linting-rules/linting-rules.json)).
 
 A `rules` map entry may be either a level shorthand, for example,
 `my-plugin/variant-coverage: off`, or `{ level, options }`. Levels are `off`,
@@ -65,19 +60,7 @@ the bad entry is skipped, remaining rules run, and the command exits 1.
 
 ### Custom rule shape
 
-Every custom entry has the same shape as a plugin rule:
-
-| key | required | meaning |
-| --- | --- | --- |
-| `id` | yes | Project-local bare rule id. |
-| `target` | yes | `line`, `section`, `scene`, `speaker`, `group`, `project`, `node`, or `pair`. |
-| `when` | yes, except on `pair` | A CEL assertion over the target row and `options`; it fires when `true`. Refused on `pair`. |
-| `open`, `close` | on `pair` only, both required | CEL predicates over the `node` row: where a pair begins and where it ends ([Pair rules](#pair-rules)). |
-| `inside` | no; `pair` only | A CEL predicate every row between an open and its close must satisfy. |
-| `scope` | no; `pair` only | `body` (the default), `section` or `document`. |
-| `level` | no | `off`, `hint`, `info`, `warn`, or `error`. |
-| `message` | yes | Finding text. `{path.to.field}` interpolates a metric or option path. `{expr:%}` renders shares as percentages. |
-| `options` | no | Defaults exposed to the predicates and the message. |
+Every custom entry shares the plugin rule shape. See [Custom rule shape](linting-rules/linting-rules.gen.md#custom-key-id) in [`linting-rules.gen.md`](linting-rules/linting-rules.gen.md) (source: [`linting-rules.json`](linting-rules/linting-rules.json)).
 
 A key that does not fit the target: `when` on `pair`, or `open`, `close`,
 `inside` or `scope` on any other target, or a `pair` rule without `open` or
@@ -100,15 +83,7 @@ Rules inspect facts calculated once per run. Word counts split the line text on
 whitespace (each interpolation counts as one token); character counts are Unicode
 scalar counts.
 
-| target | row | fields |
-| --- | --- | --- |
-| `line` | each content `Line` | `words`, `chars`, `speaker` (`""` for narration), `attrs` (string map; `BoolTrue` is `"true"`) |
-| `section` | each `##` section | `index` (1-based), `title`, `dialogueLines`, `words`, `firstStagingTag` (or `""`), `kind` |
-| `scene` | each document | `kind`, `dialogueLines`, `words`, `bodyNodes` (nested included), `directives`, `sets`, `choices`, `sections`, `maxLineWords`, `avgLineWords`, `dialogueRatio` |
-| `speaker` | each document/speaker with dialogue | `lines`, `words`, `axis`, `attrShare` |
-| `group` | each document/attribute/value for configured `groupBy` | `attr`, `key`, `count`, `speakers` |
-| `project` | project root | `scenes`, `sceneWords`, `spreadRatio` |
-| `node` | each body node | `kind`, `tag`, `speaker`, `attrs`, `index`, `first`, `last`, `depth`, `prev`, `next`, `parent`, `preceding`, `section` (see [Node rows](#node-rows)) |
+See [Metric tables](linting-rules/linting-rules.gen.md#metric-target-line) in [`linting-rules.gen.md`](linting-rules/linting-rules.gen.md) (source: [`linting-rules.json`](linting-rules/linting-rules.json)).
 
 `scene.kind` classifies the document (dsl 0.22.0): `scene` for a linear scene,
 `beat` for a scene with `on:`, `component` for a document declaring
@@ -143,18 +118,7 @@ bodies, and a hub's `<return>` body; `<match>` arms (`<when>`, `<otherwise>`)
 and their bodies; and `<timeline>` as one row (its track clips are not rows).
 A `node` rule binds `node`, `scene` (the document row above) and `options`.
 
-| field | meaning |
-| --- | --- |
-| `kind` | `line` for a content line; `directive` for every `::tag{…}`, including `::set`, `::assert`, `::retract`, `::accept`, `::use`, `::label`, `::jump`, `::clear` and `::end`; otherwise the element name (`branch`, `hub`, `choice`, `return`, `match`, `when`, `otherwise`, `timeline`, `quest`, `objective`, `on`, `reward`, `entry`, `beat`). |
-| `tag` | The directive tag or element name; `""` for a line. |
-| `speaker` | A line's speaker; `""` otherwise. |
-| `attrs` | A string map of every attribute **as written**: a key is present only when the author wrote it, and its value is the written text without quotes (escapes are not decoded). Attributes the parser lifts into fields (`<branch id>`, `<reward kind target amount>`, `::jump{to}`, `when=`) and plugin stamps are included. A bare flag is `"true"`, and an `@ref` value is its source text (`@name`). `<reward kind="COINS" amount="+005"/>` has `amount` `"+005"`, and a reward without `amount` has no `amount` key even though it is compiled with a default. `::set`, `::assert` and `::retract` have `{}`. |
-| `index`, `first`, `last` | 0-based position in its body; whether it is the body's first or last node. |
-| `depth` | `0` for a section's (or the document's) top-level node, plus one per enclosing element. |
-| `prev`, `next` | `{ kind, tag, attrs }` of the sibling before or after it in the same body; every field is empty at a body edge. |
-| `parent` | `{ kind, tag, attrs }` of the enclosing element. At a section's top level `kind` is `"section"`; at a quest or lore document's top level it is `"document"`. |
-| `preceding` | A map from tag to `{ attrs }`: for each tag, the nearest node with that tag among the earlier siblings of this node and of each of its ancestors, and the ancestors themselves. It does not look inside an earlier sibling's body, so a marker in another branch arm is not seen. It starts empty at each section and each top-level declaration. Lines are not keyed. |
-| `section` | `{ index, title, id }` of the enclosing section; `{ 0, "", "" }` outside sections. |
+See [Node row fields](linting-rules/linting-rules.gen.md#node-field-kind) in [`linting-rules.gen.md`](linting-rules/linting-rules.gen.md) (source: [`linting-rules.json`](linting-rules/linting-rules.json)).
 
 A finding is anchored at the node: the line, the directive, or the whole
 element. Messages interpolate row paths such as `{node.attrs.value}`.
@@ -283,14 +247,7 @@ open still unclosed when its body, section or document ends is reported at
 the open.
 
 A finding carries the rule's code and level, is anchored at the offending row,
-and appends one fixed phrase to the rendered message:
-
-| fault | phrase |
-| --- | --- |
-| unclosed open | `— opened here, with no close in this body` (`section` scope: `in this section`; `document` scope: `in this document`) |
-| close with no open pair | `— a close with no open pair in this body` (`section` scope: `in this section`; `document` scope: `in this document`) |
-| nested open | `— opened again while the pair from line N is still open` |
-| inside fault | `— not allowed inside the pair opened at line N` |
+and appends one fixed phrase to the rendered message. See [Pair rule fault phrases](linting-rules/linting-rules.gen.md#pair-fault-unclosed-open) in [`linting-rules.gen.md`](linting-rules/linting-rules.gen.md) (source: [`linting-rules.json`](linting-rules/linting-rules.json)).
 
 A nested open and an inside fault also name the open row as a related
 location. As for `node` rules, every index a predicate takes must be guarded.
@@ -331,15 +288,7 @@ provider mapping, and `variant-composition` is inert until a line carries its
 configured attribute; a bare project therefore has no false noise from either.
 Set any rule to `level: error` to make it release-blocking for that project.
 
-| rule | target | default | trigger and defaults |
-| --- | --- | --- | --- |
-| `dialogue-length` | line | warn | `line.words > maxWords`; `maxWords: 40`. Keeps individual lines readable and performable. |
-| `dialogue-ratio` | scene | warn | `scene.kind == "scene"`, `bodyNodes >= minNodes`, and `dialogueRatio < min`; `minNodes: 10`, `min: 0.35`. Flags linear scenes with too little dialogue relative to their authored body. |
-| `scene-length-spread` | project | warn | `scenes >= 2` and `spreadRatio > maxRatio`, over linear scenes only; `maxRatio: 3.0`. Finds an unusually uneven scene-length mix. |
-| `section-starts-with-background` | section | warn | `section.kind == "scene"` and `firstStagingTag != "bg"`, including a section with no staging directive. Encourages each section of a linear scene to establish its background first; a beat, component, quest, or lore entry is presented into staging someone else set. |
-| `emotion-distribution` | speaker | warn | Checks the selected axis once a speaker has at least `minLines: 10`: `domain: emotion`, optional `pairWith`, `runMax: 3`, `streakAvgMin: 1.5`, `maxShare: 0.4`. It applies the upstream lineage's hard cap of three identical emotion streaks, thrash floor of 1.5 average streak length, and 40% dominance cap; when `pairWith` is set it also checks the paired axis. One finding per failing speaker joins all reasons. |
-| `variant-composition` | speaker and group | warn | `attr: variant`, optional `groupBy`, `minPerGroup: 2`, `minShare: 0.0`, `minLines: 10`. With `groupBy`, groups below `minPerGroup` fire. With `minShare > 0`, speakers meeting its own `minLines` whose `attrShare[attr]` is below the threshold fire. |
-| `asset-exists` | line/directive | error | `providers: {}` (inert), `sentinels: [clear, empty, false, none, null, stop]`. For each mapped directive tag, checks `assetId` against the pinned provider snapshot. Absent assets fire; stale catalog data downgrades the finding to warn. Sentinel values are case-insensitively exempt. |
+See [Core rules](linting-rules/linting-rules.gen.md#core-rule-dialogue-length) in [`linting-rules.gen.md`](linting-rules/linting-rules.gen.md) (source: [`linting-rules.json`](linting-rules/linting-rules.json)).
 
 ## Plugin rule authoring
 
@@ -380,24 +329,10 @@ non-alphanumeric character with `-`: `dialogue-length` becomes
 `L-DIALOGUE-LENGTH`; `my-plugin/variant-coverage` becomes
 `L-MY-PLUGIN-VARIANT-COVERAGE`.
 
-The built-in rule codes are:
-
-| rule | code |
-| --- | --- |
-| `dialogue-length` | `L-DIALOGUE-LENGTH` |
-| `dialogue-ratio` | `L-DIALOGUE-RATIO` |
-| `scene-length-spread` | `L-SCENE-LENGTH-SPREAD` |
-| `section-starts-with-background` | `L-SECTION-STARTS-WITH-BACKGROUND` |
-| `emotion-distribution` | `L-EMOTION-DISTRIBUTION` |
-| `variant-composition` | `L-VARIANT-COMPOSITION` |
-| `asset-exists` | `L-ASSET-EXISTS` |
+For the built-in rule codes, see [Rule codes](linting-rules/linting-rules.gen.md#rule-code-dialogue-length) in [`linting-rules.gen.md`](linting-rules/linting-rules.gen.md) (source: [`linting-rules.json`](linting-rules/linting-rules.json)).
 
 Use `--deny CODE` repeatedly to promote particular lint codes to errors without
 changing their other semantics. `--deny-warnings` promotes warnings as well. These
 promotions affect the exit status.
 
-| exit | meaning |
-| --- | --- |
-| `0` | Clean, or only findings below error severity. |
-| `1` | At least one error-severity lint finding (native or denial-promoted), or a semantic config error. |
-| `2` | I/O error, malformed YAML, or CLI usage error. |
+See [Exit codes](linting-rules/linting-rules.gen.md#exit-code-exit-code-0) in [`linting-rules.gen.md`](linting-rules/linting-rules.gen.md) (source: [`linting-rules.json`](linting-rules/linting-rules.json)).

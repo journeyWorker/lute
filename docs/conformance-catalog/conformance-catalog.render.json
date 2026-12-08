@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "kind": "conformance-catalog",
+  "tables": [
+    {
+      "id": "fixture-layout",
+      "title": "Fixture layout",
+      "rows": "$.fixtureFiles[*]",
+      "anchor": "file",
+      "columns": [
+        {
+          "title": "file",
+          "value": "$.file"
+        },
+        {
+          "title": "role",
+          "value": "$.role"
+        }
+      ]
+    },
+    {
+      "id": "exit-codes",
+      "title": "Exit codes",
+      "rows": "$.exitCodes[*]",
+      "anchor": "exit",
+      "columns": [
+        {
+          "title": "code",
+          "value": "$.code"
+        },
+        {
+          "title": "meaning",
+          "value": "$.meaning"
+        }
+      ]
+    },
+    {
+      "id": "conformance-fixtures",
+      "title": "Conformance fixtures",
+      "rows": "$.fixtures[*]",
+      "anchor": "fixture",
+      "columns": [
+        {
+          "title": "fixture",
+          "value": "$.fixture"
+        },
+        {
+          "title": "contract surface exercised",
+          "value": "$.contractSurfaceExercised"
+        }
+      ]
+    },
+    {
+      "id": "diagnostic-fixtures",
+      "title": "Diagnostic fixtures",
+      "rows": "$.diagnosticFixtures[*]",
+      "anchor": "diag-fixture",
+      "columns": [
+        {
+          "title": "fixture",
+          "value": "$.fixture"
+        },
+        {
+          "title": "diagnostics",
+          "value": "$.diagnostics"
+        }
+      ]
+    },
+    {
+      "id": "semantic-fixture-inventory",
+      "title": "Semantic fixture inventory",
+      "rows": "$.semanticFixtures[*]",
+      "anchor": "sem-fixture",
+      "columns": [
+        {
+          "title": "fixture",
+          "value": "$.fixture"
+        },
+        {
+          "title": "collected semantic ids (compiled source)",
+          "value": "$.collectedSemanticIdsCompiledSource"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/journeyWorker/lute/docs/editors/editors.schema.json",
+  "title": "Editor clients catalog",
+  "description": "Supported editor clients, setup steps, and highlighting layers for Lute.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "clients"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "clients": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "editor",
+          "setup",
+          "highlighting"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "editor": {
+            "type": "string"
+          },
+          "setup": {
+            "type": "string"
+          },
+          "highlighting": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

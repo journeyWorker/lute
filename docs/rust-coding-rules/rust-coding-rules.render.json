@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "kind": "rust-coding-rules",
+  "tables": [
+    {
+      "id": "decisions",
+      "title": "Decisions",
+      "rows": "$.decisions[*]",
+      "anchor": "decision",
+      "columns": [
+        {
+          "title": "Topic",
+          "value": "$.topic"
+        },
+        {
+          "title": "Decision",
+          "value": "$.decision"
+        }
+      ]
+    },
+    {
+      "id": "measured-lint-cost",
+      "title": "Measured lint cost",
+      "rows": "$.enabledLints[*]",
+      "anchor": "enabled-lint",
+      "columns": [
+        {
+          "title": "Lint",
+          "value": "$.lint"
+        },
+        {
+          "title": "Source",
+          "value": "$.source"
+        },
+        {
+          "title": "src",
+          "value": "$.src"
+        },
+        {
+          "title": "tests",
+          "value": "$.tests"
+        },
+        {
+          "title": "Autofix",
+          "value": "$.autofix"
+        }
+      ]
+    },
+    {
+      "id": "not-enabled-and-why",
+      "title": "Not enabled, and why",
+      "rows": "$.declinedLints[*]",
+      "anchor": "declined-lint",
+      "columns": [
+        {
+          "title": "Lint or group",
+          "value": "$.lintOrGroup"
+        },
+        {
+          "title": "Sites",
+          "value": "$.sites"
+        },
+        {
+          "title": "Reason",
+          "value": "$.reason"
+        }
+      ]
+    },
+    {
+      "id": "panics-expect-and-unwrap-policy",
+      "title": "Panics, expect, and unwrap policy",
+      "rows": "$.panicPolicy[*]",
+      "anchor": "panic-rule",
+      "columns": [
+        {
+          "title": "Situation",
+          "value": "$.situation"
+        },
+        {
+          "title": "Response",
+          "value": "$.response"
+        }
+      ]
+    }
+  ]
+}

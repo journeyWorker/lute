@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "kind": "linting-rules",
+  "tables": [
+    {
+      "id": "top-level-keys",
+      "title": "Top-level keys",
+      "rows": "$.topLevelKeys[*]",
+      "anchor": "top-key",
+      "columns": [
+        {
+          "title": "key",
+          "value": "$.key"
+        },
+        {
+          "title": "type",
+          "value": "$.type"
+        },
+        {
+          "title": "default",
+          "value": "$.default"
+        },
+        {
+          "title": "meaning",
+          "value": "$.meaning"
+        }
+      ]
+    },
+    {
+      "id": "custom-rule-shape",
+      "title": "Custom rule shape",
+      "rows": "$.customRuleKeys[*]",
+      "anchor": "custom-key",
+      "columns": [
+        {
+          "title": "key",
+          "value": "$.key"
+        },
+        {
+          "title": "required",
+          "value": "$.required"
+        },
+        {
+          "title": "meaning",
+          "value": "$.meaning"
+        }
+      ]
+    },
+    {
+      "id": "metric-tables",
+      "title": "Metric tables",
+      "rows": "$.metricTargets[*]",
+      "anchor": "metric-target",
+      "columns": [
+        {
+          "title": "target",
+          "value": "$.target"
+        },
+        {
+          "title": "row",
+          "value": "$.row"
+        },
+        {
+          "title": "fields",
+          "value": "$.fields"
+        }
+      ]
+    },
+    {
+      "id": "node-row-fields",
+      "title": "Node row fields",
+      "rows": "$.nodeFields[*]",
+      "anchor": "node-field",
+      "columns": [
+        {
+          "title": "field",
+          "value": "$.field"
+        },
+        {
+          "title": "meaning",
+          "value": "$.meaning"
+        }
+      ]
+    },
+    {
+      "id": "pair-rule-fault-phrases",
+      "title": "Pair rule fault phrases",
+      "rows": "$.pairFaults[*]",
+      "anchor": "pair-fault",
+      "columns": [
+        {
+          "title": "fault",
+          "value": "$.fault"
+        },
+        {
+          "title": "phrase",
+          "value": "$.phrase"
+        }
+      ]
+    },
+    {
+      "id": "core-rules",
+      "title": "Core rules",
+      "rows": "$.coreRules[*]",
+      "anchor": "core-rule",
+      "columns": [
+        {
+          "title": "rule",
+          "value": "$.rule"
+        },
+        {
+          "title": "target",
+          "value": "$.target"
+        },
+        {
+          "title": "default",
+          "value": "$.default"
+        },
+        {
+          "title": "trigger and defaults",
+          "value": "$.triggerAndDefaults"
+        }
+      ]
+    },
+    {
+      "id": "rule-codes",
+      "title": "Rule codes",
+      "rows": "$.ruleCodes[*]",
+      "anchor": "rule-code",
+      "columns": [
+        {
+          "title": "rule",
+          "value": "$.rule"
+        },
+        {
+          "title": "code",
+          "value": "$.code"
+        }
+      ]
+    },
+    {
+      "id": "exit-codes",
+      "title": "Exit codes",
+      "rows": "$.exitCodes[*]",
+      "anchor": "exit-code",
+      "columns": [
+        {
+          "title": "exit",
+          "value": "$.exit"
+        },
+        {
+          "title": "meaning",
+          "value": "$.meaning"
+        }
+      ]
+    }
+  ]
+}
