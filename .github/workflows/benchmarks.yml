@@ -9,6 +9,7 @@ on:
       - "docs/examples/games/drowned-crown/**"
       - "docs/examples/games/monster-league/**"
       - "scripts/bench-ab.py"
+      - "scripts/vocab-grid.py"
       - "scripts/compare-bench.py"
       - ".github/workflows/benchmarks.yml"
 

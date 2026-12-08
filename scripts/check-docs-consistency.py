@@ -63,6 +63,9 @@ scripts/check-release-workflow-safety.py):
    so every `docs/**/*.gen.md` file matches its JSON data, schema, invariants,
    and render spec, and relative links/anchors resolve.
 
+7. Lint recipe fixtures: the yaml recipe blocks of docs/linting.md used by
+   crates/lute-lint/tests/{node_rules,pair_rules}.rs equal the fixtures embedded
+   in those files (text after dedenting, ignoring blank and comment lines).
 Exit: 0 clean, 1 on a consistency violation, 2 on a missing/unreadable input.
 """
  
@@ -72,12 +75,15 @@ import pathlib
 import re
 import subprocess
 import sys
+import textwrap
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 LANG_CONST_FILE = ROOT / "crates/lute-check/src/lib.rs"
 IR_CONST_FILE = ROOT / "crates/lute-compile/src/lib.rs"
 SCHEMA_DIR = ROOT / "schemas"
+LINT_DOC = ROOT / "docs/linting.md"
+LINT_TESTS = ROOT / "crates/lute-lint/tests"
 LLMS = ROOT / "packages/website/public/llms.txt"
 LLMS_FULL = ROOT / "packages/website/public/llms-full.txt"
 DOCS_CONTENT = ROOT / "packages/website/src/content/docs"
@@ -467,6 +473,60 @@ def check_code_fences(pages: list[pathlib.Path]) -> None:
             ERRORS.append(f"{rel}:{fence[1]}: code block is never closed")
 
 
+# The linter's recipe tests embed the YAML recipes that docs/linting.md shows,
+# so they do not read documentation at test time. This ties the two copies:
+# (docs fence start, Rust fixture file, const name).
+LINT_RECIPE_FIXTURES = (
+    ("```yaml\nlints:\n  - id: signal-needs-menu", "node_rules.rs", "NODE_RECIPES_YAML"),
+    ("```yaml\nlints:\n  - id: group-balanced", "pair_rules.rs", "PAIR_RECIPES_YAML"),
+)
+
+
+def _recipe_lines(text: str, drop_comments: bool) -> list[str]:
+    lines = [ln.rstrip() for ln in textwrap.dedent(text).splitlines()]
+    return [
+        ln
+        for ln in lines
+        if ln and not (drop_comments and ln.lstrip().startswith("#"))
+    ]
+
+
+def check_lint_recipe_fixtures() -> None:
+    """The yaml recipe blocks of docs/linting.md equal the embedded fixtures.
+
+    Compared as text after dedenting and dropping blank lines and full-line
+    YAML comments (prose in the doc block, absent from the fixture).
+    """
+    doc = read(LINT_DOC)
+    for start_marker, test_file, const in LINT_RECIPE_FIXTURES:
+        path = LINT_TESTS / test_file
+        rel = path.relative_to(ROOT)
+        start = doc.find(start_marker)
+        if start < 0:
+            check(False, f"docs/linting.md: recipe block `{start_marker.splitlines()[-1].strip()}` not found")
+            continue
+        start += len("```yaml\n")
+        end = doc.find("```", start)
+        doc_lines = _recipe_lines(doc[start:end], drop_comments=True)
+        m = re.search(
+            r"const " + const + r': &str = r#"(.*?)"#;', read(path), re.DOTALL
+        )
+        if m is None:
+            check(False, f"{rel}: fixture const {const} not found")
+            continue
+        fixture_lines = _recipe_lines(m.group(1), drop_comments=False)
+        if doc_lines != fixture_lines:
+            diff = next(
+                (
+                    f"doc {a!r} vs fixture {b!r}"
+                    for a, b in zip(doc_lines, fixture_lines)
+                    if a != b
+                ),
+                f"doc has {len(doc_lines)} lines, fixture {len(fixture_lines)}",
+            )
+            check(False, f"{rel} {const} drifted from docs/linting.md: {diff}")
+
+
 def example_roots() -> list[str]:
     return [r for r in EXAMPLE_ROOT_CANDIDATES if (ROOT / r).is_dir()]
 
@@ -527,6 +587,7 @@ def main() -> int:
     if render_proc.returncode != 0:
         detail = (render_proc.stderr or render_proc.stdout).strip()
         ERRORS.append(f"render-docs-tables --check failed:\n{detail}")
+    check_lint_recipe_fixtures()
 
 
     # 3. Example-check manifest for the workflow.

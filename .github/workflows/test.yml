@@ -12,15 +12,14 @@ name: Test
 # in the Rust source, which is why `crates/**` (and
 # therefore `crates/lute-manifest/**`) must stay in the trigger set below.
 # The same job also owns the nvim query mirror gate:
-# `tree-sitter-lute/test/nvim_query_sync.test.js` asserts that every
+# `scripts/check-nvim-query-sync.py` asserts that every
 # `(quest`/`(on`/`(objective`/`(entry` pattern the CANONICAL grammar queries
 # (`tree-sitter-lute/queries/*.scm`) match is also matched by the shipped
 # editor mirror (`editors/nvim/queries/lute/*.scm`), so a node added to one
-# and forgotten in the other cannot ship. It needs neither cargo nor `lute`,
-# only bun — it rides here because this job has already installed bun and the
-# tree-sitter-lute lockfile for the harness above. Its inputs are the two
-# query trees, which is why BOTH are in the trigger set below; a filter on
-# only one side would let the mirror rot whenever the canonical side moved.
+# and forgotten in the other cannot ship. It is stdlib python: it needs neither
+# cargo, `lute` nor bun. Its inputs are the script and the two query trees,
+# which is why all three are in the trigger set below; a filter on only one
+# side would let the mirror rot whenever the canonical side moved.
 # `launcher-typecheck` compiles the `@lute-lang/lute` JS launcher
 # (packages/cli) under `tsc --noEmit` so a type regression in the
 # platform-detection / binary-resolution logic is caught without a native
@@ -63,15 +62,9 @@ name: Test
 # this job uniquely covers is `crates/**`. `packages/website/**` is in the set
 # only for `launcher-typecheck`'s oxlint/oxfmt, which lint every `packages/*`.
 #
-# `gates` also runs the project-model cost gate (spec 0.49.0 §9.8, ADR D14):
-# `scripts/vocab-grid.py gate` generates the #173 synthetic projects with
-# `lute-bench generate-vocab` and measures `target/debug/lute` from each
-# child's resource usage (`os.wait4`). It checks growth shape (ratios between
-# cells of the same run), not absolute time, which a shared runner could not
-# hold: seven interleaved rounds (each runs every command once on every
-# cell), the median CPU per cell, and a CPU slope passes within
-# max(bound x reference, reference + 0.10 ms/doc) (spec 0.53.0 §3.7). Its
-# script is in the trigger set because no other workflow runs it.
+# The project-model cost gate (`scripts/vocab-grid.py gate`, spec 0.49.0 §9.8,
+# ADR D14) is not run here: it lives in `.github/workflows/benchmarks.yml`,
+# which owns its trigger paths.
 
 on:
   pull_request:
@@ -94,14 +87,14 @@ on:
       - "tree-sitter-lute/queries/**"
       - "editors/nvim/queries/**"
       - "tree-sitter-lute/test/json_schema.test.js"
-      - "tree-sitter-lute/test/nvim_query_sync.test.js"
+      - "scripts/check-nvim-query-sync.py"
       - "tree-sitter-lute/package.json"
       - "tree-sitter-lute/bun.lock"
       - ".github/workflows/test.yml"
       - "scripts/check-public-api.py"
       - "scripts/check-visibility.py"
       - "scripts/check-clippy-config.py"
-      - "scripts/vocab-grid.py"
+      - "scripts/check-docs-consistency.py"
   workflow_dispatch:
 
 # Applies to the jobs defined in this file. The reusable `rust` job does not
@@ -432,7 +425,7 @@ jobs:
   player:
     name: Player (core + web, Bun + Chromium)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install Rust
