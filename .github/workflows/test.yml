@@ -56,12 +56,12 @@ name: Test
 # whose every assertion that binary produces. That is the mirror image of the
 # omission the gate was added to close, so it is registered in both.
 #
-# Deliberately NOT added to the trigger set: `docs/**`,
-# `packages/website/**`, or the two script paths. Those are the doc-side
-# inputs, `docs.yml` already triggers on all of them and runs the same two
-# scripts and the same scenario suites, and firing a full
-# Rust test run for a prose edit would be pure cost. The one input
-# this job uniquely covers is `crates/**`.
+# Deliberately NOT added to the trigger set: `docs/**` or the two script
+# paths. Those are the doc-side inputs, `docs.yml` already triggers on all of
+# them and runs the same two scripts and the same scenario suites, and firing
+# a full Rust test run for a prose edit would be pure cost. The one input
+# this job uniquely covers is `crates/**`. `packages/website/**` is in the set
+# only for `launcher-typecheck`'s oxlint/oxfmt, which lint every `packages/*`.
 #
 # `gates` also runs the project-model cost gate (spec 0.49.0 §9.8, ADR D14):
 # `scripts/vocab-grid.py gate` generates the #173 synthetic projects with
