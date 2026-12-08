@@ -1,0 +1,9 @@
+schema: agent-packs/1
+harnesses: []
+packs:
+  docs:
+    version: 2.0.0
+  writing:
+    version: 1.1.3
+    config:
+      baseline: .writing-baseline.json

@@ -59,6 +59,10 @@ scripts/check-release-workflow-safety.py):
    scene identity, so unioning them into one project is `E-CONN-EPISODE-ID-DUP`
    by construction. The actual `lute` invocation lives in the workflow.
 
+6. Generated documentation tables: runs `scripts/render-docs-tables.py --check`
+   so every `docs/**/*.gen.md` file matches its JSON data, schema, invariants,
+   and render spec, and relative links/anchors resolve.
+
 Exit: 0 clean, 1 on a consistency violation, 2 on a missing/unreadable input.
 """
  
@@ -66,6 +70,7 @@ from __future__ import annotations
 
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -513,6 +518,15 @@ def main() -> int:
     check_code_fences(pages)
     status_count = check_doc_statuses()
     check_changelog_classes(lang_version)
+    render_proc = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/render-docs-tables.py"), "--check"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if render_proc.returncode != 0:
+        detail = (render_proc.stderr or render_proc.stdout).strip()
+        ERRORS.append(f"render-docs-tables --check failed:\n{detail}")
 
 
     # 3. Example-check manifest for the workflow.

@@ -1,1 +1,1 @@
-export { SettingsScreen } from "./settings.js"
+export { SettingsScreen } from "./settings.js";

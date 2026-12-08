@@ -1,1 +1,1 @@
-export { MenuScreen } from "./common.js"
+export { MenuScreen } from "./common.js";

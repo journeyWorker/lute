@@ -1,1 +1,1 @@
-export { Segmented } from "./controls.js"
+export { Segmented } from "./controls.js";

@@ -1,1 +1,1 @@
-export { HudScreen } from "./backlog.js"
+export { HudScreen } from "./backlog.js";

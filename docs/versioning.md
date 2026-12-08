@@ -1,7 +1,7 @@
 # Versioning policy
 
 Lute is versioned along several **independent** axes. A single "version" number
-would conflate things that move at different speeds — the grammar an author
+would conflate things that move at different speeds: the grammar an author
 writes against, the binary they install, and the artifact schema an engine
 consumes are separate contracts. This document names each axis, says which
 change bumps which, and states the pre-1.0 breaking-change policy.
@@ -33,7 +33,7 @@ semantics.
 
 ## Alignment
 
-**Aligned as of `0.7.0`, and on every release since.** The axes had drifted to
+Aligned as of `0.7.0`, and on every release since: the axes had drifted to
 different visible numbers (language/IR `0.6.1`, toolchain `0.2.0`), and the
 `0.7.0` release re-aligned them so a single release presents a single number
 and users stop reconciling three. That is now the standing rule, and it has no
@@ -44,7 +44,7 @@ exceptions:
 
 An axis that did not substantively change still moves. If a release leaves the
 artifact shape untouched, the IR number becomes the release number anyway and
-the [changelog](../CHANGELOG.md) says so explicitly — naming the bump a
+the [changelog](../CHANGELOG.md) says so explicitly: naming the bump a
 **no-op for consumers**, so the number moved but the contract did not. "This
 axis did not really change" is a fact for the changelog to record. It is never
 a reason to hold a number back, and the axes are not permitted to drift apart
@@ -66,12 +66,12 @@ kind plus append-only fields), and the toolchain together.
 **`0.10.0` aligns all three axes at `0.10.0`, and every one of them earned it.**
 The language changes
 ([`proposals/scenario-dsl/0.10.0.md`](proposals/scenario-dsl/0.10.0.md)) restrict
-what a document may be — thirteen of them, three able to redden a document that
+what a document may be: thirteen of them, three able to redden a document that
 checks clean under `0.9.0`. The toolchain release carries them plus thirteen
 tooling fixes. And the IR shape **moves for the first time since `0.8.0`**:
 `Provenance.reason` becomes `Provenance.explanation`
 (`schemas/lute-ir-0.10.schema.json`), because the old name collided with
-`end.reason` — an opaque author token a host dispatches on — while this field is
+`end.reason` (an opaque author token a host dispatches on) while this field is
 human-readable English the compiler wrote. `capabilityVersion` changes too:
 `W-INJECT-CONFLICT` leaves the code set and eleven codes join it.
 
@@ -84,26 +84,26 @@ is not the *entire* migration: an engine that reads the injection provenance
 stamp must also rename `reason` to `explanation`. That rename is the only edit
 beyond the gate.
 
-**`0.10.1` aligns all three axes at `0.10.1`, and none of them earned it.** That
+Release `0.10.1` aligns all three axes at `0.10.1`, and none of them earned it. That
 is the alignment rule working as written rather than a defect in it: the release
-is two toolchain fixes — `lute test` gains the `--project` resolution its
+is two toolchain fixes (`lute test` gains the `--project` resolution its
 sibling commands already had, and an `assetKind` segment declared with a `Type`
 outside the closed segment production is rejected at plugin load instead of
-enforcing nothing — and the language and IR numbers move because the rule says
+enforcing nothing) and the language and IR numbers move because the rule says
 they move. Language `0.10.1` is byte-for-byte `0.10.0` semantics
 ([`proposals/scenario-dsl/0.10.1.md`](proposals/scenario-dsl/0.10.1.md), written
 for the same reason `0.7.0`'s was: a language version absent from the spec stack
 cannot be told apart from one nobody recorded).
 
-**This one costs a consuming engine nothing.** The runtime contract gates on
+This release costs a consuming engine nothing. The runtime contract gates on
 `irVersion` **major.minor**, and `0.10.1` shares `0.10` with `0.10.0`, so an
 engine that accepts a `0.10.0` artifact accepts a `0.10.1` artifact with no
 edit. For the same reason `schemas/lute-ir-0.10.schema.json` keeps its name and
-its `$id` — the schema file tracks the gated `major.minor`, not the release
+its `$id`: the schema file tracks the gated `major.minor`, not the release
 number, which is why `0.7.0` renamed its schema and this release does not.
 
-**`0.10.2` aligns all three axes at `0.10.2`, and this time the IR is the one
-that earned it — the language did not.** Inverse of `0.10.1`: the release adds
+Release `0.10.2` aligns all three axes at `0.10.2`, and this time the IR is the one
+that earned it; the language did not. Inverse of `0.10.1`: the release adds
 `meta.plugin` to the compiled artifact envelope (`SceneMeta`/`QuestMeta`), a
 checker-validated, plugin-owned frontmatter key folded into the artifact
 instead of discarded at compile time (`crates/lute-compile`, plugin-system
@@ -111,11 +111,11 @@ instead of discarded at compile time (`crates/lute-compile`, plugin-system
 `0.10.2` is byte-for-byte `0.10.1` (== `0.10.0`) semantics
 ([`proposals/scenario-dsl/0.10.2.md`](proposals/scenario-dsl/0.10.2.md)).
 
-**Additive, so this one costs a consuming engine nothing either — but a
+**Additive, so this one costs a consuming engine nothing either, but a
 strict-schema validator gains an admitted field.** The runtime contract still
 gates on `irVersion` **major.minor**, and `0.10.2` shares `0.10` with
 `0.10.0`/`0.10.1`, so an engine that accepts a `0.10.0`/`0.10.1` artifact
-accepts a `0.10.2` artifact with no edit — `plugin` is a new object key a
+accepts a `0.10.2` artifact with no edit: `plugin` is a new object key a
 permissive JSON reader simply does not ask for.
 `schemas/lute-ir-0.10.schema.json` keeps its name and its `$id` for the same
 reason `0.10.1`'s did (the file tracks the gated `major.minor`, not the
@@ -133,29 +133,28 @@ chains a schedule into one reviewer-facing, whole-project transcript
 shared reference runner (a compiled `<when is=…>` match arm now reads its
 structured `expr` instead of always falling through to `otherwise`; a hub
 whose scripted decisions run out with an eligible option remaining now halts
-incomplete instead of silently converging) — all toolchain, none of it
+incomplete instead of silently converging): all toolchain, none of it
 language or IR. Language `0.11.0` is byte-for-byte `0.10.2` (== `0.10.1` ==
 `0.10.0`) semantics
 ([`proposals/scenario-dsl/0.11.0.md`](proposals/scenario-dsl/0.11.0.md)).
 
-**Unlike `0.10.1`/`0.10.2`, this one is not free for a consuming engine — the
+**Unlike `0.10.1`/`0.10.2`, this one is not free for a consuming engine: the
 IR's `major.minor` itself moves, even though its content does not.** The IR
 carries no shape change AND no content change: nothing about the compiled
 artifact is different from `0.10.2`. But `0.10.1` and `0.10.2` both stayed
-inside `0.10`, and `0.11.0` does not — the alignment rule moves every visible
+inside `0.10`, and `0.11.0` does not: the alignment rule moves every visible
 axis on every release, and this time that move crosses the `major.minor`
 boundary the runtime contract actually gates on. An engine implementing IR
 `0.10` **must widen its gate to `0.11`** before it will accept a `0.11.0`
-artifact at all, and that widening is the *entire* cost — there is no field
+artifact at all, and that widening is the *entire* cost: there is no field
 to add, rename, or start reading once it does. Per the `0.7.0` precedent (a
 `major.minor` move renames the schema file even with no shape change, because
 the file tracks the gated `major.minor` rather than the release number),
 `schemas/lute-ir-0.10.schema.json` is renamed to
-`lute-ir-0.11.schema.json` — later re-stamped along the same rule and now
+`lute-ir-0.11.schema.json`: later re-stamped along the same rule and now
 published as `lute-ir-0.32.schema.json` in the 0.32 release
 (`$id` updated to match; body otherwise byte-identical to `0.10.2`'s).
-`schedule.yaml` itself stays deliberately outside every one of these axes —
-no `kind:`, no `luteVersion:`, no capability fold — so none of this release's
+`schedule.yaml` itself stays deliberately outside every one of these axes (no `kind:`, no `luteVersion:`, no capability fold) so none of this release's
 real, substantive work is what moved the IR number; the number moved because
 alignment always moves it, and this file's `0.7.0`-set precedent decided long
 ago that a `major.minor` move earns a rename regardless of why it happened.
@@ -163,13 +162,13 @@ ago that a `major.minor` move earns a rename regardless of why it happened.
 **`0.13.0` aligns all three axes at `0.13.0`; the toolchain and the language
 earn it, and the release retires the gate-widening tax the two previous
 paragraphs kept paying.** The toolchain gains the lint layer (`lute lint`,
-`lute.lint.yaml`, plugin `lints` exports —
-[`plugin-system/0.0.5.md`](proposals/plugin-system/0.0.5.md) — deliberately
+`lute.lint.yaml`, plugin `lints` exports in
+[`plugin-system/0.0.5.md`](proposals/plugin-system/0.0.5.md), deliberately
 excluded from the capability snapshot, so `capabilityVersion` does not move)
 and `lute tag --force`. The language gains one universal frontmatter key,
 `codesLocked:`
 ([`proposals/scenario-dsl/0.13.0.md`](proposals/scenario-dsl/0.13.0.md)).
-The IR is a pure restamp again — and that recurrence is the point: `0.11.0`
+The IR is a pure restamp again, and that recurrence is the point: `0.11.0`
 and `0.12.0` each forced every consuming engine to widen a `major.minor`
 gate to accept artifacts nothing in which had changed. As of `0.13.0` the
 [runtime contract](runtime/execution-model.md#version-negotiation) gates on
@@ -183,7 +182,7 @@ per-release rename (`lute-ir-0.12.schema.json` → `lute-ir-0.13.schema.json`)
 with a revised rationale: it tracks the published release line for strict
 validators, no longer the gated boundary.
 
-**`0.14.0` aligns all three axes at `0.14.0`, and all three earn it — the
+**`0.14.0` aligns all three axes at `0.14.0`, and all three earn it: the
 first time since the rule was written.** The language gains subquests: a
 parent objective names a child quest (`<objective quest="childId"/>`) and
 the child's completion IS that objective, with derived failure in both
@@ -191,7 +190,7 @@ directions and the activation refinement the reference implies
 ([`proposals/scenario-dsl/0.14.0.md`](proposals/scenario-dsl/0.14.0.md);
 four new diagnostics, tree-not-DAG project shape). The IR moves additively:
 `ObjectiveEntry` gains `quest`, omitted when unauthored, so non-subquest
-artifacts stay byte-identical — and the `0.13.0` MAJOR-only gate means this
+artifacts stay byte-identical, and the `0.13.0` MAJOR-only gate means this
 is the first minor IR move that costs a consuming engine **nothing**, the
 exact case the gate change was made for. The toolchain carries both plus a
 reference-runner fix (lifecycle handlers were fired by event name alone
@@ -202,7 +201,7 @@ schema file renames per release line
 (`lute-ir-0.13.schema.json` → `lute-ir-0.14.schema.json`) and its content
 gains the `quest` property on the objective entry.
 
-**`0.15.0` aligns all three axes at `0.15.0`, and language and IR earn it —
+**`0.15.0` aligns all three axes at `0.15.0`, and language and IR earn it:
 the toolchain carries them plus a clippy-1.96 lint-debt cleanup.** The
 language gains authored scene identity: one new scene frontmatter key
 `id:` becomes the canonical scene key wherever the derived
@@ -222,13 +221,13 @@ The IR moves additively under `0.13.0`'s MAJOR-only gate: `SceneMeta.id`
 is required (always the resolved canonical key), the four legacy identity
 fields become optional (emitted when the source supplies them), and both
 `SceneMeta` and `QuestMeta` gain an optional `extra` block (omitted when
-empty) — an untouched pre-0.15 corpus's artifacts differ from their 0.14
+empty); an untouched pre-0.15 corpus's artifacts differ from their 0.14
 equivalents only by the added `meta.id`, so a `0.14` engine parses a
 `0.15.0` artifact unchanged and simply does not ask for the added key.
 `capabilityVersion` does not move (no `lute.core` change, no grammar
 production change). The schema file renames per release line
 (`lute-ir-0.14.schema.json` → `lute-ir-0.15.schema.json`, since renamed
-forward again and not a file in the repo today) — its
+forward again and not a file in the repo today): its
 content gains the `sceneMeta.id` requirement, demotes the four legacy
 identity keys to optional, and adds the `extra` property on both
 `sceneMeta` and `questMeta`.
@@ -250,7 +249,7 @@ package now carries both binaries. Downstream editors can spawn the
 language server through the same install the CLI already uses, via a
 `bunx @lute-lang/lute-lsp` route symmetric with `bunx @lute-lang/lute`.
 
-**This one costs a consuming engine nothing.** The runtime contract
+This release costs a consuming engine nothing. The runtime contract
 has gated on IR MAJOR only since `0.13.0`, and `0.15.1` shares its
 major with `0.15.0`, so an engine that accepts a `0.15.0` artifact
 accepts a `0.15.1` artifact with no edit. For the same reason
@@ -258,7 +257,7 @@ accepts a `0.15.1` artifact with no edit. For the same reason
 file's `0.15.x` title already covers `0.15.1`, and the schema body is
 byte-identical to `0.15.0`).
 
-**`0.16.0` aligns all three axes at `0.16.0`, and language and IR earn it —
+**`0.16.0` aligns all three axes at `0.16.0`, and language and IR earn it:
 the toolchain carries them.** The language gains declarative rewards: one
 new self-closing element, `<reward kind= target= amount= when= on=/>`,
 legal only as a direct child of `<quest>` or `<objective>`, with
@@ -267,15 +266,15 @@ literal `N..M`. Two new diagnostics `E-REWARD-ATTR` (shape) and
 `E-REWARD-KIND` (vocabulary, fires only when a plugin declares
 `rewardKinds:`); `reward.when` joins the ordinary CEL-slot registry
 (profile, `E-MAYBE-UNSET`, unset-sentinel guards, LSP hover / fill).
-A plugin manifest MAY export `rewardKinds:` — a map of kind id →
+A plugin manifest MAY export `rewardKinds:`: a map of kind id →
 contract (optional `target` provider domain, optional extra attr
 schema); it folds into the capability snapshot as a guarded, sorted
 section so a populated vocabulary moves `capabilityVersion` while the
 empty core section hashes byte-identically. Engine rules land in
-[`docs/runtime/quest-lifecycle.md`](runtime/quest-lifecycle.md) — the
+[`docs/runtime/quest-lifecycle.md`](runtime/quest-lifecycle.md), the
 reference runner and `lute trace` emit deterministic `grant`
 transcript events at each fresh transition (§3 D-D); the range is
-data, not a roll — the reference runtime carries `N..M` verbatim and
+data, not a roll, the reference runtime carries `N..M` verbatim and
 the engine resolves it
 ([`proposals/scenario-dsl/0.16.0.md`](proposals/scenario-dsl/0.16.0.md)).
 The IR moves additively under `0.13.0`'s MAJOR-only gate:
@@ -294,7 +293,7 @@ snapshot section); the tree-sitter grammar gains the `reward`
 production (a grammar regeneration, not a capability restamp). The
 schema file renames per release line
 (`lute-ir-0.15.schema.json` →
-`lute-ir-0.16.schema.json`) —
+`lute-ir-0.16.schema.json`):
 its content gains the `rewardEntry` definition and the two `rewards`
 arrays.
 
@@ -328,16 +327,16 @@ schema migration. A restrictive effective permission policy participates in
 byte-for-byte.
 
 **`0.17.1` aligns all three axes at `0.17.1`, and none of them earned it.**
-`0.10.1`'s and `0.15.1`'s pattern again: the release is toolchain — a
+`0.10.1`'s and `0.15.1`'s pattern again: the release is toolchain (a
 repository-hygiene rewrite that renames example cast/project identifiers to
-neutral, same-length names and drops a non-normative adoption assessment — and
+neutral, same-length names and drops a non-normative adoption assessment) and
 the language and IR numbers move because the rule says they move. Language
 `0.17.1` is byte-for-byte `0.17.0` semantics
 ([`proposals/scenario-dsl/0.17.1.md`](proposals/scenario-dsl/0.17.1.md)); the
 IR carries no shape or content change, and
 `schemas/lute-ir-0.17.schema.json` keeps its name and `$id`.
 
-**`0.17.2` aligns all three axes at `0.17.2`; the IR earns the move.** The
+Release `0.17.2` aligns all three axes at `0.17.2`, and the IR earns the move. The
 toolchain adds optional owner metadata to passthrough `kind: "plugin"` records.
 The resolved plugin package id is emitted as `plugin`, alongside the authored
 `tag`, so hosts can dispatch extension records by `(plugin, tag)`. Declarative
@@ -351,8 +350,8 @@ does not move because active plugin ids and versions already identify the owner
 set.
 
 **`0.18.0` aligns all three axes at `0.18.0`; the language earns the move.**
-`<when is="…">` gains inclusive numeric range literals — `N..M`, `N..`, `..M`,
-signed decimal bounds, freely mixed with other literals in one alternation — and
+`<when is="…">` gains inclusive numeric range literals (`N..M`, `N..`, `..M`,
+signed decimal bounds, freely mixed with other literals in one alternation) and
 a subject declared `number` becomes a coverage-checkable domain: interval union
 over the reals, so `E-NONEXHAUSTIVE` names the first uncovered gap and
 `E-ARM-DEAD` / `W-OVERLAP-ARMS` / `W-OTHERWISE-DEAD` become interval-aware.
@@ -369,11 +368,11 @@ the schema file renames per release line (`lute-ir-0.17.schema.json` →
 `lute-ir-0.18.schema.json`); only `$id`
 and title are restamped. Engines gate on MAJOR, so nothing widens.
 `capabilityVersion` does not move; the tree-sitter `when_literal` token widens
-to lex every range shape — a grammar regeneration, not a capability restamp.
+to lex every range shape: a grammar regeneration, not a capability restamp.
 
 **`0.19.0` aligns all three axes at `0.19.0`; the language and the IR both earn the move.**
 The language gains a third document kind, `kind: lore`, whose top level is a
-set of `<entry>` declarations — content the engine looks up (an item
+set of `<entry>` declarations: content the engine looks up (an item
 description, a found note, an inscription, a codex page, a bark) rather than
 plays in sequence. Entry bodies admit content lines, `<match>`, `::set`,
 `::assert`, and `::retract`; knowledge is revealed with the ordinary
@@ -397,7 +396,7 @@ version strings. The schema file renames per release line
 MAJOR, so nothing widens: a scene/quest consumer is unaffected, and one without
 lore support rejects `kind: "lore"` as it rejects any unknown artifact kind.
 `capabilityVersion` does not move (no core vocabulary is added); the
-tree-sitter grammar gains a top-level `entry` production — a regeneration, not
+tree-sitter grammar gains a top-level `entry` production: a regeneration, not
 a capability restamp.
 
 **`0.20.0` aligns all three axes at `0.20.0`; the language earns the move.**
@@ -408,15 +407,15 @@ any seed, live assert, rule, or reserved relation can produce) and a
 path-sensitive *must* set (the monotone facts true on every route to the slot,
 within a document and across the `after:` graph). The verdict feeds the
 existing decision procedure, so a dead relational guard reports through the
-code its slot already owns — `E-ARM-DEAD`, `E-OBJECTIVE-UNSATISFIABLE`,
-`E-QUEST-UNREACHABLE`, `W-OBJECTIVE-HIDDEN` — plus the new
+code its slot already owns (`E-ARM-DEAD`, `E-OBJECTIVE-UNSATISFIABLE`,
+`E-QUEST-UNREACHABLE`, `W-OBJECTIVE-HIDDEN`) plus the new
 `E-ENTRY-UNREACHABLE` for a lore entry `when` that can never hold; a guaranteed
 query inside a guard is the new `W-FACT-GUARANTEED`. `W-UNPROVEN-RELATIONAL`
 is removed, and naming it in `--deny` is a usage error, the `W-INJECT-CONFLICT`
 (`0.10.0`) precedent
 ([`proposals/scenario-dsl/0.20.0.md`](proposals/scenario-dsl/0.20.0.md)).
-No grammar changes. The IR carries no shape change — the analysis is static
-semantics only — so every document compiles byte-identically apart from the
+No grammar changes. The IR carries no shape change (the analysis is static
+semantics only) so every document compiles byte-identically apart from the
 version strings; the IR restamps per the alignment rule, and the schema file
 renames per release line (`lute-ir-0.19.schema.json` →
 `lute-ir-0.20.schema.json`); only `$id`
@@ -424,16 +423,16 @@ and title are restamped. Engines gate on MAJOR, so nothing widens.
 `capabilityVersion` does not move, and the tree-sitter grammar is unchanged.
 
 **`0.21.0` aligns all three axes at `0.21.0`; the language and the IR both
-earn the move.** A project names **occasions** — engine moments at which a
-story beat may be chosen (a hub visit, entering a room, talking to an NPC) —
+earn the move.** A project names **occasions**, engine moments at which a
+story beat may be chosen (a hub visit, entering a room, talking to an NPC),
 and a scene or lore entry becomes a **beat** by answering one: scene
 frontmatter `on:` / `target:` / `when:` / `priority:` / `once:`, entry
 attributes `on=` / `priority=` beside the existing `when` / `target`. A plugin
 manifest may export `occasions:` (`select: first | all`, `target: true`); once
 any resolved plugin declares them, occasion names are checked. New codes:
 `E-BEAT-ATTR`, `E-OCCASION-UNKNOWN`, `E-BEAT-UNREACHABLE`, and the
-`check-project` warning `W-BEAT-SHADOWED`. `schedule.yaml` — the `0.11.0`
-clock / lane / placement layer — is removed with every `E-SCHED-*` /
+`check-project` warning `W-BEAT-SHADOWED`. `schedule.yaml` (the `0.11.0`
+clock / lane / placement layer) is removed with every `E-SCHED-*` /
 `W-SCHED-*` code, and `lute play` is rebuilt on raised occasions, driving
 quest lifecycles. Quests meet scenes and occasions: `visited('<scene id>')`
 becomes legal in every condition slot, `<objective on="<occasion>">` judges an
@@ -459,7 +458,7 @@ record as any unknown kind.
 toolchain earns it, and the language and IR each carry a small, compatible
 move.** The release closes a class of silent wrong answers: checks that
 accepted a defect and then shipped the wrong thing now report it. The
-language adds no syntax, but its static semantics tighten —
+language adds no syntax, but its static semantics tighten:
 `quest.<id>.state` reads as an always-assigned lifecycle enum (new warning
 `W-QUEST-STATE-ISSET`); a def body passes the CEL profile gate; a def in a
 directive attribute folds to its literal or is the new `E-ATTR-DEF-DYNAMIC`;
@@ -482,7 +481,7 @@ engine can render `{{@def}}` without a defs table. The field is optional in
 the schema, so `0.21.0` artifacts stay valid, and
 `schemas/lute-ir-0.21.schema.json`
 keeps its name and `$id` (the `0.17.1` / `0.17.2` precedent for a patch on
-one line). Some artifacts change content without changing shape — a
+one line). Some artifacts change content without changing shape: a
 `<when is="unset">` arm compiles to `== "unset"`, a `\"` in an attribute value
 is stored as `"`, a constant def in an attribute is written as its literal.
 Engines gate on MAJOR, so nothing widens. `capabilityVersion` does not move,
@@ -498,14 +497,14 @@ varies decisions per step, fires world events, and asserts with `expect:`;
 `lute test` runs every play that carries an `expect:`; and `lute trace`,
 `lute test` and `lute play` apply the project's seed facts and Datalog rules
 by default (`derive: false` / `--no-derive` restores the `0.21` answer). The
-language gains run boundaries — `<quest tier="run">`, entry-beat
-`once="run" | "user"`, and the reserved user-tier `entry.<id>.everRead` — a
+language gains run boundaries (`<quest tier="run">`, entry-beat
+`once="run" | "user"`, and the reserved user-tier `entry.<id>.everRead`), a
 `state:` declaration's `owner: engine` (new `E-ENGINE-OWNED-WRITE`), occasion
 target domains (`target: { prefix, entity }`, checked through `E-BEAT-ATTR`),
 path-sensitive `W-STAGE-ABSENT`, and the new warnings `W-QUEST-HANDLER-DEAD`,
 `W-BEAT-PRIORITY-TIE`, and `W-BEAT-ONCE-RUN-USER`. The IR change is additive
-in shape — `QuestCmd.tier` (omitted for the default `user`) and
-`EntryCmd.once`, also on the `ProjectIndex.beats` entry rows — and the schema
+in shape, `QuestCmd.tier` (omitted for the default `user`) and
+`EntryCmd.once`, also on the `ProjectIndex.beats` entry rows, and the schema
 file renames per release line (`lute-ir-0.21.schema.json` →
 `lute-ir-0.22.schema.json`, since renamed), gaining
 `cmdQuest.tier` and `entryCmd.once`. **Two identity changes alter compiled
@@ -516,7 +515,7 @@ the host's 1-based `::use` ordinal of that component. A project that
 recorded audio against the old keys pins `identity: { voiceKey:
 "{speaker}-{code}" }`; one that already pinned the prefixed template is
 unchanged; localization and voice manifests of documents that `::use`
-components must be re-exported. No `lute fix` migration applies — the pin is
+components must be re-exported. No `lute fix` migration applies: the pin is
 the migration. The quest `tier` default (`user`) keeps every existing quest's
 persistence. Engines gate on MAJOR, so nothing widens. `capabilityVersion`
 moves only for a project whose occasions declare a target domain (`target:
@@ -539,7 +538,7 @@ credit a state path (new `W-REWARD-DOUBLE-CREDIT`), and `check-project
 --wip`. The condition decider now reasons per path across conjunctions and
 disjunctions, so contradictions that used to pass are reported
 (`E-BEAT-UNREACHABLE`, `E-ENTRY-UNREACHABLE`, `E-ARM-DEAD`,
-`E-OBJECTIVE-UNSATISFIABLE`) — the one way a 0.22-clean project can redden.
+`E-OBJECTIVE-UNSATISFIABLE`): the one way a 0.22-clean project can redden.
 The IR change is additive: a new `beat` command heads each bundle beat's
 addressing unit in a lore artifact, and `BeatIr.also`, `ObjectiveEntry.by` /
 `target`, `HubCmd.prompt`, `RewardEntry.credits`, and the index beat row's
@@ -578,7 +577,7 @@ not move, so
 keeps its name and `$id` (the `0.21.1` precedent). One content change: an
 untagged component line takes the code `lute tag` would write before a
 param-scoped `<match>` folds, so a line in a non-first arm gets a new
-`lineId` / `voiceKey` once — the one `lute tag` persists. Engines gate on
+`lineId` / `voiceKey` once; the one `lute tag` persists. Engines gate on
 MAJOR, so nothing widens, and the tree-sitter grammar is unchanged.
 
 **`0.24.0` aligns all three axes at `0.24.0`; the language and the IR both
@@ -601,9 +600,9 @@ sub-kinds and entity-indexed `per:` state; a cast entry may declare
 guarded `::set{… when}`, `{{x:ordinal}}`, enum display labels, `_` in rule
 bodies and `countDistinct` join the core. A plugin call's result is answered
 by `bridges:` in play, test and trace, no longer by a `scene.*` seed. Guards
-now narrow consistently — a beat's `when:` holds throughout its body, so an
+now narrow consistently (a beat's `when:` holds throughout its body, so an
 arm it rules out is `E-ARM-DEAD` and exhaustiveness reads the same narrowed
-domain — the way a 0.23-clean project can redden. The IR change is additive:
+domain) the way a 0.23-clean project can redden. The IR change is additive:
 an optional `clock` on the artifact and project index, beat and entry `once`
 `day` / `slot`, `ObjectiveEntry.until`, `QuestCmd.activate` / `complete`,
 `OnCmd.target`, `AcceptCmd.applies`, placeholder `format`,
@@ -619,7 +618,7 @@ the tree-sitter grammar is unchanged.
 earn the move, the IR additively.** The items the 0.24.0 pre-release review
 left open, each closing a workaround a round-3 author still carried
 ([`proposals/scenario-dsl/0.25.0.md`](proposals/scenario-dsl/0.25.0.md)). A
-relation may declare `excludes:` — the relations it never holds together with
+relation may declare `excludes:`: the relations it never holds together with
 on the same arguments: `check-project` reads a guard that needs both as dead
 and a negation as following, an `::assert` that provably breaks one is the new
 `E-FACT-EXCLUSIVE`, a rule that derives one from the other is the new
@@ -765,7 +764,7 @@ self-closing template use (`<beat use="trainer" id="r3"/>`) and treats
 
 **`0.28.0` aligns all three axes at `0.28.0`; the language and the IR both
 earn the move.** One rule per slot, one name per idea: what the sixth dogfood
-round asked for — a whole-language review of eleven games plus four new
+round asked for; a whole-language review of eleven games plus four new
 personas ([`proposals/scenario-dsl/0.28.0.md`](proposals/scenario-dsl/0.28.0.md)).
 Every accepting place checks the same way: every condition slot (`when`,
 `after`, `rearm`, `spentBy`, a season's `live`, `raisedWhen`, `terminal`, a
@@ -785,7 +784,7 @@ are `follows=` / `outcome=` / `visibleWhen=`, a test's `expect.offered` is
 `expect.options` and its `accept:` is `accepts:`, play and test
 `expect.exit` is `expect.end`, `::camera{move-x move-y}` is `moveX` /
 `moveY`, plugin exports are `rewardKinds` / `assetKinds` / `stampAttrs`, and
-`lute new --on` is `--occasion`. `spentBy` latches — once its condition has
+`lute new --on` is `--occasion`. `spentBy` latches: once its condition has
 held the beat stays spent for its `once` period, which may now be written
 beside it. `occasion.target` can be written (`::set`, `::assert` /
 `::retract`, directive and component arguments), `select: sequence`
@@ -799,18 +798,18 @@ the read-only `clock.day` / `clock.slot` / `clock.ended`, a clock's
 `:capitalize` and `:cardinalWord` hints, and kind labels winning over cast
 names in text (`W-LABEL-CAST-SHADOWED` retired). New errors `E-BEAT-ID-DUP`,
 `E-DOMAIN-NAME-CLASH`, `E-MATCH-NO-SUBJECT`, `E-PLURAL-FORM` and
-`E-SUBQUEST-REARM`, and new advisories — `W-TEXT-SINGLE-BRACE`,
+`E-SUBQUEST-REARM`, and new advisories (`W-TEXT-SINGLE-BRACE`,
 `W-TEXT-COMMENT-LIKE`, `W-TEXT-BRACKET-LABEL` and `W-TEXT-GLUE` for another
 language's markup, `W-RELATION-TIER-IMPLICIT`, `W-SEASON-UNGATED`,
 `W-BRANCH-ID-SHARED`, `W-QUEST-REARM-CONSTANT`, `W-SPENT-BY-REVERSIBLE`,
 `W-TERMINAL-PERSISTENT`, `W-BEAT-UNRAISED`, `W-DEADLINE-BEFORE-WINDOW`,
 `W-TEMPLATE-OVERRIDE`, `W-TEMPLATE-DOT-PARAM` and `check-project --wip`'s
-`W-WIP` — can appear on a 0.27-clean project; the rest of what moves is
+`W-WIP`) can appear on a 0.27-clean project; the rest of what moves is
 listed under the changelog's Compatibility heading. Diagnostic columns
 count characters, not bytes. The IR renames three quest-layer fields with
-their attributes — `ObjectiveEntry.when` is `visibleWhen`, `RewardEntry.on`
+their attributes (`ObjectiveEntry.when` is `visibleWhen`, `RewardEntry.on`
 is `outcome`, and a quest's `prereqEdges` row carries `follows` instead of
-`after` — and is otherwise additive: optional `outsideRun` on the artifact
+`after`) and is otherwise additive: optional `outsideRun` on the artifact
 and index, `HubCmd.return`, `clock.raiseAtStart`, `labelForms` on
 `entities[]` and `state[]` entries, `authored` on a seam condition, the
 placeholder formats `cardinalWord`, `capitalize`, `start` and `indefinite`
@@ -821,7 +820,7 @@ its period (`run` unless written), not `none`. The schema file renames per
 release line (`lute-ir-0.27.schema.json` →
 `lute-ir-0.28.schema.json`, since renamed).
 Artifacts that use none of it compile byte-identically apart from the version
-strings. `lute.core` moves — `::camera` takes `moveX` / `moveY` — so
+strings. `lute.core` moves (`::camera` takes `moveX` / `moveY`) so
 `capabilityVersion` moves with it. Engines gate on MAJOR, so nothing widens;
 an engine reading the renamed fields reads them under their new names. The
 tree-sitter grammar admits a hub's `<return>` block and treats
@@ -846,10 +845,10 @@ and the tree-sitter grammar is unchanged.
 **`0.29.0` aligns all three axes at `0.29.0`; the language and the IR both
 earn the move.** One identifier rule, intent you can state, games as
 examples ([`proposals/scenario-dsl/0.29.0.md`](proposals/scenario-dsl/0.29.0.md)).
-Every name an author writes — scene, beat, entry, quest, objective, branch,
+Every name an author writes: scene, beat, entry, quest, objective, branch,
 hub, choice and mark ids, document id segments, `share` keys, seasons,
 relations, defs and def params, enum and entity kinds and members, component
-params, and the occasions, events, enums and defs a plugin declares — is one
+params, and the occasions, events, enums and defs a plugin declares: is one
 identifier: a letter, then letters, digits or `_`, a dotted id joining them
 with `.`. A `-` or any other character is an error at the name under that
 slot's existing code (`E-META-ID`, `E-BEAT-ATTR`, `E-ENTRY-ATTR`,
@@ -860,7 +859,7 @@ the intent, and there is still no generic suppression: `terminal:` gains the
 long form `{ when: "<condition>", persists: true }` for an ending that
 outlives runs on purpose, which silences `W-TERMINAL-PERSISTENT` and makes
 `lute play` say the game is over for good (`persists: true` over run state
-only is `E-META-VALUE`). `W-CHAPTER-STALL` stays specific to `chapters:` — a
+only is `E-META-VALUE`). `W-CHAPTER-STALL` stays specific to `chapters:`: a
 hand-written `after:` never warns. `lute check-project` prints causes first
 (`lute.project.yaml`, plugins, schemas, documents in path order, then the
 project-wide rows), and `lute new scene --occasion O` always writes `on: O`.
@@ -896,18 +895,18 @@ and the tree-sitter grammar is unchanged.
 **`0.30.0` aligns all three axes at `0.30.0`; the language and the IR both
 earn the move.** Names as written, paths like JavaScript
 ([`proposals/scenario-dsl/0.30.0.md`](proposals/scenario-dsl/0.30.0.md)).
-Every name a condition reaches by path, index or fact argument — scene, beat,
+Every name a condition reaches by path, index or fact argument (scene, beat,
 entry, quest, objective, branch, hub, choice and mark ids, document id
 segments, `share` keys, seasons, relations, enum and entity kinds and
-members, the occasions and events a plugin declares, targets and categories —
+members, the occasions and events a plugin declares, targets and categories)
 is one or more letters, digits, `_` or `-`, not starting with `-`, a dotted id
-joining names with `.`. A name read bare as `@name` — a def, a def's param, a
-component or template param — stays an identifier. `0.29.1`'s split between
+joining names with `.`. A name read bare as `@name` (a def, a def's param, a
+component or template param) stays an identifier. `0.29.1`'s split between
 Lute-declared names and engine-owned ids is gone. A name that is an
 identifier may be written bare in a condition; any name may be written as a
 quoted index or a quoted fact argument (`quest["zero-coke-001"].state`,
 `run.visits['lab-b2']`, `holds('at', ["lab-b2"])`), the two spellings being one
-name — in a guard, a `::set` / `::assert` / `::retract` target, a `{{…}}`,
+name: in a guard, a `::set` / `::assert` / `::retract` target, a `{{…}}`,
 a Datalog rule, and play / test / trace inputs. A non-identifier name after a
 `.` is one `E-PATH-IDENT` naming the bracket spelling. Nothing `0.29.1`
 accepted is refused. The IR adds no field: path fields carry the canonical
@@ -978,7 +977,7 @@ The language is **draft** (see below), so while it is pre-1.0:
 - Breaking grammar or semantic changes **may** land in a minor language version
   (e.g. `0.5.x` → `0.6.0`); we do not promise grammar stability before `1.0`.
 - Every breaking change ships a **migration path** via `lute fix` wherever the
-  rewrite is mechanical (`lute fix` migrates a document in place — see its
+  rewrite is mechanical (`lute fix` migrates a document in place: see its
   entry in `lute --help`). A change that cannot be migrated mechanically is
   called out in the spec delta and the changelog.
 - The checker emits `W-LUTE-VERSION-STALE` when a document's `luteVersion:`
@@ -992,7 +991,7 @@ about implementation maturity:
 - **Grammar may break.** New minor language versions may change or remove
   syntax, subject to the migration policy above.
 - **The compiler is real and tested.** The checker, compiler, provider/plugin
-  resolver, LSP, and CLI are implemented Rust crates with test suites — not a
+  resolver, LSP, and CLI are implemented Rust crates with test suites, not a
   prototype or a stub.
 - **Production stability is not yet guaranteed.** Because the grammar and
   artifact schema may still move before `1.0`, we do not yet promise a stable
@@ -1061,7 +1060,7 @@ timed branches need a `default` paired with every `timeout`. See
 [`0.40.0` proposal](proposals/scenario-dsl/0.40.0.md).
 
 **`0.41.0` aligns every visible axis at `0.41.0`; language, IR, Event,
-the bindings file and the npm packages all earn the release** — the dogfood
+the bindings file and the npm packages all earn the release**: the dogfood
 fixes from moving a game onto `@lute-lang/runtime` and `@lute-lang/player`.
 The language reports `type: number` as `E-TYPE-NUMBER`, stops cascading from
 an invalid declaration, admits `host: true` defs and narrows
@@ -1089,9 +1088,8 @@ bridge-result write (`E-BRIDGE-NO-RESULT-WRITE`), and names `host: true` in
 and shows beat-declared clock movement. Artifacts, events and snapshots carry
 `irVersion` / `eventVersion` / `snapshotVersion` `0.41.1` with no field or
 meaning change. Following the patch precedent the schema files keep their
-`0.41` names and their bodies are byte-identical —
-`schemas/lute-ir-0.41.schema.json`, the Event, snapshot and player-bindings
-schemas, and the TypeScript generated from them — so no contract generator
+`0.41` names and their bodies are byte-identical (`schemas/lute-ir-0.41.schema.json`, the Event, snapshot and player-bindings
+schemas, and the TypeScript generated from them) so no contract generator
 runs and `bindingsVersion` stays `"0.41"`. Engines and hosts gated on the
 `0.41` line need no change. See the
 [`0.41.1` proposal](proposals/scenario-dsl/0.41.1.md).
@@ -1121,9 +1119,9 @@ Consumers gated on `0.42` need no change. See the
 [`0.42.1` proposal](proposals/scenario-dsl/0.42.1.md).
 
 **`0.43.0` aligns every visible axis at `0.43.0`; the toolchain earns it.**
-The CLI gains its agent-facing contract — one envelope for every `--json`
+The CLI gains its agent-facing contract (one envelope for every `--json`
 report, a JSON error envelope with the codes `E-CLI-USAGE`, `E-CLI-IO` and
-`E-CLI-INPUT`, the `lute schema` command, and local, opt-out telemetry — and
+`E-CLI-INPUT`, the `lute schema` command, and local, opt-out telemetry) and
 replaces `serde_yaml` with `yaml_serde`. Language, IR, Event, snapshot and
 bindings are stamp-only: no grammar, checker, artifact, event, snapshot or
 bindings field changes, but as a minor release the schema files move to the
@@ -1146,8 +1144,8 @@ profiles read `"0.44"`. Engines and hosts gated on `0.43` must widen their
 gates to `0.44`. See the [`0.44.0` proposal](proposals/scenario-dsl/0.44.0.md).
 
 **`0.45.0` aligns every visible axis at `0.45.0`; the language earns it.**
-Implicit staging — the hides, anchors, preloads and pose resets the toolchain
-injects, and the stage diagnostics — now keys on the staging record a
+Implicit staging (the hides, anchors, preloads and pose resets the toolchain
+injects, and the stage diagnostics) now keys on the staging record a
 directive lowers to, so plugin directives lowered to `bg` or `actor` behave
 like `::bg` and `::actor`; documents that use only core directives compile
 byte-identically. An `actor` lowering must bind `character` to a required
@@ -1364,7 +1362,7 @@ are not its source's is `E-L10N-MARKERS` and is not merged. `pair` lints take
 input layer once (per command, or per root across requests); `lute lint`
 reads only its operands; `lute fix` keeps plugin stamps, names the rules it
 applied and the sites it kept (report `0.53.0.fix`) and, as before, applies
-every migration of every older release — see
+every migration of every older release: see
 [What `lute fix` runs](https://lute-lang.vercel.app/tooling/cli/#what-lute-fix-runs).
 Every other report id and every `capabilitySnapshot` is unchanged, and the
 IR, Event and snapshot shapes are unchanged; the schema files move to the

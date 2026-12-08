@@ -1,1 +1,1 @@
-export { ConfirmScreen } from "./common.js"
+export { ConfirmScreen } from "./common.js";

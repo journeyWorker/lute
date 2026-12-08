@@ -1,1 +1,1 @@
-export { FocusManager, type Focusable } from "./base.js"
+export { FocusManager, type Focusable } from "./base.js";

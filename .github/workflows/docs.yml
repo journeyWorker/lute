@@ -22,12 +22,16 @@ on:
   pull_request:
     paths:
       - "packages/website/**"
+      - "README.md"
+      - "conformance/README.md"
+      - "editors/README.md"
       - "docs/**"
       - "schemas/**"
       - "crates/lute-check/src/lib.rs"
       - "crates/lute-compile/src/lib.rs"
       - "scripts/check-docs-consistency.py"
       - "scripts/check-doc-snippets.py"
+      - "scripts/render-docs-tables.py"
       - ".github/workflows/docs.yml"
 
 # One in-flight run per ref; a new push cancels the previous run.
@@ -56,6 +60,8 @@ jobs:
       # canonical domain leaks in. Dependency-free (stdlib python3).
       - name: Check docs consistency
         run: python3 scripts/check-docs-consistency.py
+      - name: Check generated docs tables
+        run: python3 scripts/render-docs-tables.py --check
 
   examples:
     name: Check example projects and doc snippets

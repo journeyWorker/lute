@@ -1,0 +1,54 @@
+{
+  "schema": "agent-packs-lock/1",
+  "writer": "forca 0.151.3",
+  "declaration": "sha256:c3034f9514bdc1fe291e4e1ad4ba58490811cba12ae0e59ef93d60ba105183bd",
+  "harnesses": [],
+  "packs": {
+    "docs": {
+      "version": "2.0.0",
+      "artifact": "@kantoregion/pack-docs@2.0.0",
+      "integrity": "sha512-cDlfnkOOLtcUTVUEuCNPIO6+v5cFrfJVt+FS1XZ+u1r60ro+lYeERQ9p4ACLplM5v3d86SPeLaDtzCODvnU6Hw==",
+      "source": {
+        "repo": "KantoRegion/agent-catalog",
+        "commit": "c387e388b37bfa575acff08ab5d18641d91ce3ac"
+      },
+      "content": "22af405eaf1c5e0abfe78c660f0cfbc41997df9b3199d7a59525a03445d6ebc2",
+      "skill": "document-standard"
+    },
+    "writing": {
+      "version": "1.1.3",
+      "artifact": "@kantoregion/pack-writing@1.1.3",
+      "integrity": "sha512-T8vgGom+3KmSwCBRWCUTxpjDnbqY132UM53gVQ+nEw02ohzzEYKNpH3nEyPDNn8cSfLxPomb3t0jdrnAh7HhcQ==",
+      "source": {
+        "repo": "KantoRegion/agent-catalog",
+        "commit": "cc5ccce06a16cbc801f005f0b5036b810f8de1f6"
+      },
+      "content": "224d3cf1f72b1f053aea56c9a9ba46b3a8d6cd322b4f311af218e928fe512454",
+      "skill": "writing-standard"
+    }
+  },
+  "files": {},
+  "entries": {},
+  "retained": {
+    ".omp/agents/technical-writer.md": {
+      "pack": "writing",
+      "sha256": "d93ccdfe051b8f1e715cf5f77075e6fcb717a7175ea7bcf23fe2588e134c5622"
+    },
+    ".omp/agents/writing-critic.md": {
+      "pack": "writing",
+      "sha256": "bcad25434afe102fe1ee38d500b67c6e91bcca031dde8e487e73e8a1df5d2bb0"
+    },
+    ".omp/agents/writing-reviewer.md": {
+      "pack": "writing",
+      "sha256": "a00eb1c4f8bb397a6d44fe968c6c49e46eb855472b2a1b2dacc7cfb4fb651dd8"
+    },
+    ".omp/skills/document-standard/SKILL.md": {
+      "pack": "docs",
+      "sha256": "1fbc8e3df4b104578c839cb1dcd79206f78d328776d254f34f226765b54d2dfe"
+    },
+    ".omp/skills/writing-standard/SKILL.md": {
+      "pack": "writing",
+      "sha256": "bbc037dd4ae56f7ea064b0ca624f65e6c2f1cc65cb2bd60dd82691a346e78a10"
+    }
+  }
+}

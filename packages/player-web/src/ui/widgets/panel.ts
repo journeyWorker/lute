@@ -1,1 +1,1 @@
-export { Panel } from "./list.js"
+export { Panel } from "./list.js";

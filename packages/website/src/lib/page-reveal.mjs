@@ -32,7 +32,7 @@ function pageMotion() {
   var fadeIn = function () {
     return root.animate([{ opacity: 0 }, { opacity: 1 }], {
       duration: ms("--motion-enter", 240),
-      easing: token("--motion-ease-out", "ease-out")
+      easing: token("--motion-ease-out", "ease-out"),
     });
   };
 
@@ -52,7 +52,9 @@ function pageMotion() {
   // The tokens are not loaded while <head> is still being read, so the fade
   // starts on the fallback duration and is corrected once styles are in.
   var arriving;
-  var visible = function () { root.style.opacity = ""; };
+  var visible = function () {
+    root.style.opacity = "";
+  };
   try {
     root.style.opacity = "0";
     arriving = fadeIn();
@@ -63,7 +65,7 @@ function pageMotion() {
       if (arriving.playState === "running") {
         arriving.effect.updateTiming({
           duration: ms("--motion-enter", 240),
-          easing: token("--motion-ease-out", "ease-out")
+          easing: token("--motion-ease-out", "ease-out"),
         });
       }
     });
@@ -76,7 +78,9 @@ function pageMotion() {
     if (!event.persisted) return;
     leaving = false;
     visible();
-    root.getAnimations().forEach(function (animation) { animation.cancel(); });
+    root.getAnimations().forEach(function (animation) {
+      animation.cancel();
+    });
   });
 
   // Departure: a plain left click on a same-origin link to another page.
@@ -89,20 +93,34 @@ function pageMotion() {
     if (link.target !== "" && link.target !== "_self") return;
     if (link.hasAttribute("download")) return;
     var url = new URL(link.href, location.href);
-    if (url.origin !== location.origin || (url.protocol !== "http:" && url.protocol !== "https:")) return;
+    if (url.origin !== location.origin || (url.protocol !== "http:" && url.protocol !== "https:"))
+      return;
     if (url.pathname === location.pathname && url.search === location.search) return;
     event.preventDefault();
-    leave(function () { location.assign(url.href); });
+    leave(function () {
+      location.assign(url.href);
+    });
   });
 
   // The language select navigates by assigning the path (Starlight); do the
   // same after the exit, ahead of Starlight's own handler.
-  document.addEventListener("change", function (event) {
-    var select = event.target;
-    if (leaving || !(select instanceof HTMLSelectElement) || select.closest("starlight-lang-select") === null) return;
-    event.stopImmediatePropagation();
-    leave(function () { location.pathname = select.value; });
-  }, true);
+  document.addEventListener(
+    "change",
+    function (event) {
+      var select = event.target;
+      if (
+        leaving ||
+        !(select instanceof HTMLSelectElement) ||
+        select.closest("starlight-lang-select") === null
+      )
+        return;
+      event.stopImmediatePropagation();
+      leave(function () {
+        location.pathname = select.value;
+      });
+    },
+    true,
+  );
 
   function leave(go) {
     leaving = true;
@@ -110,7 +128,7 @@ function pageMotion() {
     var exit = root.animate([{ opacity: 1 }, { opacity: 0 }], {
       duration: duration,
       easing: token("--motion-ease-in", "ease-in"),
-      fill: "forwards"
+      fill: "forwards",
     });
     // Never wait longer than the exit itself.
     var done = false;
@@ -129,4 +147,4 @@ function pageMotion() {
   }
 }
 
-export const pageReveal = `(${pageMotion.toString()})()`
+export const pageReveal = `(${pageMotion.toString()})()`;

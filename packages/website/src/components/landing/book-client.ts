@@ -26,7 +26,9 @@ export function mountBook(book: HTMLElement): void {
   const sheetSection = book.querySelector<HTMLElement>("[data-sheet-section]");
   const seal = book.querySelector<HTMLElement>(".gb-sheet [data-seal]");
   const note = book.querySelector<HTMLElement>(".gb-sheet [data-note]");
-  const firstSeal = seal ? [...seal.querySelectorAll<HTMLElement>("[data-seal-line]")].map((l) => l.textContent ?? "") : [];
+  const firstSeal = seal
+    ? [...seal.querySelectorAll<HTMLElement>("[data-seal-line]")].map((l) => l.textContent ?? "")
+    : [];
   const firstNote = note ? [...note.children].map((l) => l.textContent ?? "") : [];
 
   // --- the sheet follows the section in view -------------------------------
@@ -41,13 +43,20 @@ export function mountBook(book: HTMLElement): void {
       if (String(i + 1) === n) a.setAttribute("aria-current", "location");
       else a.removeAttribute("aria-current");
     });
-    const sealLines: string[] = section.dataset.proofSeal ? JSON.parse(section.dataset.proofSeal) : firstSeal;
-    const noteLines: string[] = section.dataset.proofNote ? JSON.parse(section.dataset.proofNote) : firstNote;
+    const sealLines: string[] = section.dataset.proofSeal
+      ? JSON.parse(section.dataset.proofSeal)
+      : firstSeal;
+    const noteLines: string[] = section.dataset.proofNote
+      ? JSON.parse(section.dataset.proofNote)
+      : firstNote;
     if (seal) {
       seal.querySelectorAll<HTMLElement>("[data-seal-line]").forEach((line, i) => {
         swapText(line, sealLines[i] ?? "");
       });
-      seal.setAttribute("aria-label", `${seal.dataset.top}: ${sealLines.join(" ")}, ${seal.dataset.bottom}`);
+      seal.setAttribute(
+        "aria-label",
+        `${seal.dataset.top}: ${sealLines.join(" ")}, ${seal.dataset.bottom}`,
+      );
       restamp(seal);
     }
     if (note) {
@@ -64,7 +73,11 @@ export function mountBook(book: HTMLElement): void {
     if ((pending?.text ?? el.textContent) === text) return;
     pending?.animation.cancel();
     const { enter, exit, easeIn, easeOut } = motion();
-    const out = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: exit, easing: easeIn, fill: "forwards" });
+    const out = el.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: exit,
+      easing: easeIn,
+      fill: "forwards",
+    });
     swapping.set(el, { text, animation: out });
     out.finished.then(
       () => {
@@ -89,7 +102,8 @@ export function mountBook(book: HTMLElement): void {
   const follow = () => {
     frame = 0;
     const line = window.innerHeight * 0.45;
-    const inView = sections.filter((s) => s.getBoundingClientRect().top <= line).at(-1) ?? sections[0];
+    const inView =
+      sections.filter((s) => s.getBoundingClientRect().top <= line).at(-1) ?? sections[0];
     if (inView) show(inView);
   };
   window.addEventListener(
@@ -132,7 +146,11 @@ export function mountBook(book: HTMLElement): void {
     const page = book.querySelector<HTMLElement>(".gb-page");
     if (!page) return update();
     const { enter, exit, easeIn, easeOut } = motion();
-    const out = page.animate([{ opacity: 1 }, { opacity: 0 }], { duration: exit, easing: easeIn, fill: "forwards" });
+    const out = page.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: exit,
+      easing: easeIn,
+      fill: "forwards",
+    });
     out.finished.then(() => {
       update();
       out.cancel();
@@ -147,7 +165,10 @@ export function mountBook(book: HTMLElement): void {
       if (!target || !choice) return;
       event.preventDefault();
       turnPage(() => {
-        window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
+        window.scrollTo({
+          top: target.getBoundingClientRect().top + window.scrollY,
+          behavior: "instant",
+        });
         target.focus({ preventScroll: true });
         history.pushState(null, "", link.hash);
         show(target);
@@ -165,7 +186,10 @@ export function mountBook(book: HTMLElement): void {
       if (!target) return;
       event.preventDefault();
       turnPage(() => {
-        window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
+        window.scrollTo({
+          top: target.getBoundingClientRect().top + window.scrollY,
+          behavior: "instant",
+        });
         target.focus({ preventScroll: true });
         history.pushState(null, "", link.hash);
         show(target);

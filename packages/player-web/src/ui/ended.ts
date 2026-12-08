@@ -1,15 +1,15 @@
-import { Effect } from "effect"
-import type { Contract } from "@lute-lang/runtime"
-import type { Bindings, ScreenModel } from "@lute-lang/player"
+import { Effect } from "effect";
+import type { Contract } from "@lute-lang/runtime";
+import type { Bindings, ScreenModel } from "@lute-lang/player";
 
 /** The `ui.ended` binding: the state path read at `ended` and its member screens. */
-export type EndedBinding = NonNullable<NonNullable<Bindings["ui"]>["ended"]>
+export type EndedBinding = NonNullable<NonNullable<Bindings["ui"]>["ended"]>;
 
 export type ResolvedEndedScreen = Extract<ScreenModel, { _tag: "Ended" }> & {
-  readonly title: string
-  readonly text: string
-  readonly background?: string | null
-}
+  readonly title: string;
+  readonly text: string;
+  readonly background?: string | null;
+};
 
 /**
  * Select the bound ended screen (spec 0.47.0 §2.1). `program.view(state)`
@@ -23,16 +23,18 @@ export const resolveEndedScreen = <State, E, R>(
   program: { readonly view: (state: State) => Effect.Effect<Contract.WorldView, E, R> },
   state: State,
   binding: EndedBinding | null | undefined,
-  screen: Extract<ScreenModel, { _tag: "Ended" }>
+  screen: Extract<ScreenModel, { _tag: "Ended" }>,
 ): Effect.Effect<ResolvedEndedScreen | undefined, never, R> => {
-  if (binding == null) return Effect.succeed(undefined)
+  if (binding == null) return Effect.succeed(undefined);
   return program.view(state).pipe(
     Effect.map((view): ResolvedEndedScreen | undefined => {
-      const entry = view.state[binding.by]
-      if (entry?.kind !== "str") return undefined
-      const selected = Object.hasOwn(binding.screens, entry.value) ? binding.screens[entry.value] : undefined
-      return selected === undefined ? undefined : { ...screen, ...selected }
+      const entry = view.state[binding.by];
+      if (entry?.kind !== "str") return undefined;
+      const selected = Object.hasOwn(binding.screens, entry.value)
+        ? binding.screens[entry.value]
+        : undefined;
+      return selected === undefined ? undefined : { ...screen, ...selected };
     }),
-    Effect.catchCause(() => Effect.succeed(undefined))
-  )
-}
+    Effect.catchCause(() => Effect.succeed(undefined)),
+  );
+};

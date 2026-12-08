@@ -12,7 +12,12 @@ document.addEventListener(
   "change",
   (event) => {
     const select = event.target;
-    if (replaying || !(select instanceof HTMLSelectElement) || select.closest("starlight-theme-select") === null) return;
+    if (
+      replaying ||
+      !(select instanceof HTMLSelectElement) ||
+      select.closest("starlight-theme-select") === null
+    )
+      return;
     if (typeof document.startViewTransition !== "function") return;
     event.stopImmediatePropagation();
     const root = document.documentElement;

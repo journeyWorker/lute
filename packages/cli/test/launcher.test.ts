@@ -54,7 +54,7 @@ test("lute replaces the launcher: the binary's parent is the caller, not node", 
 });
 
 test("lute-lsp resolves its own binary and replaces the launcher too", () => {
-  stub("lute", 'echo wrong; exit 9');
+  stub("lute", "echo wrong; exit 9");
   stub("lute-lsp", 'echo "lsp ppid:$PPID"');
   const r = launch("lsp-bin.js");
   expect(r.exitCode).toBe(0);

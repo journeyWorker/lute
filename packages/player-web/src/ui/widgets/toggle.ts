@@ -1,1 +1,1 @@
-export { Toggle } from "./controls.js"
+export { Toggle } from "./controls.js";

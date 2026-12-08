@@ -1,0 +1,15 @@
+{
+  "actor": {
+    "agent_id": "architect",
+    "role": "planner"
+  },
+  "at": "2026-12-08T15:37:04.673435508Z",
+  "domain": "language",
+  "kind": "subject",
+  "owner_role": "implementer",
+  "schema": 1,
+  "status": "proposed",
+  "subject_id": "sealed-cast-names",
+  "summary": "A cast member's name stays masked until its reveal, and the checker flags the name shown earlier",
+  "title": "Sealed cast names"
+}

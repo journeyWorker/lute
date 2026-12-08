@@ -1,1 +1,1 @@
-export { IdleScreen } from "./common.js"
+export { IdleScreen } from "./common.js";

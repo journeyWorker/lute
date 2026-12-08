@@ -1,1 +1,1 @@
-export { TitleScreen } from "./common.js"
+export { TitleScreen } from "./common.js";
