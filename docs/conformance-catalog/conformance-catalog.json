@@ -281,7 +281,7 @@
     {
       "id": "diagnostics-mono-pov",
       "fixture": "`diagnostics/mono-pov`",
-      "diagnostics": "`E-MONO-POV`: a `mono` speaker that is neither the POV nor in `monoSpeakers`"
+      "diagnostics": "`E-MONO-POV` — a `mono` speaker that is neither the POV nor in `monoSpeakers`"
     },
     {
       "id": "diagnostics-mono-no-pov",
@@ -316,7 +316,7 @@
     {
       "id": "diagnostics-reward-dup",
       "fixture": "`diagnostics/reward-dup`",
-      "diagnostics": "`E-REWARD-DUP`: a quest and its objective reuse a reward id"
+      "diagnostics": "`E-REWARD-DUP` — a quest and its objective reuse a reward id"
     }
   ],
   "semanticFixtures": [

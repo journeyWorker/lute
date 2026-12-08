@@ -75,14 +75,14 @@
 | <a id="diag-fixture-diagnostics-removed-scene-tag"></a>`diagnostics/removed-scene-tag` | `E-REMOVED-TAG` — the removed `<scene>` tag |
 | <a id="diag-fixture-diagnostics-removed-project-key"></a>`diagnostics/removed-project-key` | `E-REMOVED-PROJECT-KEY` — project `sequence:` |
 | <a id="diag-fixture-diagnostics-old-surface"></a>`diagnostics/old-surface` | `E-RENAMED-DIRECTIVE` (`::auto`, `::cut`, `::mark`, `::next`), `E-RENAMED-ATTR` (music/video `action`), `E-RENAMED-TAG-ATTR` (choice `label`, match `on`), `E-REMOVED-ATTR` (music `track`, sfx `name`), `E-CG-LAYOUT` (`full`), `E-CAMERA-REMOVED` (`zoom`), `E-CAMERA-EMPTY` |
-| <a id="diag-fixture-diagnostics-mono-pov"></a>`diagnostics/mono-pov` | `E-MONO-POV`: a `mono` speaker that is neither the POV nor in `monoSpeakers` |
+| <a id="diag-fixture-diagnostics-mono-pov"></a>`diagnostics/mono-pov` | `E-MONO-POV` — a `mono` speaker that is neither the POV nor in `monoSpeakers` |
 | <a id="diag-fixture-diagnostics-mono-no-pov"></a>`diagnostics/mono-no-pov` | `E-MONO-NO-POV` — a `mono` line with no resolved POV |
 | <a id="diag-fixture-diagnostics-mono-component-caller"></a>`diagnostics/mono-component-caller` | `E-MONO-POV` judged at the `::use` site with the caller's POV, naming the component line and carrying it as `related` |
 | <a id="diag-fixture-diagnostics-text-modifier"></a>`diagnostics/text-modifier` | `E-TEXT-MODIFIER` — an unterminated span, a non-positive `speed` rate, attrs on a text style |
 | <a id="diag-fixture-diagnostics-text-escape"></a>`diagnostics/text-escape` | `E-TEXT-ESCAPE` — an unknown escape inside a span |
 | <a id="diag-fixture-diagnostics-l10n-modifiers"></a>`diagnostics/l10n-modifiers` | `E-L10N-MODIFIERS` — a translation whose modifier multiset differs from the source |
 | <a id="diag-fixture-diagnostics-dup-voicekey"></a>`diagnostics/dup-voicekey` | `E-DUP-VOICEKEY` across two documents under a `{speaker}-{code}` template; the pair differing only in modifier markup is not a collision |
-| <a id="diag-fixture-diagnostics-reward-dup"></a>`diagnostics/reward-dup` | `E-REWARD-DUP`: a quest and its objective reuse a reward id |
+| <a id="diag-fixture-diagnostics-reward-dup"></a>`diagnostics/reward-dup` | `E-REWARD-DUP` — a quest and its objective reuse a reward id |
 
 ## Semantic fixture inventory
 
