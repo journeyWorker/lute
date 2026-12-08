@@ -1,9 +1,20 @@
 {
   "schema": "agent-packs-lock/1",
   "writer": "forca 0.151.3",
-  "declaration": "sha256:c3034f9514bdc1fe291e4e1ad4ba58490811cba12ae0e59ef93d60ba105183bd",
+  "declaration": "sha256:9a37c0682213a91d33b4688fd26df4862d5107857ce05638f3608761c304f4d3",
   "harnesses": [],
   "packs": {
+    "cli-design": {
+      "version": "1.3.4",
+      "artifact": "@kantoregion/pack-cli-design@1.3.4",
+      "integrity": "sha512-ZRDgCtnyBkJe7JlmO0MTJkCHk2KDm9N8AMbZ9ZjcLmurWiKmF9KiyCtVMRxaKgEvtqKjjhEw9DEbkkLDgb9T1A==",
+      "source": {
+        "repo": "KantoRegion/agent-catalog",
+        "commit": "68464f302e7232f84f4ade9762da036c0b47c773"
+      },
+      "content": "abecc18416bf3fd3eeacf1ac13919f8badbd1fba40675466d1980b002bd5ee81",
+      "skill": "cli-interface-design"
+    },
     "docs": {
       "version": "2.0.0",
       "artifact": "@kantoregion/pack-docs@2.0.0",
@@ -14,6 +25,28 @@
       },
       "content": "22af405eaf1c5e0abfe78c660f0cfbc41997df9b3199d7a59525a03445d6ebc2",
       "skill": "document-standard"
+    },
+    "effect-ts": {
+      "version": "3.0.0",
+      "artifact": "@kantoregion/pack-effect-ts@3.0.0",
+      "integrity": "sha512-X5M+V5qc+DX1l9HSiOenP6MzexUyOUZoeZ3hoJJRfhC7WJOyWki8MwQJ/iFv2G1KQGwbgmdm8yl/2wMyaDW6aQ==",
+      "source": {
+        "repo": "KantoRegion/agent-catalog",
+        "commit": "68464f302e7232f84f4ade9762da036c0b47c773"
+      },
+      "content": "ccda26c9cfc9d948a4f9212437ede75f5f73443e732bdf71c6dcf46156c27cb0",
+      "skill": "effect-dev-guide"
+    },
+    "rust": {
+      "version": "2.0.0",
+      "artifact": "@kantoregion/pack-rust@2.0.0",
+      "integrity": "sha512-Jt9zcV6nlLFlAAQ87bQHgz5cbslTRYK9lNlY9un2OwPH7QcDgqRBew0hxzcE5wZjAwmvS2gtYCvFddhaChyFdA==",
+      "source": {
+        "repo": "KantoRegion/agent-catalog",
+        "commit": "68464f302e7232f84f4ade9762da036c0b47c773"
+      },
+      "content": "a3f61d26c318541c14a0188af293210329f5178563991fba93fea13480ca9c59",
+      "skill": "rust-dev-guide"
     },
     "writing": {
       "version": "1.1.3",
@@ -29,26 +62,5 @@
   },
   "files": {},
   "entries": {},
-  "retained": {
-    ".omp/agents/technical-writer.md": {
-      "pack": "writing",
-      "sha256": "d93ccdfe051b8f1e715cf5f77075e6fcb717a7175ea7bcf23fe2588e134c5622"
-    },
-    ".omp/agents/writing-critic.md": {
-      "pack": "writing",
-      "sha256": "bcad25434afe102fe1ee38d500b67c6e91bcca031dde8e487e73e8a1df5d2bb0"
-    },
-    ".omp/agents/writing-reviewer.md": {
-      "pack": "writing",
-      "sha256": "a00eb1c4f8bb397a6d44fe968c6c49e46eb855472b2a1b2dacc7cfb4fb651dd8"
-    },
-    ".omp/skills/document-standard/SKILL.md": {
-      "pack": "docs",
-      "sha256": "1fbc8e3df4b104578c839cb1dcd79206f78d328776d254f34f226765b54d2dfe"
-    },
-    ".omp/skills/writing-standard/SKILL.md": {
-      "pack": "writing",
-      "sha256": "bbc037dd4ae56f7ea064b0ca624f65e6c2f1cc65cb2bd60dd82691a346e78a10"
-    }
-  }
+  "retained": {}
 }
