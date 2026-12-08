@@ -1,0 +1,18 @@
+{
+  "actor": {
+    "agent_id": "architect",
+    "role": "planner"
+  },
+  "at": "2026-12-08T15:37:05.742155314Z",
+  "change_ids": [
+    "state-writers"
+  ],
+  "domain": "language",
+  "kind": "subject",
+  "owner_role": "implementer",
+  "schema": 1,
+  "status": "proposed",
+  "subject_id": "state-writers",
+  "summary": "Only the units a state declaration lists may write the path (issue 253)",
+  "title": "Declared writers of a state path"
+}

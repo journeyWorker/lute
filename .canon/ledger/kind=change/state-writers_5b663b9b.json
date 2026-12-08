@@ -1,0 +1,15 @@
+{
+  "actor": {
+    "agent_id": "canon-plan-import-canon"
+  },
+  "at": "2026-12-08T15:37:05.742155314Z",
+  "change_id": "state-writers",
+  "kind": "change",
+  "schema": 2,
+  "status": "proposed",
+  "subject_ids": [
+    "state-writers"
+  ],
+  "summary": "Declared writers of a state path",
+  "title": "state-writers"
+}
