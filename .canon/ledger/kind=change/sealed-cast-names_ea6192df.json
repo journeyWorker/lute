@@ -1,0 +1,15 @@
+{
+  "actor": {
+    "agent_id": "canon-plan-import-canon"
+  },
+  "at": "2026-12-08T15:37:06.630622328Z",
+  "change_id": "sealed-cast-names",
+  "kind": "change",
+  "schema": 2,
+  "status": "proposed",
+  "subject_ids": [
+    "sealed-cast-names"
+  ],
+  "summary": "Sealed cast names and W-CAST-SEALED-NAME",
+  "title": "sealed-cast-names"
+}
