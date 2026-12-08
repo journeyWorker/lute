@@ -35,7 +35,7 @@ change.
 See [`docs/versioning.md`](docs/versioning.md) for the full policy and the axes
 table.
 
-## [0.53.2] - 2026-12-06
+## [0.53.2] - 2026-12-08
 
 **Patch on the 0.53 line: checker and `lute impact` / `lute play` fixes, docs
 corrections and motion for the website and web player** (spec
