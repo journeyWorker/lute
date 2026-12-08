@@ -9,6 +9,8 @@ on:
   pull_request:
     paths:
       - "bun.lock"
+      - "package.json"
+      - "packages/*/package.json"
       - "osv-scanner.toml"
       - ".github/workflows/osv.yml"
   push:
