@@ -1,7 +1,7 @@
 # Baseline of advisories in bun.lock that cannot be fixed inside the locked semver ranges.
 # Every remaining ignore is blocked by the Astro/Starlight major upgrade tracked in
-# https://github.com/journeyWorker/lute/issues/292; remove entries as that lands. The scan runs on every PR and weekly
-# (test.yml `schedule:`), so new advisories fail CI.
+# https://github.com/journeyWorker/lute/issues/292; remove entries as that lands. The scan runs on lockfile and
+# ignore-list PRs, on push to main and weekly (osv.yml `schedule:`), so new advisories fail CI.
 # Scope: root bun.lock only; tree-sitter-lute/bun.lock is not scanned.
 
 [[IgnoredVulns]]
