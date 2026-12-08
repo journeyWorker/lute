@@ -1,9 +1,10 @@
 # Lute
 
 Lute is a scenario-authoring language and toolchain for branching game narrative, including
-visual-novel episodes, quests, conditions, and rewards. Authored `.lute` documents compile to
-flat engine command records plus CEL condition strings. The language is **total**, not
-Turing-complete, so authored scripts remain statically checkable and reduce to replayable data.
+visual-novel episodes, quests, and the conditions and rewards that tie them together. Authored
+`.lute` documents compile to flat engine command records plus CEL condition strings. The language
+is **total**, not Turing-complete, so authored scripts remain statically checkable and reduce to
+replayable data.
 
 If you are new to Lute and want to write a scene right away, skip the spec stack and start with
 [**Write your first Lute scene**](docs/getting-started-first-scene.md). That linear tutorial builds
@@ -21,8 +22,8 @@ bunx @lute-lang/lute check scene.lute   # no install
 
 Building from source instead: `cargo install --path crates/lute-cli --path crates/lute-lsp`.
 
-The website (landing page, guides, language reference, CLI, and Player docs in English and
-한국어) lives in [`packages/website`](packages/website) and builds with Astro Starlight for Vercel.
+The website (landing, guides, language reference, CLI, and Player docs in en and
+한국어) lives in [`packages/website`](packages/website) (Astro Starlight, deployed via Vercel).
 The published player libraries are [`@lute-lang/player`](packages/player) and
 [`@lute-lang/player-web`](packages/player-web).
 
@@ -61,28 +62,29 @@ Each document owns one role. Read the entry that matches your task.
 
 | If you are… | Normative spec (source of truth) | Overview / rationale |
 |---|---|---|
-| **writing `.lute` scenarios** | Base [`0.1.0`](docs/proposals/scenario-dsl/0.1.0.md) plus release deltas through [`0.53.2`](docs/proposals/scenario-dsl/0.53.2.md). Names use letters, digits, `_`, or `-` (not starting with `-`); non-identifier names use quoted index notation (`quest["zero-coke-001"].state`) or quoted fact arguments (`holds('at', ["lab-b2"])`), while bare `@name` stays an identifier. See [`docs/versioning.md`](docs/versioning.md) for release history. | Worked examples below; [`architecture.md`](docs/architecture.md) |
-| **writing scenarios, fast** (every construct, CLI, diagnostics, gotchas) | Versioned spec stack above | Website [Cheatsheet](https://lute-lang.vercel.app/reference/cheatsheet/) (every snippet is compile-checked in CI) |
-| **authoring quests** (lifecycle, objectives, subquests, rewards) | [`0.2.0`](docs/proposals/scenario-dsl/0.2.0.md) §6 (quests and objectives), [`0.14.0`](docs/proposals/scenario-dsl/0.14.0.md) (subquests), [`0.16.0`](docs/proposals/scenario-dsl/0.16.0.md) (`<reward/>`), [`0.24.0`](docs/proposals/scenario-dsl/0.24.0.md) §2 (accept, deadlines, `failedBy`), [`0.25.0`](docs/proposals/scenario-dsl/0.25.0.md) §§4–5 (anchors, external accept), [`0.27.0`](docs/proposals/scenario-dsl/0.27.0.md) §5 (`rearm=`, seasons), [`0.28.0`](docs/proposals/scenario-dsl/0.28.0.md) §§5–6 (`follows=`, `outcome=`, `visibleWhen=`) | [`runtime/quest-lifecycle.md`](docs/runtime/quest-lifecycle.md) |
+| **writing `.lute` scenarios** | Base [`0.1.0`](docs/proposals/scenario-dsl/0.1.0.md) plus per-release deltas through the current tip [`0.53.2`](docs/proposals/scenario-dsl/0.53.2.md) (names as written, paths like JavaScript: every name a condition reaches is letters, digits, `_` or `-`, not starting with `-`, and a name that is not an identifier is written in a condition as a quoted index, `quest["zero-coke-001"].state`, or a quoted fact argument, `holds('at', ["lab-b2"])`; only a name read bare as `@name` stays an identifier). [`docs/versioning.md`](docs/versioning.md) lists every release and what each axis earned. | Worked examples below; [`architecture.md`](docs/architecture.md) |
+| **writing scenarios, fast** (one page to keep open: every construct, CLI, diagnostics, gotchas) | Versioned spec stack above | Website [Cheatsheet](https://lute-lang.vercel.app/reference/cheatsheet/) (every snippet is compile-checked in CI) |
+| **authoring quests** (lifecycle, objectives, subquests, rewards) | • [`0.2.0`](docs/proposals/scenario-dsl/0.2.0.md) §6 (quest kind, objectives, lifecycle events)<br>• [`0.14.0`](docs/proposals/scenario-dsl/0.14.0.md) (subquests)<br>• [`0.16.0`](docs/proposals/scenario-dsl/0.16.0.md) (`<reward/>`)<br>• [`0.24.0`](docs/proposals/scenario-dsl/0.24.0.md) §2 (`activate="accept"`, `complete="any"`, `by=` / `until=` deadlines, `failedBy`)<br>• [`0.25.0`](docs/proposals/scenario-dsl/0.25.0.md) §§4–5 (subquest and `start` graph anchors, `accept="external"`)<br>• [`0.27.0`](docs/proposals/scenario-dsl/0.27.0.md) §5 (`rearm=`, `tier="season:<name>"`)<br>• [`0.28.0`](docs/proposals/scenario-dsl/0.28.0.md) §§5–6 (`follows=`, `outcome=`, `visibleWhen=`, `failedBy: subquest`) | [`runtime/quest-lifecycle.md`](docs/runtime/quest-lifecycle.md) |
 | **authoring lore** (item descriptions, found notes, codex pages, barks) | [`0.19.0`](docs/proposals/scenario-dsl/0.19.0.md) (`kind: lore`, `<entry>`, `entry.<id>.read`, document bundles) and [`0.23.0`](docs/proposals/scenario-dsl/0.23.0.md) §4 (`<beat>` bundles) | [`runtime/lore-entries.md`](docs/runtime/lore-entries.md) |
 | **writing a plugin** (directives, state, providers, bridge, `stampAttrs`, `rewardKinds`, `occasions`) | [`proposals/plugin-system/0.0.1.md`](docs/proposals/plugin-system/0.0.1.md) (manifest YAML schemas and resolution), deltas [`0.0.2`](docs/proposals/plugin-system/0.0.2.md)–[`0.0.7`](docs/proposals/plugin-system/0.0.7.md), and [`0.21.0`](docs/proposals/scenario-dsl/0.21.0.md) §2 (`occasions:` export) | [`plugin-system.md`](docs/plugin-system.md) |
 | **building an engine** (consuming the execution IR) | [`docs/runtime/`](docs/runtime) (execution model, semantic negotiation, quest and state lifecycle, timeline, CEL and facts, bridge, lore, beats), [`schemas/lute-ir-0.53.schema.json`](schemas/lute-ir-0.53.schema.json), `lute.engine.yaml` matrices, and [`conformance/`](conformance) fixtures | [`architecture.md`](docs/architecture.md) |
 | **building the compiler / checker / LSP** | Proposals above | [`architecture.md`](docs/architecture.md) (two-tier AST, auto-injection, `check()` core, LSP) |
 | **reasoning about run / user / app state** | [`0.1.0`](docs/proposals/scenario-dsl/0.1.0.md) §9 (scalar tiers), [`0.3.0`](docs/proposals/scenario-dsl/0.3.0.md) (relational facts and Datalog), and [`0.20.0`](docs/proposals/scenario-dsl/0.20.0.md) (`check --project` fact-guard proofs) | [`state-model-design.md`](docs/proposals/scenario-dsl/state-model-design.md) |
 | **authoring characters** (label, costume, `???` reveal, voice) | [`proposals/character-cast/0.0.1.md`](docs/proposals/character-cast/0.0.1.md) (cast contract) | [`character-cast/design.md`](docs/proposals/character-cast/design.md) |
-| **choosing story beats / running `lute play`** | [`0.21.0`](docs/proposals/scenario-dsl/0.21.0.md) (occasions, beats, selection, `lute play`), [`0.22.0`](docs/proposals/scenario-dsl/0.22.0.md) (`engine:`, saves, `expect:`, run boundaries), [`0.23.0`](docs/proposals/scenario-dsl/0.23.0.md) (`beats`/`calendar`, `select: sequence`, `also`), [`0.24.0`](docs/proposals/scenario-dsl/0.24.0.md) (clock, cadence, `judge: before`, bridges), [`0.25.0`](docs/proposals/scenario-dsl/0.25.0.md) (`share`, bundle edges), [`0.26.0`](docs/proposals/scenario-dsl/0.26.0.md) §§5, 7 (kind targets, `eligible:`), [`0.27.0`](docs/proposals/scenario-dsl/0.27.0.md) §§3–6, 8 (gates, `terminal:`, seasons, templates), [`0.28.0`](docs/proposals/scenario-dsl/0.28.0.md) §§2–6 (`chapters:`, `outsideRun:`), and [`0.29.0`](docs/proposals/scenario-dsl/0.29.0.md) §§3–5 (chapter stalls, persistent `terminal:`) | [`runtime/beats-and-occasions.md`](docs/runtime/beats-and-occasions.md); website [Playing a story](https://lute-lang.vercel.app/tooling/play/) |
+| **choosing story beats / running `lute play`** | • [`0.21.0`](docs/proposals/scenario-dsl/0.21.0.md): occasions, scene and entry beats (`on` / `target` / `when` / `priority` / `once`), selection order, and `lute play`'s script and transcript<br>• [`0.22.0`](docs/proposals/scenario-dsl/0.22.0.md): `engine:` steps, save seeds, `expect:` assertions, run boundaries, occasion target domains<br>• [`0.23.0`](docs/proposals/scenario-dsl/0.23.0.md): `lute beats` / `lute calendar` overviews, `select: sequence`, `also`, bundle beats<br>• [`0.24.0`](docs/proposals/scenario-dsl/0.24.0.md): a declared clock, `once: day` / `once: slot`, `advance:` / `include:` steps, `judge: before`, `bridges:` answers<br>• [`0.25.0`](docs/proposals/scenario-dsl/0.25.0.md): `share` keys spent together, bundle `<beat after=…>` edges, bridge answers that omit unread fields<br>• [`0.26.0`](docs/proposals/scenario-dsl/0.26.0.md) §§5, 7: `target="kind:<kind>"` beats, `::next` followed by trace/test, `eligible:` for an ineligible beat, `advance: { to: … }`<br>• [`0.27.0`](docs/proposals/scenario-dsl/0.27.0.md) §§3–6, 8: `for="kind:<kind>"`, occasion `payload:`, `raisedWhen:` gates, `terminal:`, a finite clock, `once: week`, `seasons:`, `rearm=`, `spentBy:`, beat templates, the manifest's `sequence:`<br>• [`0.28.0`](docs/proposals/scenario-dsl/0.28.0.md) §§2–6: the manifest's `chapters:`, a latching `spentBy`, `select: sequence` judged at each turn, `expect.end`, `outsideRun:` occasions<br>• [`0.29.0`](docs/proposals/scenario-dsl/0.29.0.md) §§3–5: `W-CHAPTER-STALL` only for a chain, `lute new scene --occasion` writing `on:`, the `terminal:` long form `{ when, persists: true }` | [`runtime/beats-and-occasions.md`](docs/runtime/beats-and-occasions.md); the website's [Playing a story](https://lute-lang.vercel.app/tooling/play/) |
 | **configuring lints** | [`specs/2026-08-26-lute-lint-system-design.md`](docs/superpowers/specs/2026-08-26-lute-lint-system-design.md) (`lute.lint.yaml`, rule levels, project-local `custom:` rules) | [`docs/linting.md`](docs/linting.md) |
 
 Worked examples:
 
-- [`docs/examples/games/`](docs/examples/games): fourteen complete games (detective mystery,
-  roguelike, dating sim, creature collector, live-service gacha, and more). Each directory has a
-  README explaining what it shows and how to run it, and CI checks every game with
-  `lute check --deny-warnings --project <dir>`.
+- [`docs/examples/games/`](docs/examples/games): fourteen complete games (a detective mystery,
+  a roguelike, an otome dating sim, a creature collector, a live-service gacha, and more). Each
+  directory has a README explaining what it shows of the language and how to run it, and CI checks
+  every game with `lute check --deny-warnings --project <dir>`.
 - [`docs/examples/haven/`](docs/examples/haven): a complete small project with scenes, quests, lore
   entries, a shared world schema, and a component.
-- [`docs/examples/marina-s01ep02.lute`](docs/examples/marina-s01ep02.lute): a linear episode using
-  comments, `::camera`, a multi-track `<timeline>`, and a `<branch>`/`<match>` state callback.
+- [`docs/examples/marina-s01ep02.lute`](docs/examples/marina-s01ep02.lute): a linear episode
+  faithful to a real catalog episode; comments, `::camera`, a multi-track `<timeline>`, and a
+  `<branch>`/`<match>`/state callback.
 - [`docs/examples/quest-grove.lute`](docs/examples/quest-grove.lute): a quest with objectives,
   lifecycle handlers, and declarative rewards on both completion and failure.
 - [`docs/examples/arcia-project/date-minigame.lute`](docs/examples/arcia-project/date-minigame.lute):
@@ -250,8 +252,8 @@ Lute's status splits along three independent axes, held aligned at one visible n
 release (see [`docs/versioning.md`](docs/versioning.md) for the full policy and per-release
 history):
 
-- **Language: implemented at 0.53.2.** The normative surface is the versioned spec stack: the [`0.1.0`](docs/proposals/scenario-dsl/0.1.0.md) base plus every delta through [`0.53.2`](docs/proposals/scenario-dsl/0.53.2.md). Release `0.37.0` cleaned up the surface syntax with `##` sections (`{#id}` identity), renamed directives (`::actor`, `::cg`, `::sequence`, `::jump`, `::label`), domain-valued camera vocabulary (`framing`, `move`, `transition`), inline text modifiers, `{mono}` judged against the scene POV, `<reward id=…>` ids, and lowerCamelCase keys. Run `lute fix` to migrate lossless `0.36` forms; components and templates remain compile-time expansion with no separate engine id.
-- **IR: 0.53.2.** Every command carries `kind`, `family`, and `position` (formerly `addr`), with timing nested under `timing`; the envelope carries `capabilitySnapshot` and a `sections` table, alongside the compiler-derived, sorted `requiredSemantics`. Engines gate the exact major.minor line, compare `requiredSemantics` with the immutable `lute.engine.yaml` matrix, and refuse removed 0.36 fields (`E-IR-REMOVED-FIELD`). See [`docs/versioning.md`](docs/versioning.md) for additive and breaking IR changes between `0.37.0` and `0.53.2` (including nested `stamps` in `0.49.0`, `jump.max` in `0.51.0`, and `jump.leaves` in `0.52.0`).
+- **Language: implemented at 0.53.2.** The normative surface is the versioned spec stack: the [`0.1.0`](docs/proposals/scenario-dsl/0.1.0.md) base plus every delta through [`0.53.2`](docs/proposals/scenario-dsl/0.53.2.md). Release `0.37.0` cleaned up the surface syntax with `##` sections with optional `{#id}` identity, renamed directives (`::actor`, `::cg`, `::sequence`, `::jump`, `::label`), domain-valued camera vocabulary (`framing`, `move`, `transition`), inline text modifiers, `{mono}` judged against the scene's POV, `<reward id=…>` ids, and lowerCamelCase authoring keys. Run `lute fix` to migrate lossless `0.36` forms; components and templates remain compile-time expansion with no separate engine id.
+- **IR: 0.53.2.** Every command carries `kind`, `family`, and `position` (formerly `addr`), with timing nested under `timing`; the envelope carries `capabilitySnapshot` and a `sections` table, alongside the compiler-derived, sorted `requiredSemantics`. Engines gate the exact major.minor line, compare `requiredSemantics` with the immutable `lute.engine.yaml` matrix, and refuse removed 0.36 fields (`E-IR-REMOVED-FIELD`). Artifacts are otherwise unchanged from 0.37.0.
 - **Implementation: shipped.** The checker, compiler, provider/plugin resolver, reference runtime, LSP, and CLI are implemented, tested Rust crates under [`crates/`](crates), with editor clients under [`editors/`](editors) and npm distribution under [`packages/`](packages). Run `lute version` to print all three axes.
 
 The toolchain is MIT-licensed ([`LICENSE`](LICENSE)); releases are tracked in

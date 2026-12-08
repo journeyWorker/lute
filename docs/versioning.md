@@ -162,8 +162,8 @@ ago that a `major.minor` move earns a rename regardless of why it happened.
 **`0.13.0` aligns all three axes at `0.13.0`; the toolchain and the language
 earn it, and the release retires the gate-widening tax the two previous
 paragraphs kept paying.** The toolchain gains the lint layer (`lute lint`,
-`lute.lint.yaml`, plugin `lints` exports:
-[`plugin-system/0.0.5.md`](proposals/plugin-system/0.0.5.md): deliberately
+`lute.lint.yaml`, plugin `lints` exports in
+[`plugin-system/0.0.5.md`](proposals/plugin-system/0.0.5.md), deliberately
 excluded from the capability snapshot, so `capabilityVersion` does not move)
 and `lute tag --force`. The language gains one universal frontmatter key,
 `codesLocked:`
@@ -498,7 +498,7 @@ varies decisions per step, fires world events, and asserts with `expect:`;
 `lute test` and `lute play` apply the project's seed facts and Datalog rules
 by default (`derive: false` / `--no-derive` restores the `0.21` answer). The
 language gains run boundaries (`<quest tier="run">`, entry-beat
-`once="run" | "user"`, and the reserved user-tier `entry.<id>.everRead`) a
+`once="run" | "user"`, and the reserved user-tier `entry.<id>.everRead`), a
 `state:` declaration's `owner: engine` (new `E-ENGINE-OWNED-WRITE`), occasion
 target domains (`target: { prefix, entity }`, checked through `E-BEAT-ATTR`),
 path-sensitive `W-STAGE-ABSENT`, and the new warnings `W-QUEST-HANDLER-DEAD`,

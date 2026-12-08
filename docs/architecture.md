@@ -22,7 +22,7 @@ target is the flat command-record format the engine consumes.
 > specified normatively as a versioned proposal stack — base grammar
 > [`proposals/scenario-dsl/0.1.0.md`](proposals/scenario-dsl/0.1.0.md) plus the per-version
 > deltas through released language tip
-> [`proposals/scenario-dsl/0.53.2.md`](proposals/scenario-dsl/0.53.2.md). The
+> [`proposals/scenario-dsl/0.30.0.md`](proposals/scenario-dsl/0.30.0.md). The
 > checked-continuation tooling contract ships in the `0.17.0` alignment delta.
 > Documents come in three kinds, selected by the `kind:` frontmatter key: `scene`
 > (played episodes, the subject of most of this file), `quest` (goal machines, dsl
@@ -539,7 +539,7 @@ The expensive part (semantic validation) already exists as `validator`; every su
 over one `check()` core, and tree-sitter handles the editor-surface intelligence. That split is
 what makes this LSP cheap relative to a general-purpose one.
 
-First build the daemon, not a Rust-only CLI: three surfaces strengthen the case for a clean core *API*,
+First build the daemon, not Rust: three surfaces strengthen the case for a clean core *API*,
 not immediately for Rust. A warm **daemon / headless JSON service around the TS core** removes the
 cold-start that would otherwise dominate the agent's write→check→rewrite loop, so the daemon, not
 a rewrite, is the first move. Reach for a shared Rust core (`cel-rust`) only when measurements
@@ -942,9 +942,9 @@ raw text intact: the marked re-parse then resolves it as a param marker (R2) or 
 reasoning over `$`) and `Value(Decided)` for the compile-time §6.4 fold, where the subject
 is already a decided literal.
 
-Soundness follows the boundary discipline: a decided constant is provably the
-expression's runtime value on *every* reachable run (R2 by schema closure (the same schema
-is the source of truth for checker and engine) the rest by literal semantics), so `decide()`
+Soundness is exactly the boundary discipline: a decided constant is provably the
+expression's runtime value on *every* reachable run (R2 by schema closure, since the same schema
+is the source of truth for checker and engine, and the rest by literal semantics), so `decide()`
 can never false-positive. Every consumer's soundness argument reduces to "correctly consuming
 `Option<Decided>` — never treating `None` as a value" (spelled out in
 `reachability.rs`'s module doc).
@@ -983,7 +983,7 @@ reasoning outside R1–R5). Consequently a genuinely unreachable *relational* ob
 pass `check` clean, and `lute trace` can be driven to a false "complete" by mocking the exact
 fact that was never achievable: `trace` trusts its mocks and never runs the Datalog
 fixpoint (D1, §4.2). **Neither a check-clean verdict (§5) nor a trace-clean run (§4, no
-unresolved atoms) proves, or disproves: the runtime reachability of a relationally-gated
+unresolved atoms) proves or disproves the runtime reachability of a relationally-gated
 objective** (a trace under different or under-specified mocks can report "incomplete" for a
 reachable objective and "complete" for an unreachable one). `lute trace` only explores the *authored mock scenarios* you supply (a coverage
 aid, never a proof: §4.2); genuinely proving a derived-fact objective reachable requires
@@ -1212,8 +1212,8 @@ Exit codes: `0` complete, `1` refused (check errors or invalid mocks;
 
 D20 (auto-selection honesty, confirmed and ratified in spec §4.4): at a `<branch>`/`<hub>`
 with no `--choose` entry, zero true-eligible choices, and at least one unknown-guarded
-choice, the walk halts incomplete (exit 3) rather than guessing past the unknown eligibility
-; `--choose` remains the documented escape hatch. Confirmed by the hub design decision (hub is
+choice, the walk halts incomplete (exit 3) rather than guessing past the unknown eligibility;
+`--choose` remains the documented escape hatch. Confirmed by the hub design decision (hub is
 an interactive conversation wheel, `0.1 §7.3.2`): trace cannot simulate the player's weave
 under unknown eligibility, so halting honestly is the correct preview behavior.
 
