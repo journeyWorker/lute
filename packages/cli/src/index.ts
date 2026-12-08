@@ -271,8 +271,9 @@ if (!binary) {
 // Returns only when replacing is not possible here (and nothing has run yet).
 function replaceWith(bin: string, args: string[]): void {
   // `execve` is not in @types/node ^20; probe it at runtime.
-  const execve = (process as { execve?: (file: string, args: string[], env: NodeJS.ProcessEnv) => never })
-    .execve;
+  const execve = (
+    process as { execve?: (file: string, args: string[], env: NodeJS.ProcessEnv) => never }
+  ).execve;
   if (process.platform === "win32" || typeof execve !== "function") return;
   // Node 22.15 to 26.0 has execve, but a failed execve(2) aborts the process
   // (SIGABRT) instead of throwing (nodejs/node#62878, fixed in 26.1). Bun

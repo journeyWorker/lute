@@ -1,1 +1,1 @@
-export { Label } from "./list.js"
+export { Label } from "./list.js";

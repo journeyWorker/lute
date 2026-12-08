@@ -13,9 +13,7 @@ import { pageReveal } from "./src/lib/page-reveal.mjs";
 const luteGrammar = {
   ...JSON.parse(
     readFileSync(
-      fileURLToPath(
-        new URL("../../editors/vscode/syntaxes/lute.tmLanguage.json", import.meta.url),
-      ),
+      fileURLToPath(new URL("../../editors/vscode/syntaxes/lute.tmLanguage.json", import.meta.url)),
       "utf8",
     ),
   ),

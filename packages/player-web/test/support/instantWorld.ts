@@ -1,5 +1,5 @@
-import { Effect } from "effect"
-import type { Behaviour, WorldShape } from "../../src/engine/types.js"
+import { Effect } from "effect";
+import type { Behaviour, WorldShape } from "../../src/engine/types.js";
 
 /**
  * A world whose behaviours run to their end the moment they start: motion
@@ -7,16 +7,17 @@ import type { Behaviour, WorldShape } from "../../src/engine/types.js"
  * without stepping frames. The motion itself is covered against a real world.
  */
 export const instantWorld = (): WorldShape => {
-  const running = new Set<Behaviour>()
+  const running = new Set<Behaviour>();
   return {
-    run: (_target, behaviour) => Effect.sync(() => {
-      running.add(behaviour)
-      behaviour.finish()
-      behaviour.dispose()
-      running.delete(behaviour)
-    }),
+    run: (_target, behaviour) =>
+      Effect.sync(() => {
+        running.add(behaviour);
+        behaviour.finish();
+        behaviour.dispose();
+        running.delete(behaviour);
+      }),
     finishAll: () => Effect.void,
     cancel: () => Effect.void,
-    size: Effect.sync(() => running.size)
-  }
-}
+    size: Effect.sync(() => running.size),
+  };
+};

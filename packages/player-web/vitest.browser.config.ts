@@ -1,12 +1,12 @@
-import { resolve } from "node:path"
-import { playwright } from "@vitest/browser-playwright"
-import { defineConfig } from "vitest/config"
+import { resolve } from "node:path";
+import { playwright } from "@vitest/browser-playwright";
+import { defineConfig } from "vitest/config";
 
-const packageRoot = resolve(import.meta.dirname)
-const repositoryRoot = resolve(packageRoot, "../..")
+const packageRoot = resolve(import.meta.dirname);
+const repositoryRoot = resolve(packageRoot, "../..");
 
 /** Real-bundle files: each plays compiled projects through a mounted player. */
-const realSuite = "test/browser/real/**/*.browser.test.ts"
+const realSuite = "test/browser/real/**/*.browser.test.ts";
 
 export default defineConfig({
   root: packageRoot,
@@ -14,11 +14,11 @@ export default defineConfig({
     alias: {
       "@lute-lang/runtime/browser": resolve(packageRoot, "../runtime/src/browser.ts"),
       "@lute-lang/runtime": resolve(packageRoot, "../runtime/src/index.ts"),
-      "@lute-lang/player": resolve(packageRoot, "../player/src/index.ts")
-    }
+      "@lute-lang/player": resolve(packageRoot, "../player/src/index.ts"),
+    },
   },
   server: {
-    fs: { allow: [repositoryRoot] }
+    fs: { allow: [repositoryRoot] },
   },
   test: {
     browser: {
@@ -27,10 +27,14 @@ export default defineConfig({
       provider: playwright({
         launchOptions: {
           headless: true,
-          args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"]
-        }
+          args: [
+            "--use-gl=swiftshader",
+            "--enable-unsafe-swiftshader",
+            "--autoplay-policy=no-user-gesture-required",
+          ],
+        },
       }),
-      instances: [{ browser: "chromium" }]
+      instances: [{ browser: "chromium" }],
     },
     projects: [
       {
@@ -38,8 +42,8 @@ export default defineConfig({
         test: {
           name: "browser",
           include: ["test/browser/**/*.browser.test.ts"],
-          exclude: [realSuite]
-        }
+          exclude: [realSuite],
+        },
       },
       {
         extends: true,
@@ -51,9 +55,9 @@ export default defineConfig({
           // One file at a time: their players animate on the per-frame clock
           // (at most 0.1s a frame), so files rendering side by side on a few
           // CPUs (SwiftShader) slow every playthrough past its deadlines.
-          fileParallelism: false
-        }
-      }
-    ]
-  }
-})
+          fileParallelism: false,
+        },
+      },
+    ],
+  },
+});

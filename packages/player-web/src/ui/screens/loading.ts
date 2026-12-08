@@ -1,1 +1,1 @@
-export { LoadingScreen } from "./common.js"
+export { LoadingScreen } from "./common.js";

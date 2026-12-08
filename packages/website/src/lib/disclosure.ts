@@ -8,7 +8,8 @@
  */
 import { motion, reducedMotion } from "./motion";
 
-const SELECTOR = ".sidebar-content details, .sl-markdown-content details, mobile-starlight-toc details";
+const SELECTOR =
+  ".sidebar-content details, .sl-markdown-content details, mobile-starlight-toc details";
 /** Disclosures whose content floats over the page: it fades and slides, it does not push. */
 const OVERLAY = "mobile-starlight-toc details";
 
@@ -24,7 +25,9 @@ const summaryOf = (details: HTMLDetailsElement): HTMLElement | null =>
   details.querySelector<HTMLElement>(":scope > summary");
 
 const bodyOf = (details: HTMLDetailsElement): HTMLElement[] =>
-  [...details.children].filter((child): child is HTMLElement => child instanceof HTMLElement && child.tagName !== "SUMMARY");
+  [...details.children].filter(
+    (child): child is HTMLElement => child instanceof HTMLElement && child.tagName !== "SUMMARY",
+  );
 
 /** The element's height closed and open, measured without painting in between. */
 const heights = (details: HTMLDetailsElement): { closed: number; open: number } => {
@@ -60,17 +63,23 @@ const run = (details: HTMLDetailsElement, opening: boolean): void => {
 
   if (details.matches(OVERLAY) || reducedMotion()) {
     // Fade (and, outside reduced motion, a short slide) of the content only.
-    const targets = details.matches(OVERLAY) ? [...details.querySelectorAll<HTMLElement>(":scope > :not(summary)")] : bodyOf(details);
+    const targets = details.matches(OVERLAY)
+      ? [...details.querySelectorAll<HTMLElement>(":scope > :not(summary)")]
+      : bodyOf(details);
     const out = { opacity: 0, transform: `translateY(${opening ? shift : -shift}px)` };
     const rest = { opacity: 1, transform: "none" };
     for (const target of targets) {
-      animations.push(target.animate(opening ? [out, rest] : [rest, out], { duration, easing, fill: "both" }));
+      animations.push(
+        target.animate(opening ? [out, rest] : [rest, out], { duration, easing, fill: "both" }),
+      );
     }
   } else {
     const { closed, open } = heights(details);
     const to = opening ? open : closed;
     const from = previous === undefined ? (opening ? closed : open) : fromHeight;
-    animations.push(details.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration, easing }));
+    animations.push(
+      details.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration, easing }),
+    );
   }
 
   const settle = Promise.all(animations.map((animation) => animation.finished));
@@ -90,7 +99,12 @@ document.addEventListener(
     if (!(event.target instanceof Element)) return;
     const summary = event.target.closest("summary");
     const details = summary?.parentElement;
-    if (!(details instanceof HTMLDetailsElement) || !details.matches(SELECTOR) || summaryOf(details) !== summary) return;
+    if (
+      !(details instanceof HTMLDetailsElement) ||
+      !details.matches(SELECTOR) ||
+      summaryOf(details) !== summary
+    )
+      return;
     // Links inside a summary keep their own behaviour.
     if (event.target.closest("a") !== null) return;
     event.preventDefault();

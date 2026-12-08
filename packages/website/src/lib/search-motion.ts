@@ -15,8 +15,14 @@ document.addEventListener(
     const input = event.target;
     const host = container();
     if (host === null || !(input instanceof HTMLInputElement) || !host.contains(input)) return;
-    const drawer = host.querySelector<HTMLElement>(".pagefind-ui__drawer:not(.pagefind-ui__hidden)");
-    if (drawer === null || drawer.querySelector(".pagefind-ui__result, .pagefind-ui__message") === null) return;
+    const drawer = host.querySelector<HTMLElement>(
+      ".pagefind-ui__drawer:not(.pagefind-ui__hidden)",
+    );
+    if (
+      drawer === null ||
+      drawer.querySelector(".pagefind-ui__result, .pagefind-ui__message") === null
+    )
+      return;
     if (host.querySelector(".lute-search-ghost") !== null) return;
     const hostBox = host.getBoundingClientRect();
     const box = drawer.getBoundingClientRect();
@@ -26,7 +32,10 @@ document.addEventListener(
     ghost.removeAttribute("id");
     ghost.style.cssText = `top:${box.top - hostBox.top}px;left:${box.left - hostBox.left}px;width:${box.width}px;height:${box.height}px;overflow:hidden`;
     // The copy must not replay the arrival fade.
-    for (const node of ghost.querySelectorAll<HTMLElement>(".pagefind-ui__result, .pagefind-ui__message")) node.style.animation = "none";
+    for (const node of ghost.querySelectorAll<HTMLElement>(
+      ".pagefind-ui__result, .pagefind-ui__message",
+    ))
+      node.style.animation = "none";
     host.append(ghost);
     window.setTimeout(() => ghost.remove(), motion().exit);
   },

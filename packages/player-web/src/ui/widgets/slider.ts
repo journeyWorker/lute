@@ -1,1 +1,1 @@
-export { Slider } from "./controls.js"
+export { Slider } from "./controls.js";
