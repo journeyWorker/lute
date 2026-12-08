@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "kind": "modules",
+  "tables": [
+    {
+      "id": "module-registry",
+      "title": "Module registry",
+      "rows": "$.modules[*]",
+      "anchor": "module",
+      "columns": [
+        { "title": "module", "value": "$.name" },
+        { "title": "owns", "value": "$.owns" },
+        { "title": "semantic ids (all version 1)", "value": "$.semanticIds[*]" }
+      ]
+    },
+    {
+      "id": "module-dependencies",
+      "title": "Module dependencies",
+      "rows": "$.dependencies[*]",
+      "anchor": "dep",
+      "columns": [
+        { "title": "module", "value": "$.module", "link": "module" },
+        { "title": "dependencies (reads/ordering)", "value": "$.description" }
+      ]
+    },
+    {
+      "id": "constructs-core",
+      "title": "Constructs: core",
+      "rows": "$.constructs[?@.section=='core']",
+      "anchor": "construct",
+      "columns": [
+        { "title": "construct", "value": "$.construct" },
+        { "title": "syntax", "value": "$.syntax" },
+        { "title": "IR", "value": "$.ir" },
+        { "title": "reads", "value": "$.reads" },
+        { "title": "writes", "value": "$.writes" },
+        { "title": "evaluation point", "value": "$.evaluationPoint" },
+        { "title": "static guarantees", "value": "$.staticGuarantees" },
+        { "title": "engine obligation", "value": "$.engineObligation" },
+        { "title": "semantic id", "value": "$.semanticId" }
+      ]
+    },
+    {
+      "id": "constructs-time",
+      "title": "Constructs: time",
+      "rows": "$.constructs[?@.section=='time']",
+      "anchor": "construct",
+      "columns": [
+        { "title": "construct", "value": "$.construct" },
+        { "title": "syntax", "value": "$.syntax" },
+        { "title": "IR", "value": "$.ir" },
+        { "title": "reads", "value": "$.reads" },
+        { "title": "writes", "value": "$.writes" },
+        { "title": "evaluation point", "value": "$.evaluationPoint" },
+        { "title": "static guarantees", "value": "$.staticGuarantees" },
+        { "title": "engine obligation", "value": "$.engineObligation" },
+        { "title": "semantic id", "value": "$.semanticId" }
+      ]
+    },
+    {
+      "id": "constructs-occasions",
+      "title": "Constructs: occasions",
+      "rows": "$.constructs[?@.section=='occasions']",
+      "anchor": "construct",
+      "columns": [
+        { "title": "construct", "value": "$.construct" },
+        { "title": "syntax", "value": "$.syntax" },
+        { "title": "IR", "value": "$.ir" },
+        { "title": "reads", "value": "$.reads" },
+        { "title": "writes", "value": "$.writes" },
+        { "title": "evaluation point", "value": "$.evaluationPoint" },
+        { "title": "static guarantees", "value": "$.staticGuarantees" },
+        { "title": "engine obligation", "value": "$.engineObligation" },
+        { "title": "semantic id", "value": "$.semanticId" }
+      ]
+    },
+    {
+      "id": "constructs-quest",
+      "title": "Constructs: quest",
+      "rows": "$.constructs[?@.section=='quest']",
+      "anchor": "construct",
+      "columns": [
+        { "title": "construct", "value": "$.construct" },
+        { "title": "syntax", "value": "$.syntax" },
+        { "title": "IR", "value": "$.ir" },
+        { "title": "reads", "value": "$.reads" },
+        { "title": "writes", "value": "$.writes" },
+        { "title": "evaluation point", "value": "$.evaluationPoint" },
+        { "title": "static guarantees", "value": "$.staticGuarantees" },
+        { "title": "engine obligation", "value": "$.engineObligation" },
+        { "title": "semantic id", "value": "$.semanticId" }
+      ]
+    },
+    {
+      "id": "constructs-knowledge",
+      "title": "Constructs: knowledge",
+      "rows": "$.constructs[?@.section=='knowledge']",
+      "anchor": "construct",
+      "columns": [
+        { "title": "construct", "value": "$.construct" },
+        { "title": "syntax", "value": "$.syntax" },
+        { "title": "IR", "value": "$.ir" },
+        { "title": "reads", "value": "$.reads" },
+        { "title": "writes", "value": "$.writes" },
+        { "title": "evaluation point", "value": "$.evaluationPoint" },
+        { "title": "static guarantees", "value": "$.staticGuarantees" },
+        { "title": "engine obligation", "value": "$.engineObligation" },
+        { "title": "semantic id", "value": "$.semanticId" }
+      ]
+    },
+    {
+      "id": "constructs-lore",
+      "title": "Constructs: lore",
+      "rows": "$.constructs[?@.section=='lore']",
+      "anchor": "construct",
+      "columns": [
+        { "title": "construct", "value": "$.construct" },
+        { "title": "syntax", "value": "$.syntax" },
+        { "title": "IR", "value": "$.ir" },
+        { "title": "reads", "value": "$.reads" },
+        { "title": "writes", "value": "$.writes" },
+        { "title": "evaluation point", "value": "$.evaluationPoint" },
+        { "title": "static guarantees", "value": "$.staticGuarantees" },
+        { "title": "engine obligation", "value": "$.engineObligation" },
+        { "title": "semantic id", "value": "$.semanticId" }
+      ]
+    },
+    {
+      "id": "constructs-narrative",
+      "title": "Constructs: narrative",
+      "rows": "$.constructs[?@.section=='narrative']",
+      "anchor": "construct",
+      "columns": [
+        { "title": "construct", "value": "$.construct" },
+        { "title": "syntax", "value": "$.syntax" },
+        { "title": "IR", "value": "$.ir" },
+        { "title": "reads", "value": "$.reads" },
+        { "title": "writes", "value": "$.writes" },
+        { "title": "evaluation point", "value": "$.evaluationPoint" },
+        { "title": "static guarantees", "value": "$.staticGuarantees" },
+        { "title": "engine obligation", "value": "$.engineObligation" },
+        { "title": "semantic id", "value": "$.semanticId" }
+      ]
+    },
+    {
+      "id": "constructs-staging",
+      "title": "Constructs: staging",
+      "rows": "$.constructs[?@.section=='staging']",
+      "anchor": "construct",
+      "columns": [
+        { "title": "construct", "value": "$.construct" },
+        { "title": "syntax", "value": "$.syntax" },
+        { "title": "IR", "value": "$.ir" },
+        { "title": "reads", "value": "$.reads" },
+        { "title": "writes", "value": "$.writes" },
+        { "title": "evaluation point", "value": "$.evaluationPoint" },
+        { "title": "static guarantees", "value": "$.staticGuarantees" },
+        { "title": "engine obligation", "value": "$.engineObligation" },
+        { "title": "semantic id", "value": "$.semanticId" }
+      ]
+    },
+    {
+      "id": "constructs-timeline",
+      "title": "Constructs: timeline",
+      "rows": "$.constructs[?@.section=='timeline']",
+      "anchor": "construct",
+      "columns": [
+        { "title": "construct", "value": "$.construct" },
+        { "title": "syntax", "value": "$.syntax" },
+        { "title": "IR", "value": "$.ir" },
+        { "title": "reads", "value": "$.reads" },
+        { "title": "writes", "value": "$.writes" },
+        { "title": "evaluation point", "value": "$.evaluationPoint" },
+        { "title": "static guarantees", "value": "$.staticGuarantees" },
+        { "title": "engine obligation", "value": "$.engineObligation" },
+        { "title": "semantic id", "value": "$.semanticId" }
+      ]
+    },
+    {
+      "id": "constructs-core-plugin-wire",
+      "title": "Constructs: core (plugin wire)",
+      "rows": "$.constructs[?@.section=='core-plugin-wire']",
+      "anchor": "construct",
+      "columns": [
+        { "title": "construct", "value": "$.construct" },
+        { "title": "syntax", "value": "$.syntax" },
+        { "title": "IR", "value": "$.ir" },
+        { "title": "reads", "value": "$.reads" },
+        { "title": "writes", "value": "$.writes" },
+        { "title": "evaluation point", "value": "$.evaluationPoint" },
+        { "title": "static guarantees", "value": "$.staticGuarantees" },
+        { "title": "engine obligation", "value": "$.engineObligation" },
+        { "title": "semantic id", "value": "$.semanticId" }
+      ]
+    }
+  ],
+  "graphs": [
+    {
+      "id": "module-dependency-graph",
+      "title": "Module dependency graph",
+      "direction": "LR",
+      "nodes": "$.modules[*]",
+      "label": "$.name",
+      "edges": "$.dependencyEdges[*]",
+      "from": "from",
+      "to": "to"
+    }
+  ]
+}

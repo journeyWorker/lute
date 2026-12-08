@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/journeyWorker/lute/docs/modules/modules.schema.json",
+  "title": "Lute domain modules and construct ownership",
+  "description": "Registry, dependency map, and construct ownership and lowering contract for Lute internal domain modules.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "modules",
+    "dependencies",
+    "dependencyEdges",
+    "constructs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "modules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "owns", "semanticIds"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "owns": { "type": "string", "minLength": 1 },
+          "semanticIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "module", "dependsOn", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "module": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "dependsOn": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+          },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "dependencyEdges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "from", "to"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "from": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "to": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+        }
+      }
+    },
+    "constructs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "module",
+          "section",
+          "construct",
+          "syntax",
+          "ir",
+          "reads",
+          "writes",
+          "evaluationPoint",
+          "staticGuarantees",
+          "engineObligation",
+          "semanticId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "module": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "section": {
+            "enum": [
+              "core",
+              "time",
+              "occasions",
+              "quest",
+              "knowledge",
+              "lore",
+              "narrative",
+              "staging",
+              "timeline",
+              "core-plugin-wire"
+            ]
+          },
+          "construct": { "type": "string", "minLength": 1 },
+          "syntax": { "type": "string", "minLength": 1 },
+          "ir": { "type": "string", "minLength": 1 },
+          "reads": { "type": "string", "minLength": 1 },
+          "writes": { "type": "string", "minLength": 1 },
+          "evaluationPoint": { "type": "string", "minLength": 1 },
+          "staticGuarantees": { "type": "string", "minLength": 1 },
+          "engineObligation": { "type": "string", "minLength": 1 },
+          "semanticId": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

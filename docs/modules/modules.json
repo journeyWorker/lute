@@ -1,0 +1,907 @@
+{
+  "$schema": "./modules.schema.json",
+  "schemaVersion": 1,
+  "modules": [
+    {
+      "id": "core",
+      "name": "core",
+      "owns": "execution-IR envelope, baseline state ownership, CEL profile, capability gate, identity/addressing, bounded backward jumps, jumps that leave hubs",
+      "semanticIds": [
+        "lute.core/1",
+        "lute.core.boundedJump/1",
+        "lute.core.hubLeave/1"
+      ]
+    },
+    {
+      "id": "narrative",
+      "name": "narrative",
+      "owns": "documents, lines, choices, match, hubs, control flow and components",
+      "semanticIds": [
+        "lute.core/1"
+      ]
+    },
+    {
+      "id": "staging",
+      "name": "staging",
+      "owns": "background/music/sfx/vfx, actors, camera, CGs and video",
+      "semanticIds": [
+        "lute.staging/1"
+      ]
+    },
+    {
+      "id": "timeline",
+      "name": "timeline",
+      "owns": "timing stamps and barriers",
+      "semanticIds": [
+        "lute.timeline/1"
+      ]
+    },
+    {
+      "id": "quest",
+      "name": "quest",
+      "owns": "quest/objective lifecycle, handlers, accepts, deadlines and rewards",
+      "semanticIds": [
+        "lute.quest.lifecycle/1",
+        "lute.quest.rewards/1",
+        "lute.quest.rewardEffects/1"
+      ]
+    },
+    {
+      "id": "time",
+      "name": "time",
+      "owns": "clock, calendar, cadence, seasons and resets",
+      "semanticIds": [
+        "lute.time.clock/1",
+        "lute.time.cadence/1",
+        "lute.time.seasons/1"
+      ]
+    },
+    {
+      "id": "occasions",
+      "name": "occasions",
+      "owns": "gates, terminal state, occasion raises and beat eligibility/selection",
+      "semanticIds": [
+        "lute.occasions.selection/1",
+        "lute.occasions.gates/1"
+      ]
+    },
+    {
+      "id": "knowledge",
+      "name": "knowledge",
+      "owns": "vocabulary, facts, Datalog, CEL fact queries and temporal queries",
+      "semanticIds": [
+        "lute.knowledge.facts/1",
+        "lute.knowledge.rules/1",
+        "lute.knowledge.temporal/1"
+      ]
+    },
+    {
+      "id": "lore",
+      "name": "lore",
+      "owns": "lore entries, disclosure and read state",
+      "semanticIds": [
+        "lute.lore/1"
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "core",
+      "module": "core",
+      "dependsOn": [],
+      "description": "none; baseline state/CEL and command walk"
+    },
+    {
+      "id": "narrative",
+      "module": "narrative",
+      "dependsOn": [
+        "core"
+      ],
+      "description": "`core`; source organization lowers to baseline records"
+    },
+    {
+      "id": "staging",
+      "module": "staging",
+      "dependsOn": [
+        "core",
+        "timeline"
+      ],
+      "description": "`core`, `timeline`; presentation records consume assets and stamps"
+    },
+    {
+      "id": "timeline",
+      "module": "timeline",
+      "dependsOn": [
+        "core"
+      ],
+      "description": "`core`; stamps and barriers wrap command execution"
+    },
+    {
+      "id": "quest",
+      "module": "quest",
+      "dependsOn": [
+        "core",
+        "time",
+        "occasions",
+        "knowledge"
+      ],
+      "description": "`core`, `time`, `occasions`, `knowledge`; lifecycle reads clock/raises/facts and emits grants"
+    },
+    {
+      "id": "time",
+      "module": "time",
+      "dependsOn": [
+        "core"
+      ],
+      "description": "`core`; clock/reset observations invoke `quest` and hand raise to `occasions`"
+    },
+    {
+      "id": "occasions",
+      "module": "occasions",
+      "dependsOn": [
+        "core",
+        "time",
+        "knowledge"
+      ],
+      "description": "`core`, `time`, `knowledge`; gates and candidate selection read current state/facts"
+    },
+    {
+      "id": "knowledge",
+      "module": "knowledge",
+      "dependsOn": [
+        "core",
+        "time"
+      ],
+      "description": "`core`, `time`; fact validity reads narrative time and state"
+    },
+    {
+      "id": "lore",
+      "module": "lore",
+      "dependsOn": [
+        "core",
+        "knowledge",
+        "occasions",
+        "time"
+      ],
+      "description": "`core`, `knowledge`, `occasions`, `time`; disclosure effects use facts, selection, and cadence"
+    }
+  ],
+  "dependencyEdges": [
+    {
+      "id": "narrative-to-core",
+      "from": "narrative",
+      "to": "core"
+    },
+    {
+      "id": "staging-to-core",
+      "from": "staging",
+      "to": "core"
+    },
+    {
+      "id": "staging-to-timeline",
+      "from": "staging",
+      "to": "timeline"
+    },
+    {
+      "id": "timeline-to-core",
+      "from": "timeline",
+      "to": "core"
+    },
+    {
+      "id": "quest-to-core",
+      "from": "quest",
+      "to": "core"
+    },
+    {
+      "id": "quest-to-time",
+      "from": "quest",
+      "to": "time"
+    },
+    {
+      "id": "quest-to-occasions",
+      "from": "quest",
+      "to": "occasions"
+    },
+    {
+      "id": "quest-to-knowledge",
+      "from": "quest",
+      "to": "knowledge"
+    },
+    {
+      "id": "time-to-core",
+      "from": "time",
+      "to": "core"
+    },
+    {
+      "id": "occasions-to-core",
+      "from": "occasions",
+      "to": "core"
+    },
+    {
+      "id": "occasions-to-time",
+      "from": "occasions",
+      "to": "time"
+    },
+    {
+      "id": "occasions-to-knowledge",
+      "from": "occasions",
+      "to": "knowledge"
+    },
+    {
+      "id": "knowledge-to-core",
+      "from": "knowledge",
+      "to": "core"
+    },
+    {
+      "id": "knowledge-to-time",
+      "from": "knowledge",
+      "to": "time"
+    },
+    {
+      "id": "lore-to-core",
+      "from": "lore",
+      "to": "core"
+    },
+    {
+      "id": "lore-to-knowledge",
+      "from": "lore",
+      "to": "knowledge"
+    },
+    {
+      "id": "lore-to-occasions",
+      "from": "lore",
+      "to": "occasions"
+    },
+    {
+      "id": "lore-to-time",
+      "from": "lore",
+      "to": "time"
+    }
+  ],
+  "constructs": [
+    {
+      "id": "core-execution-ir-envelope-and-baseline-state-cel-con",
+      "module": "core",
+      "section": "core",
+      "construct": "execution IR/envelope and baseline state/CEL contract",
+      "syntax": "compiled artifact, project/profile declarations",
+      "ir": "envelope `irVersion`, `celEnv`, `requiredSemantics`, `owner:engine` state",
+      "reads": "artifact declarations and capability matrix",
+      "writes": "none",
+      "evaluationPoint": "load, before playback",
+      "staticGuarantees": "CEL profile, format, required IDs and owned-write records are validated (scenario-dsl/0.32.0.md:135-203)",
+      "engineObligation": "refuse before playback if any required ID is unsupported; refuse engine-owned writes",
+      "semanticId": "`lute.core/1`"
+    },
+    {
+      "id": "core-addressing-and-stable-line-identity",
+      "module": "core",
+      "section": "core",
+      "construct": "addressing and stable line identity",
+      "syntax": "`meta.id`, `code`, identity templates; generated `position`",
+      "ir": "`position`, `lineId`, `voiceKey`, source-map metadata",
+      "reads": "document/component prefixes and speaker/code",
+      "writes": "tagging may backfill source `code`; playback writes none",
+      "evaluationPoint": "compile normalization, before execution",
+      "staticGuarantees": "`position` is positional; line/voice keys are stable joins (docs/runtime/execution-model.md:148-158)",
+      "engineObligation": "execute array order and treat stable keys as opaque",
+      "semanticId": "`lute.core/1`"
+    },
+    {
+      "id": "core-bounded-backward-jump",
+      "module": "core",
+      "section": "core",
+      "construct": "bounded backward jump",
+      "syntax": "`::jump{to=\"L\" max=\"N\"}` to an earlier `::label`; `when=` combines with `max`",
+      "ir": "`jump` command with `max` (an integer in 1..99); its target is the position of the first record after the label",
+      "reads": "`max`; the jump's per-walk take counter",
+      "writes": "the counter, local to one walk and rebuilt by replay (no snapshot field)",
+      "evaluationPoint": "at the jump: if the counter is below `max` it is incremented and control moves to the head, otherwise control falls through; the counter returns to 0 whenever control reaches the head from outside the jump's region",
+      "staticGuarantees": "literal `max`; loop regions stay in one body, are entered only at the head label and nest without crossing; every flow analysis joins at labels and iterates a loop head to a fixed point (scenario-dsl/0.51.0.md §3.2-§3.4)",
+      "engineObligation": "keep one counter per bounded jump per walk and reset it by position as specified; an engine that ignores `max` either loops without bound or never loops, so refuse an artifact whose `requiredSemantics` has the id when it is unsupported (collected only by an artifact that has a bounded jump, scenario-dsl/0.51.0.md §3.6)",
+      "semanticId": "`lute.core.boundedJump/1`"
+    },
+    {
+      "id": "core-jump-that-leaves-a-hub",
+      "module": "core",
+      "section": "core",
+      "construct": "jump that leaves a hub",
+      "syntax": "a forward `::jump{to=\"L\"}` from a `<hub>` option or `<return>` body to a label after the hub (`when=` allowed, never `max`)",
+      "ir": "`jump` command with `leaves` (an integer ≥ 1: the hub option or `<return>` bodies between the jump and its label's body)",
+      "reads": "`leaves`",
+      "writes": "none (walk-local; no snapshot field)",
+      "evaluationPoint": "at the jump: the range ends, each of the `leaves` hub visits it leaves ends (no `<return>` body runs, no presentation again), control continues at the target",
+      "staticGuarantees": "a jump enters no body that runs as its own range (`E-JUMP-INTO-BODY`); `leaves` counts the hub bodies left (scenario-dsl/0.52.0.md §5.1-§5.2)",
+      "engineObligation": "end exactly `leaves` hub visits; refuse at load a count that does not reach the target from the hub ranges around the jump, and `leaves` with `max`; an engine that ignores `leaves` presents the hub again, so refuse an artifact whose `requiredSemantics` has the id when it is unsupported (collected only by an artifact with such a jump, scenario-dsl/0.52.0.md §5.2-§5.3)",
+      "semanticId": "`lute.core.hubLeave/1`"
+    },
+    {
+      "id": "time-project-clock-derived-clock-paths",
+      "module": "time",
+      "section": "time",
+      "construct": "project clock; derived clock paths",
+      "syntax": "schema `clock`; reserved `clock.index`, `weekday`, `weekdayLabel`, `ended`",
+      "ir": "`clock` envelope; derived paths",
+      "reads": "day/slot/week and endpoint",
+      "writes": "engine clock paths only",
+      "evaluationPoint": "after each movement, before settle/raise",
+      "staticGuarantees": "finite domains and read-only derived paths (`docs/proposals/scenario-dsl/0.33.0.md:31-32`)",
+      "engineObligation": "derive exact index/weekday/end and never permit content writes",
+      "semanticId": "`lute.time.clock/1`"
+    },
+    {
+      "id": "time-clock-advance-calendar-movement",
+      "module": "time",
+      "section": "time",
+      "construct": "clock advance/calendar movement",
+      "syntax": "play `advance`; beat/entry `advances`",
+      "ir": "`advances` fields; advance is driver input",
+      "reads": "current clock, bounds, raises",
+      "writes": "engine day/slot",
+      "evaluationPoint": "each intermediate stop and final stop",
+      "staticGuarantees": "monotone movement and declared stopping points (`docs/proposals/scenario-dsl/0.33.0.md:31-32`)",
+      "engineObligation": "settle and raise at every specified stop; nested advances recurse",
+      "semanticId": "`lute.time.clock/1`"
+    },
+    {
+      "id": "time-calendar-schedule-analysis",
+      "module": "time",
+      "section": "time",
+      "construct": "calendar/schedule analysis",
+      "syntax": "`lute calendar` axes and declarations",
+      "ir": "analysis output, no command",
+      "reads": "bounded axes, beats, quests, clock",
+      "writes": "none",
+      "evaluationPoint": "analysis only",
+      "staticGuarantees": "bounded grid is not proof outside its axes",
+      "engineObligation": "report bounded evidence, never claim unbounded absence",
+      "semanticId": "`lute.time.clock/1`"
+    },
+    {
+      "id": "time-run-boundary-prior-mirrors-state-tiers",
+      "module": "time",
+      "section": "time",
+      "construct": "run boundary/prior mirrors/state tiers",
+      "syntax": "`newRun`, `prev.*`, `state:` tiers",
+      "ir": "tier/state entries; no boundary command",
+      "reads": "run/user/app/season and prior snapshots",
+      "writes": "reset scoped tiers; write `prev` snapshots",
+      "evaluationPoint": "boundary before first new-run settle",
+      "staticGuarantees": "ownership and tier reset checks",
+      "engineObligation": "reset exact tiers, preserve quest instance counters, expose prior snapshot",
+      "semanticId": "`lute.time.seasons/1`"
+    },
+    {
+      "id": "time-season-declaration-opening-and-quest-rearm-obser",
+      "module": "time",
+      "section": "time",
+      "construct": "season declaration/opening and quest rearm observation",
+      "syntax": "schema `seasons`, quest `tier`, `rearm`",
+      "ir": "`seasons`, quest tier/rearm fields",
+      "reads": "live edge, prior value, cadence records",
+      "writes": "season state/cadence and season-tier scratch",
+      "evaluationPoint": "false→true opening; rearm at settle start",
+      "staticGuarantees": "typed live/rearm conditions",
+      "engineObligation": "reset before same-window evaluation; no reset handler",
+      "semanticId": "`lute.time.seasons/1`"
+    },
+    {
+      "id": "time-cadence-once-share-spentby",
+      "module": "time",
+      "section": "time",
+      "construct": "cadence (`once`, `share`, `spentBy`)",
+      "syntax": "beat/entry `once`, `share`, `spentBy`",
+      "ir": "fields on beat/entry records",
+      "reads": "spend records, clock window, latch",
+      "writes": "spend records atomically",
+      "evaluationPoint": "admission/presentation",
+      "staticGuarantees": "legal cadence domains",
+      "engineObligation": "preserve shared atomicity and spentBy latch",
+      "semanticId": "`lute.time.cadence/1`"
+    },
+    {
+      "id": "occasions-occasion-declaration-raise",
+      "module": "occasions",
+      "section": "occasions",
+      "construct": "occasion declaration/raise",
+      "syntax": "manifest `occasions`, clock `raise`, host raise",
+      "ir": "capability/beat `on` fields; no occasion command",
+      "reads": "target, payload, gate, terminal",
+      "writes": "raise binding and presentation records",
+      "evaluationPoint": "after clock-trigger observation and lifecycle settle",
+      "staticGuarantees": "known occasion/target vocabulary",
+      "engineObligation": "bind target, evaluate gate/terminal, and raise once with one eligibility snapshot",
+      "semanticId": "`lute.occasions.selection/1`"
+    },
+    {
+      "id": "occasions-raisedwhen-terminal-outside-run",
+      "module": "occasions",
+      "section": "occasions",
+      "construct": "raisedWhen, terminal/outside-run",
+      "syntax": "manifest gate/terminal declarations",
+      "ir": "`gates`, `terminal`, `outsideRun`",
+      "reads": "gate, terminal and persistence state",
+      "writes": "terminal record",
+      "evaluationPoint": "immediately before ordinary raise",
+      "staticGuarantees": "gate/terminal type and reachability checks",
+      "engineObligation": "suppress ordinary raises when terminal; allow only declared outside-run raises",
+      "semanticId": "`lute.occasions.gates/1`"
+    },
+    {
+      "id": "occasions-beat-entry-bundle-eligibility-and-selection",
+      "module": "occasions",
+      "section": "occasions",
+      "construct": "beat/entry/bundle eligibility and selection",
+      "syntax": "scene/lore `on`, `when`, `priority`, `after`, `also`",
+      "ir": "beat/entry records",
+      "reads": "gates, target, facts, cadence, prerequisites",
+      "writes": "presentation/spend/read state",
+      "evaluationPoint": "one snapshot at raise; priority then project order",
+      "staticGuarantees": "typed guards and deterministic ties",
+      "engineObligation": "select once; sequence/also settle between presentations",
+      "semanticId": "`lute.occasions.selection/1`"
+    },
+    {
+      "id": "quest-quest-document-root-and-declaration",
+      "module": "quest",
+      "section": "quest",
+      "construct": "quest document/root and declaration",
+      "syntax": "`kind: quest`; `<quest ...>`",
+      "ir": "`Command::Quest`/`QuestCmd`",
+      "reads": "CEL, parent/child and quest state",
+      "writes": "declaration plus reserved lifecycle state",
+      "evaluationPoint": "lifecycle fixpoint",
+      "staticGuarantees": "admissible quest body/attributes (phase2-inventory/quest.md:26-28)",
+      "engineObligation": "instantiate declarations and settle in deterministic project order to fixpoint",
+      "semanticId": "`lute.quest.lifecycle/1`"
+    },
+    {
+      "id": "quest-objective-declaration-completion-visibility",
+      "module": "quest",
+      "section": "quest",
+      "construct": "objective declaration/completion/visibility",
+      "syntax": "`<objective done visibleWhen optional>`",
+      "ir": "`ObjectiveEntry`",
+      "reads": "done/visibility/facts/state",
+      "writes": "objective done and body-once state",
+      "evaluationPoint": "continuous settle; visibility at presentation query",
+      "staticGuarantees": "Bool profile; visibility never gates done",
+      "engineObligation": "monotone done, evaluate visibility without lifecycle mutation",
+      "semanticId": "`lute.quest.lifecycle/1`"
+    },
+    {
+      "id": "quest-occasion-objectives-target-and-deadlines",
+      "module": "quest",
+      "section": "quest",
+      "construct": "occasion objectives/target and deadlines",
+      "syntax": "objective `on`, `target`, `by`, `until`",
+      "ir": "fields on `ObjectiveEntry`",
+      "reads": "raise target, done, deadline",
+      "writes": "objective done/failed",
+      "evaluationPoint": "raise judgment then settle (`done` before failure)",
+      "staticGuarantees": "shape and target checks",
+      "engineObligation": "filter active/target-compatible objectives; defer `by` as specified",
+      "semanticId": "`lute.quest.lifecycle/1`"
+    },
+    {
+      "id": "quest-subquests",
+      "module": "quest",
+      "section": "quest",
+      "construct": "subquests",
+      "syntax": "objective `quest=` and child quest",
+      "ir": "`ObjectiveEntry.quest`",
+      "reads": "child state, parent mode",
+      "writes": "parent derived done; child cascade/supersede",
+      "evaluationPoint": "child activation before objective/fail/completion fixpoint",
+      "staticGuarantees": "tier/reference compatibility",
+      "engineObligation": "synthesize child-complete done; cascade terminal children",
+      "semanticId": "`lute.quest.lifecycle/1`"
+    },
+    {
+      "id": "quest-accept-start-timing",
+      "module": "quest",
+      "section": "quest",
+      "construct": "accept/start timing",
+      "syntax": "`start`, `<accept>`, `at=nextRun`, `activate=accept`",
+      "ir": "`QuestCmd.start/accept`, `Command::Accept`",
+      "reads": "queue, run boundary, parent state",
+      "writes": "active state and activation stamp",
+      "evaluationPoint": "next settle (queued next-run after reset)",
+      "staticGuarantees": "acceptance syntax and references",
+      "engineObligation": "consume once at defined settle; do not activate immediately",
+      "semanticId": "`lute.quest.lifecycle/1`"
+    },
+    {
+      "id": "quest-lifecycle-state-failure-reason",
+      "module": "quest",
+      "section": "quest",
+      "construct": "lifecycle state/failure reason",
+      "syntax": "reserved `quest.*.state`, `.failedBy`, objective flags",
+      "ir": "reserved state entries",
+      "reads": "all legal CEL reads",
+      "writes": "engine-only lifecycle state",
+      "evaluationPoint": "activation → objective/deadline → fail → completion → cascade",
+      "staticGuarantees": "reserved paths and state domain",
+      "engineObligation": "persist state, reason, activated time, and instance",
+      "semanticId": "`lute.quest.lifecycle/1`"
+    },
+    {
+      "id": "quest-rewards-grants",
+      "module": "quest",
+      "section": "quest",
+      "construct": "rewards/grants",
+      "syntax": "nested/direct `<reward>`",
+      "ir": "`QuestCmd.rewards`, `ObjectiveEntry.rewards`; grant transcript",
+      "reads": "transition, `when`, instance/index",
+      "writes": "host settlement and grant ledger",
+      "evaluationPoint": "objective grant, then quest grant, before lifecycle handler",
+      "staticGuarantees": "owner-relative declaration order and CEL",
+      "engineObligation": "emit `(quest,instance,objective,index)` and deduplicate",
+      "semanticId": "`lute.quest.rewards/1`"
+    },
+    {
+      "id": "quest-reward-effects",
+      "module": "quest",
+      "section": "quest",
+      "construct": "reward effects",
+      "syntax": "a reward kind's `effects: { retracts, asserts, accepts }`",
+      "ir": "`RewardEntry.retracts`, `.asserts`, `.accepts` (`@target` bound at compile)",
+      "reads": "the granted reward",
+      "writes": "facts; accepted quests",
+      "evaluationPoint": "at the grant, after its `grant` record: retracts, asserts, then accepts, before the next reward and the lifecycle handler",
+      "staticGuarantees": "judged as the `::retract`/`::assert`/`::accept` they stand for",
+      "engineObligation": "apply through the assert/retract and accept paths; record each with the grant's identity (`grant`)",
+      "semanticId": "`lute.quest.rewardEffects/1`"
+    },
+    {
+      "id": "quest-quest-handlers-occasions",
+      "module": "quest",
+      "section": "quest",
+      "construct": "quest handlers/occasions",
+      "syntax": "`<on event when target>`",
+      "ir": "`Command::On`/`OnCmd`",
+      "reads": "one pre-event snapshot",
+      "writes": "body commands/facts/accepts",
+      "evaluationPoint": "default `judge: after`: after candidate selection/presentation, before objective judgment; `judge: before`: deferred until after beats",
+      "staticGuarantees": "event/target checks",
+      "engineObligation": "execute document order; sibling handlers do not see sibling writes",
+      "semanticId": "`lute.quest.lifecycle/1`"
+    },
+    {
+      "id": "quest-quest-graph-chapter-season-metadata",
+      "module": "quest",
+      "section": "quest",
+      "construct": "quest graph/chapter/season metadata",
+      "syntax": "`follows`, `chapters`, season metadata",
+      "ir": "`prereqEdges`, index metadata",
+      "reads": "graph and selection state",
+      "writes": "metadata only",
+      "evaluationPoint": "candidate selection/indexing, not lifecycle gate",
+      "staticGuarantees": "references and graph shape",
+      "engineObligation": "keep graph selection separate from activation/settlement",
+      "semanticId": "—"
+    },
+    {
+      "id": "knowledge-entity-domains-enums",
+      "module": "knowledge",
+      "section": "knowledge",
+      "construct": "entity domains/enums",
+      "syntax": "schema `entities`, `enums`",
+      "ir": "`entities[]`, `enums[]`",
+      "reads": "schema vocabulary",
+      "writes": "engine open-member ids",
+      "evaluationPoint": "project resolution",
+      "staticGuarantees": "closed-domain, type and membership checks",
+      "engineObligation": "expose stable open IDs",
+      "semanticId": "`lute.knowledge.facts/1`"
+    },
+    {
+      "id": "knowledge-relations-tiers-seeds-reserved-exclusive",
+      "module": "knowledge",
+      "section": "knowledge",
+      "construct": "relations/tiers/seeds/reserved/exclusive",
+      "syntax": "schema `relations`, `facts`, `reserved`, `excludes`, `tier`",
+      "ir": "`relations[]`, `seedFacts[]`",
+      "reads": "domains and tier policy",
+      "writes": "seed/engine/content fact stores",
+      "evaluationPoint": "load/reset before commands",
+      "staticGuarantees": "arity/domain/ownership/exclusion checks",
+      "engineObligation": "enforce ownership, keyed replacement, tier reset and seed materialization",
+      "semanticId": "`lute.knowledge.facts/1`"
+    },
+    {
+      "id": "knowledge-assert-retract-and-validity-intervals",
+      "module": "knowledge",
+      "section": "knowledge",
+      "construct": "assert/retract and validity intervals",
+      "syntax": "`::assert`, `::retract`; implicit history",
+      "ir": "`AssertCmd`, `RetractCmd`; fact history",
+      "reads": "live facts and `validAt` time",
+      "writes": "current facts/tombstones/history",
+      "evaluationPoint": "sequential command order; one token per delta",
+      "staticGuarantees": "ground assert, wildcard retract, half-open intervals",
+      "engineObligation": "apply in order, preserve history, recompute closure",
+      "semanticId": "`lute.knowledge.facts/1`"
+    },
+    {
+      "id": "knowledge-cel-fact-queries",
+      "module": "knowledge",
+      "section": "knowledge",
+      "construct": "CEL fact queries",
+      "syntax": "`holds`, `count`, `countDistinct`",
+      "ir": "CEL/`expr` calls",
+      "reads": "current fact store",
+      "writes": "none",
+      "evaluationPoint": "each condition against current snapshot",
+      "staticGuarantees": "arity and domain checks",
+      "engineObligation": "exact matching/cardinality",
+      "semanticId": "`lute.knowledge.facts/1`"
+    },
+    {
+      "id": "knowledge-temporal-queries",
+      "module": "knowledge",
+      "section": "knowledge",
+      "construct": "temporal queries",
+      "syntax": "`validAt`, `now`",
+      "ir": "CEL/`expr` calls",
+      "reads": "fact history and clock",
+      "writes": "none",
+      "evaluationPoint": "each condition against current snapshot",
+      "staticGuarantees": "temporal argument checks",
+      "engineObligation": "exact narrative ticks and half-open intervals",
+      "semanticId": "`lute.knowledge.temporal/1`"
+    },
+    {
+      "id": "knowledge-derived-relations-rules-recursion-negation-guard",
+      "module": "knowledge",
+      "section": "knowledge",
+      "construct": "derived relations/rules/recursion/negation/guards",
+      "syntax": "schema `derive`, `rules`, `not`, `cel(...)`",
+      "ir": "`RelationEntry`, `RuleEntry`, `BodyEntry`",
+      "reads": "lower strata and scalar state",
+      "writes": "derived tuples only",
+      "evaluationPoint": "stratified least-fixpoint after deltas",
+      "staticGuarantees": "safety, finite terms, stratification, aggregate-cycle rejection",
+      "engineObligation": "deterministic minimal model; unknown guards derive nothing",
+      "semanticId": "`lute.knowledge.rules/1`"
+    },
+    {
+      "id": "knowledge-fact-verdicts",
+      "module": "knowledge",
+      "section": "knowledge",
+      "construct": "fact verdicts",
+      "syntax": "checker analysis of guards/scenario",
+      "ir": "diagnostics, no runtime field",
+      "reads": "May/Must flow and paths",
+      "writes": "none",
+      "evaluationPoint": "check/analysis",
+      "staticGuarantees": "impossible/guaranteed/possible are sound and bounded",
+      "engineObligation": "runtime remains authoritative",
+      "semanticId": "`lute.knowledge.facts/1`"
+    },
+    {
+      "id": "knowledge-cast-presence-epistemics",
+      "module": "knowledge",
+      "section": "knowledge",
+      "construct": "cast presence/epistemics",
+      "syntax": "schema `cast`; ordinary truth/belief relations/rules",
+      "ir": "line/context plus ordinary relation/rule records",
+      "reads": "presence, reserved facts, truth/testimony/belief",
+      "writes": "observations/testimony facts; derived beliefs",
+      "evaluationPoint": "checker assumptions and normal fixpoint",
+      "staticGuarantees": "presence implication and separated truth/knowledge",
+      "engineObligation": "preserve holder-first tuples; enforce engine presence facts",
+      "semanticId": "`lute.knowledge.facts/1`"
+    },
+    {
+      "id": "lore-lore-disclosure-read-state",
+      "module": "lore",
+      "section": "lore",
+      "construct": "lore disclosure/read state",
+      "syntax": "`kind: lore`, `<entry>`, lore beat, body asserts",
+      "ir": "lore artifact, `EntryCmd`/`BeatCmd`, ordinary assert commands",
+      "reads": "eligibility, facts, `entry.*.read`",
+      "writes": "facts and engine read flags",
+      "evaluationPoint": "eligibility, then body, then read flags",
+      "staticGuarantees": "first-read effects only; entry body admission",
+      "engineObligation": "maintain read/reread flags and apply disclosures in command order",
+      "semanticId": "`lute.lore/1`"
+    },
+    {
+      "id": "narrative-scene-document-beat-and-section",
+      "module": "narrative",
+      "section": "narrative",
+      "construct": "scene document/beat and section",
+      "syntax": "scene frontmatter, `##` headings with optional `{#id}`",
+      "ir": "`meta.beat`, `sections` table, addressed commands",
+      "reads": "occasion, target, state, after/visited",
+      "writes": "scene scratch and body effects",
+      "evaluationPoint": "eligibility at raise; commands at PC",
+      "staticGuarantees": "beat attributes, section admission",
+      "engineObligation": "reset/present scene and walk command order",
+      "semanticId": "`lute.core/1`"
+    },
+    {
+      "id": "narrative-line-speaker-and-lineid-voicekey",
+      "module": "narrative",
+      "section": "narrative",
+      "construct": "line/speaker and lineId/voiceKey",
+      "syntax": "`@speaker{code}: text`; identity templates",
+      "ir": "`kind: line` fields",
+      "reads": "state/defs/interpolation",
+      "writes": "none at runtime",
+      "evaluationPoint": "PC presentation",
+      "staticGuarantees": "speaker, uniqueness and placeholder checks",
+      "engineObligation": "present opaque stable IDs and text",
+      "semanticId": "`lute.core/1`"
+    },
+    {
+      "id": "narrative-branch-choice-and-hub",
+      "module": "narrative",
+      "section": "narrative",
+      "construct": "branch/choice and hub",
+      "syntax": "`<branch>`, `<choice>`, `<hub>`, `<return>`",
+      "ir": "`kind: choice`/`hub`",
+      "reads": "option guards, selection, visits",
+      "writes": "`scene.choices`, `scene.visited`",
+      "evaluationPoint": "record admission and each hub revisit",
+      "staticGuarantees": "IDs, guards, target/convergence checks",
+      "engineObligation": "offer eligible options; route and persist visits",
+      "semanticId": "`lute.core/1`"
+    },
+    {
+      "id": "narrative-match-when-otherwise",
+      "module": "narrative",
+      "section": "narrative",
+      "construct": "match/when/otherwise",
+      "syntax": "`<match>`, `<when>`, `<otherwise>`",
+      "ir": "`kind: match`",
+      "reads": "subject and arm tests",
+      "writes": "selected body effects",
+      "evaluationPoint": "PC, top-to-bottom first match",
+      "staticGuarantees": "CEL, exhaustiveness and unset semantics",
+      "engineObligation": "choose one arm and route converge",
+      "semanticId": "`lute.core/1`"
+    },
+    {
+      "id": "narrative-bounded-backward-jump",
+      "module": "narrative",
+      "section": "narrative",
+      "construct": "bounded backward jump",
+      "syntax": "`::jump{to max}` back to an earlier `::label`",
+      "ir": "`kind: jump` with `max`",
+      "reads": "the jump's per-walk counter",
+      "writes": "none",
+      "evaluationPoint": "at the jump: taken while takes remain, else fall through; the counter resets when control reaches the head from outside the loop",
+      "staticGuarantees": "`E-JUMP-MAX`, loop scope, entry and nesting rules (dsl 0.51.0 §3.2)",
+      "engineObligation": "count takes per jump index, reset by position, rebuild on replay (no snapshot field)",
+      "semanticId": "`lute.core.boundedJump/1`"
+    },
+    {
+      "id": "narrative-jump-that-leaves-a-hub",
+      "module": "narrative",
+      "section": "narrative",
+      "construct": "jump that leaves a hub",
+      "syntax": "`::jump{to}` from a hub option or `<return>` body to a label after the hub",
+      "ir": "`kind: jump` with `leaves`",
+      "reads": "none",
+      "writes": "none",
+      "evaluationPoint": "at the jump: end `leaves` hub visits, continue at the target",
+      "staticGuarantees": "`E-JUMP-INTO-BODY`; `leaves` counted by the label pass (dsl 0.52.0 §5.1-§5.2)",
+      "engineObligation": "end exactly that many hub visits; validate the count at load (no snapshot field)",
+      "semanticId": "`lute.core.hubLeave/1`"
+    },
+    {
+      "id": "narrative-interpolation-localization",
+      "module": "narrative",
+      "section": "narrative",
+      "construct": "interpolation/localization",
+      "syntax": "`{{...}}`, locale bundles",
+      "ir": "placeholders; `texts`, option labels",
+      "reads": "live state/target and stable IDs",
+      "writes": "locale maps only",
+      "evaluationPoint": "locale selection then interpolation at render",
+      "staticGuarantees": "ref/type/locale key checks",
+      "engineObligation": "deterministic fallback policy and current-value rendering",
+      "semanticId": "`lute.core/1`"
+    },
+    {
+      "id": "staging-components-templates-and-use",
+      "module": "staging",
+      "section": "staging",
+      "construct": "components/templates and `::use`",
+      "syntax": "component declarations and `::use`",
+      "ir": "compile-time expansion/source map; no runtime use",
+      "reads": "params/caller state",
+      "writes": "effect-enabled component writes",
+      "evaluationPoint": "expansion before lowering",
+      "staticGuarantees": "cycle, arity/type and atomic guard checks",
+      "engineObligation": "never expose `::use`; execute expanded records",
+      "semanticId": "none (compile-time)"
+    },
+    {
+      "id": "staging-background-music-sfx-vfx",
+      "module": "staging",
+      "section": "staging",
+      "construct": "background/music/sfx/vfx",
+      "syntax": "`::bg`, `::music`, `::sfx`, `::vfx`",
+      "ir": "corresponding command kinds",
+      "reads": "assets/timing",
+      "writes": "presentation state",
+      "evaluationPoint": "command order/timeline local time",
+      "staticGuarantees": "closed attrs/assets",
+      "engineObligation": "render and honor blocking/timing",
+      "semanticId": "`lute.staging/1`"
+    },
+    {
+      "id": "staging-actor-stage-lifetime",
+      "module": "staging",
+      "section": "staging",
+      "construct": "actor/stage lifetime",
+      "syntax": "`::actor` and compiler injections",
+      "ir": "`kind: actor`",
+      "reads": "cast/stage model",
+      "writes": "stage membership/pose",
+      "evaluationPoint": "authored order plus deterministic injections",
+      "staticGuarantees": "cast/action checks",
+      "engineObligation": "execute show/reposition/reset/auto-hide",
+      "semanticId": "`lute.staging/1`"
+    },
+    {
+      "id": "staging-camera-cg-video",
+      "module": "staging",
+      "section": "staging",
+      "construct": "camera/cg/video",
+      "syntax": "`::camera`, `::cg`, `::video` directives",
+      "ir": "command kinds",
+      "reads": "transforms/assets",
+      "writes": "camera/media state",
+      "evaluationPoint": "sequential or timeline time",
+      "staticGuarantees": "attr/media domains",
+      "engineObligation": "execute and honor wait",
+      "semanticId": "`lute.staging/1`"
+    },
+    {
+      "id": "timeline-timeline-track-clip-barrier",
+      "module": "timeline",
+      "section": "timeline",
+      "construct": "timeline/track/clip/barrier",
+      "syntax": "`<timeline>`, `<track>`, `at`; `::set`",
+      "ir": "stamped flattened commands and `kind: barrier`",
+      "reads": "`Stamp.timeline`, `Stamp.at`, barrier timeline/at",
+      "writes": "clip placement and barrier join",
+      "evaluationPoint": "sort clips by timeline placement; barrier joins before walk continuation",
+      "staticGuarantees": "timeline placement/track overlap and barrier shape checks",
+      "engineObligation": "preserve ordering and joins independently of payload; per-command `wait`/`duration`/`delay` stay with owning command",
+      "semanticId": "`lute.timeline/1`"
+    },
+    {
+      "id": "core-plugin-wire-plugin-directive-capability-snapshot",
+      "module": "core",
+      "section": "core-plugin-wire",
+      "construct": "plugin directive/capability snapshot",
+      "syntax": "plugin manifest, `::pluginTag`, bridge YAML",
+      "ir": "`kind: plugin`, `capabilitySnapshot`",
+      "reads": "typed fields and snapshot",
+      "writes": "declared effects only",
+      "evaluationPoint": "command position; capability gate before playback",
+      "staticGuarantees": "schema, permission and exact snapshot checks",
+      "engineObligation": "dispatch only declared plugin; reject incompatible snapshot",
+      "semanticId": "`lute.core/1`"
+    },
+    {
+      "id": "core-plugin-wire-bridge-replay-effects",
+      "module": "core",
+      "section": "core-plugin-wire",
+      "construct": "bridge replay/effects",
+      "syntax": "`replay: recorded|deterministic|none`",
+      "ir": "plugin record effects metadata",
+      "reads": "bridge result and replay ledger",
+      "writes": "listed effects after return, declaration order",
+      "evaluationPoint": "after bridge return; `wait` may block",
+      "staticGuarantees": "typed result/effect paths and replay declaration",
+      "engineObligation": "apply effects, record/replay deterministically, define host errors",
+      "semanticId": "`lute.core/1`"
+    }
+  ]
+}
