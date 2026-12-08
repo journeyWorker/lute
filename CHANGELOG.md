@@ -50,13 +50,20 @@ corrections and motion for the website and web player** (spec
 dogfooding are closed: #254 and #247 (the checker), #248 (`lute play`),
 #249, #250, #251 and #252 (`lute impact`), and #255 and #256 (the docs). No
 keyword, element or syntax is added and the IR, Event and snapshot shapes do
-not change.
+not change. The release also carries a Rust dependency refresh for the
+serde_json advisory RUSTSEC-2026-0649
+([#266](https://github.com/journeyWorker/lute/pull/266)), a web player fix for
+a fade lost after a load (#265,
+[#274](https://github.com/journeyWorker/lute/pull/274)), and repository CI and
+dependency hygiene (#267–#272,
+[#281](https://github.com/journeyWorker/lute/pull/281)).
 
 Which axes moved substantively:
 
 - **Toolchain: yes.** The checker's verdicts change (#254, #247), `lute impact`
-  and `lute play` print more (#248–#252), and the web player and the website
-  gain motion (#263).
+  and `lute play` print more (#248–#252), the web player and the website
+  gain motion (#263), and the Rust dependencies are refreshed, serde_json to
+  1.0.157 (#266).
 - **Language: enforcement only; no spec text changes.** A `<choice into=>` on
   an engine-owned path was already forbidden by the spec (`into=` is a `::set`
   appended to the arm, 0.6.0 §2) and the checker let it through; it now
@@ -131,6 +138,11 @@ Which axes moved substantively:
 - Fixed: a behavior whose target had been destroyed (an actor removed while it
   was still arriving) stopped the world's frame step, so the next line never
   finished typing. (#263)
+- Fixed: after loading a save while a fade cue was running, the stage curtain
+  could stay black, so the restored actors never showed. A behavior launched
+  while another one finished could be dropped from the world's frame step;
+  finished behaviors now leave the step before their waiters resume. (#265,
+  #274)
 - The save and profile format stays `"0.53"`.
 
 ### Diagnostics
@@ -167,6 +179,8 @@ Which axes moved substantively:
 - The website and the web player: Firefox, which has no cross-document view
   transitions, fades the page out and in on navigation (the first paint of the
   arrival fade included). (#263)
+- The web player could leave the stage covered after a load during a fade
+  cue. (#265)
 
 ### Tooling/Repo
 
@@ -174,6 +188,16 @@ Which axes moved substantively:
   migrate`). Not user-facing. (#259)
 - `scripts/motion-audit/` records and diffs frame captures of the website and
   the web player (one frame carrying 85% of a change is a "pop"). (#263)
+- Rust dependencies are updated (`cargo update`); serde_json is 1.0.157 or
+  later for RUSTSEC-2026-0649, sha2 moves to 0.11, and the Rust toolchain for
+  every CI job, the release build included, comes from `rust-toolchain.toml`
+  (1.96.1). (#266, #268)
+- CI: actions are pinned by commit, jobs have timeouts, permissions and
+  concurrency groups, cargo commands run `--locked`, shared dependencies are
+  declared once (Cargo `workspace.dependencies`, the Bun catalog), cargo-deny
+  pins its action and every crate is `publish = false`, and the Test workflow
+  runs when the player, the web player or the player demo changes. Not
+  user-facing. (#267, #269–#272, #281)
 
 ### Documentation
 
