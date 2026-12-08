@@ -708,7 +708,7 @@
       "semanticId": "`lute.lore/1`"
     },
     {
-      "id": "narrative-scene-document-beat-and-shot",
+      "id": "narrative-scene-document-beat-and-section",
       "module": "narrative",
       "section": "narrative",
       "construct": "scene document/beat and section",
@@ -834,7 +834,7 @@
       "semanticId": "`lute.staging/1`"
     },
     {
-      "id": "staging-sprite-stage-lifetime",
+      "id": "staging-actor-stage-lifetime",
       "module": "staging",
       "section": "staging",
       "construct": "actor/stage lifetime",
@@ -848,7 +848,7 @@
       "semanticId": "`lute.staging/1`"
     },
     {
-      "id": "staging-camera-cut-video",
+      "id": "staging-camera-cg-video",
       "module": "staging",
       "section": "staging",
       "construct": "camera/cg/video",

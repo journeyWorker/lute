@@ -1,4 +1,4 @@
-<!-- 생성됨: modules.json에서 `pack-docs render`가 만든다. 손으로 고치지 않는다. -->
+<!-- Generated from modules.json by scripts/render-docs-tables.py. Do not edit by hand; regenerate with `python3 scripts/render-docs-tables.py`. -->
 
 # Lute domain modules and construct ownership
 
@@ -96,7 +96,7 @@
 
 | construct | syntax | IR | reads | writes | evaluation point | static guarantees | engine obligation | semantic id |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| <a id="construct-narrative-scene-document-beat-and-shot"></a>scene document/beat and section | scene frontmatter, `##` headings with optional `{#id}` | `meta.beat`, `sections` table, addressed commands | occasion, target, state, after/visited | scene scratch and body effects | eligibility at raise; commands at PC | beat attributes, section admission | reset/present scene and walk command order | `lute.core/1` |
+| <a id="construct-narrative-scene-document-beat-and-section"></a>scene document/beat and section | scene frontmatter, `##` headings with optional `{#id}` | `meta.beat`, `sections` table, addressed commands | occasion, target, state, after/visited | scene scratch and body effects | eligibility at raise; commands at PC | beat attributes, section admission | reset/present scene and walk command order | `lute.core/1` |
 | <a id="construct-narrative-line-speaker-and-lineid-voicekey"></a>line/speaker and lineId/voiceKey | `@speaker{code}: text`; identity templates | `kind: line` fields | state/defs/interpolation | none at runtime | PC presentation | speaker, uniqueness and placeholder checks | present opaque stable IDs and text | `lute.core/1` |
 | <a id="construct-narrative-branch-choice-and-hub"></a>branch/choice and hub | `<branch>`, `<choice>`, `<hub>`, `<return>` | `kind: choice`/`hub` | option guards, selection, visits | `scene.choices`, `scene.visited` | record admission and each hub revisit | IDs, guards, target/convergence checks | offer eligible options; route and persist visits | `lute.core/1` |
 | <a id="construct-narrative-match-when-otherwise"></a>match/when/otherwise | `<match>`, `<when>`, `<otherwise>` | `kind: match` | subject and arm tests | selected body effects | PC, top-to-bottom first match | CEL, exhaustiveness and unset semantics | choose one arm and route converge | `lute.core/1` |
@@ -110,8 +110,8 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | <a id="construct-staging-components-templates-and-use"></a>components/templates and `::use` | component declarations and `::use` | compile-time expansion/source map; no runtime use | params/caller state | effect-enabled component writes | expansion before lowering | cycle, arity/type and atomic guard checks | never expose `::use`; execute expanded records | none (compile-time) |
 | <a id="construct-staging-background-music-sfx-vfx"></a>background/music/sfx/vfx | `::bg`, `::music`, `::sfx`, `::vfx` | corresponding command kinds | assets/timing | presentation state | command order/timeline local time | closed attrs/assets | render and honor blocking/timing | `lute.staging/1` |
-| <a id="construct-staging-sprite-stage-lifetime"></a>actor/stage lifetime | `::actor` and compiler injections | `kind: actor` | cast/stage model | stage membership/pose | authored order plus deterministic injections | cast/action checks | execute show/reposition/reset/auto-hide | `lute.staging/1` |
-| <a id="construct-staging-camera-cut-video"></a>camera/cg/video | `::camera`, `::cg`, `::video` directives | command kinds | transforms/assets | camera/media state | sequential or timeline time | attr/media domains | execute and honor wait | `lute.staging/1` |
+| <a id="construct-staging-actor-stage-lifetime"></a>actor/stage lifetime | `::actor` and compiler injections | `kind: actor` | cast/stage model | stage membership/pose | authored order plus deterministic injections | cast/action checks | execute show/reposition/reset/auto-hide | `lute.staging/1` |
+| <a id="construct-staging-camera-cg-video"></a>camera/cg/video | `::camera`, `::cg`, `::video` directives | command kinds | transforms/assets | camera/media state | sequential or timeline time | attr/media domains | execute and honor wait | `lute.staging/1` |
 
 ## Constructs: timeline
 
