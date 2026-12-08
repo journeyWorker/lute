@@ -1,7 +1,8 @@
 name: Test
 
-# `offline` is the baseline Rust test gate — zero network, runs on every PR
-# touching Rust sources. Its sibling `gates` job owns the `schemas/**`
+# `rust` (the shared journeyWorker/ci Rust workflow: fmt, clippy, deny,
+# nextest, doctests) is the baseline Rust test gate — zero network, runs on
+# every PR touching Rust sources. Its sibling `gates` job owns the `schemas/**`
 # drift gate: `tree-sitter-lute/test/json_schema.test.js` asserts that both
 # shipped JSON Schemas accept every shape the Rust deserializers in
 # `crates/lute-manifest/src/{schema.rs,types.rs,entities.rs}` accept, and
@@ -30,11 +31,11 @@ name: Test
 # conformance over every `conformance/session` case — then one replay in
 # headless Chromium. Its inputs are the runtime crates (under `crates/**`),
 # `packages/runtime/**`, the generated `schemas/**` and the session cases.
-# `clippy` runs `cargo clippy -D warnings` over the workspace (again over the
-# libs and bins alone with `unwrap()` denied, and the wasm binding for wasm32)
-# on a PINNED toolchain; see the job for how to bump it. It also runs
-# `scripts/check-visibility.py` (no `pub(super)`/`pub(in …)`), which is why
-# that script is in the trigger set.
+# `rust-checks` runs the Lute-specific clippy passes the shared `rust` job does
+# not: all features, libs and bins alone with `unwrap()` denied, and the wasm
+# binding for wasm32 (the toolchain is pinned by `rust-toolchain.toml`). It
+# also runs `scripts/check-visibility.py` (no `pub(super)`/`pub(in …)`), which
+# is why that script is in the trigger set.
 #
 # `gates` also owns the CRATES-SIDE half of the documentation contract. The
 # docs quote real CLI output — capability hashes, `lute context` transcripts,
@@ -83,6 +84,7 @@ on:
       - "packages/runtime/**"
       - "packages/player/**"
       - "packages/player-web/**"
+      - "packages/website/**"
       - "examples/player-demo/**"
       - "docs/player/bindings.md"
       - "package.json"
@@ -102,6 +104,10 @@ on:
       - "scripts/vocab-grid.py"
   workflow_dispatch:
 
+# Applies to the jobs defined in this file. The reusable `rust` job does not
+# inherit it, so what that job needs is set in the repo instead: telemetry is
+# off for every cargo-spawned process by `.cargo/config.toml` `[env]`, and the
+# dev profile's line-tables-only debuginfo is `[profile.dev]` in `Cargo.toml`.
 env:
   # CI never writes Lute telemetry (dsl 0.43.0 §6).
   LUTE_TELEMETRY: "0"
@@ -116,7 +122,7 @@ concurrency:
   group: test-${{ github.ref }}
   cancel-in-progress: true
 
-# `offline` (the Rust suites) and `gates` (the binary-driven doc and corpus
+# `rust` (the Rust suites) and `gates` (the binary-driven doc and corpus
 # gates) are independent and run in parallel; each builds what it needs. The
 # suites run under cargo-nextest, which runs every test binary concurrently —
 # `cargo test` runs the ~260 binaries one after another, so a single slow
