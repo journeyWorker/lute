@@ -1,0 +1,38 @@
+name: OSV
+
+# Scans the root bun.lock against the OSV database. Runs on lockfile or
+# ignore-list changes and weekly, so an advisory published after merge fails
+# this workflow without needing a PR. Ignores live in osv-scanner.toml.
+# Scope: root bun.lock only; tree-sitter-lute/bun.lock is not scanned.
+
+on:
+  pull_request:
+    paths:
+      - "bun.lock"
+      - "osv-scanner.toml"
+      - ".github/workflows/osv.yml"
+  push:
+    branches: [main]
+    paths:
+      - "bun.lock"
+      - "osv-scanner.toml"
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  osv-scanner:
+    name: osv-scanner (bun.lock)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: osv-scanner (bun.lock)
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          scan-args: |-
+            --lockfile=bun.lock
