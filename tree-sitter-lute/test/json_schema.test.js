@@ -92,6 +92,18 @@ describe("shipped schemas are well-formed", () => {
       }
     }
   });
+
+  test("the schema catalog lists every file under schemas/ with the `$id` the file declares", () => {
+    const dir = `${ROOT}/schemas`;
+    const catalog = JSON.parse(readFileSync(`${ROOT}/docs/schema-catalog/lute/schema-catalog.json`, "utf8"));
+    const listed = new Map(catalog.schemas.map((entry) => [entry.path, entry.schemaId]));
+    const files = readdirSync(dir).filter((name) => name.endsWith(".json"));
+    expect([...listed.keys()].sort()).toEqual(files.map((name) => `schemas/${name}`).sort());
+    for (const name of files) {
+      const schema = JSON.parse(readFileSync(`${dir}/${name}`, "utf8"));
+      expect(listed.get(`schemas/${name}`), name).toBe(schema.$id);
+    }
+  });
 });
 
 // --- schemas/lute.project.json: lute.project.yaml + permissions ---
