@@ -79,7 +79,6 @@
 | <a id="banned-banned-16"></a>banned-16 | rewardkinds, assetkinds, stampattrs | rewardKinds, assetKinds, stampAttrs | plugin manifest exports key | 0.28.0 | plugin manifest check (diagnostics reference) |
 | <a id="banned-banned-17"></a>banned-17 | move-x, move-y | moveX, moveY | attribute of ::camera | 0.28.0 | dsl 0.28.0 section 6 (old spelling is an error naming the new) |
 | <a id="banned-banned-18"></a>banned-18 | lute new --on | --occasion | CLI option | 0.28.0 | dsl 0.28.0 section 6 (old spelling is an error naming the new) |
-| <a id="banned-banned-19"></a>banned-19 | lute-website.vercel.app | lute-lang.vercel.app | host name in docs and the site |  | scripts/check-docs-consistency.py |
 
 ## Sources
 
@@ -91,3 +90,4 @@
 | docs/proposals/scenario-dsl/0.28.0.md | The renames of the 0.28 cleanup (section 6). |
 | packages/website/src/content/docs/reference/reserved-names.md | The names the language keeps for itself and where each is refused. |
 | packages/website/src/content/docs/language/vocabulary.md | The content vocabulary of a project, which is a language feature and not this glossary. |
+| scripts/check-docs-consistency.py | Refuses the retired host name of the documentation site; the canonical host is named under the documentation site concept. |

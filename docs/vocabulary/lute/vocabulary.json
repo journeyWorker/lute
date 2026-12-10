@@ -618,16 +618,6 @@
       "since": "0.28.0",
       "enforcedBy": "dsl 0.28.0 section 6 (old spelling is an error naming the new)",
       "concept": "occasion"
-    },
-    {
-      "id": "banned-19",
-      "value": "lute-website.vercel.app",
-      "status": "superseded",
-      "replacement": "lute-lang.vercel.app",
-      "scope": "host name in docs and the site",
-      "since": "",
-      "enforcedBy": "scripts/check-docs-consistency.py",
-      "concept": "website"
     }
   ],
   "sources": [
@@ -654,6 +644,10 @@
     {
       "path": "packages/website/src/content/docs/language/vocabulary.md",
       "note": "The content vocabulary of a project, which is a language feature and not this glossary."
+    },
+    {
+      "path": "scripts/check-docs-consistency.py",
+      "note": "Refuses the retired host name of the documentation site; the canonical host is named under the documentation site concept."
     }
   ]
 }
