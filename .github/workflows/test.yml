@@ -128,7 +128,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: journeyWorker/ci/.github/workflows/rust.yml@8318990a3855d72c27fadae2ac414b0239ebf8af # v1.0.0
+    uses: monotide-haus/ci/.github/workflows/rust.yml@8318990a3855d72c27fadae2ac414b0239ebf8af # v1.0.0
     with:
       runs-on: '["ubuntu-latest"]'
       cache: github
