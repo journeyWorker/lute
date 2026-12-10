@@ -88,7 +88,9 @@ def eval_path(data: Any, expr: str) -> Any:
 
     Segments: `.name` (a key), `[*]` (every element; after a `[*]`, a `.name` is
     taken from each element and the next `[*]` flattens one level), and
-    `[?@.field=='value']` (the elements whose `field` equals `value`).
+    `[?@.field=='value']` (the elements whose `field` equals `value`). A key an
+    element lacks (an optional property) is skipped after a `[*]` and reads as
+    `None` otherwise; the schema check has already required the required keys.
     """
     if expr == "$":
         return data
@@ -104,7 +106,7 @@ def eval_path(data: Any, expr: str) -> Any:
         pos = m.end()
         if m.group(1) is not None:
             key = m.group(1)
-            cur = [node[key] for node in cur] if many else cur[key]
+            cur = [node[key] for node in cur if key in node] if many else cur.get(key)
             continue
         cur = [item for node in cur for item in node] if many else list(cur)
         many = True
