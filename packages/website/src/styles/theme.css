@@ -32,7 +32,18 @@
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo,
     "Apple SD Gothic Neo", monospace;
 
-  /* Starlight reads its own names; every colour is a vivid role (lute.theme.css). */
+  --sl-font: var(--font-sans);
+  --sl-font-mono: var(--font-mono);
+  --sl-text-body: 1.0625rem;
+  --sl-line-height: 1.65;
+
+  accent-color: var(--sl-color-accent);
+}
+
+/* Starlight reads its own colour names; each one is a vivid role of
+   lute.theme.css. Written on the attribute Starlight sets on <html>, not on
+   `:root`, because `:root` blocks are where a theme file's colour roles live. */
+[data-theme] {
   --sl-color-accent-low: var(--highlight);
   --sl-color-accent: var(--now);
   --sl-color-accent-high: var(--primary);
@@ -51,13 +62,6 @@
   --sl-color-hairline: var(--secondary);
   --sl-color-hairline-light: var(--accent);
   --sl-color-hairline-shade: var(--accent-foreground);
-
-  --sl-font: var(--font-sans);
-  --sl-font-mono: var(--font-mono);
-  --sl-text-body: 1.0625rem;
-  --sl-line-height: 1.65;
-
-  accent-color: var(--sl-color-accent);
 }
 
 /* ---------- Browser surfaces ---------- */
