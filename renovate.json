@@ -6,13 +6,15 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Keep wasm-bindgen-cli version in CI workflows synced with Cargo.toml",
+      "description": "Keep the wasm-bindgen-cli version in CI workflows and the runtime build script synced with Cargo.toml",
       "managerFilePatterns": [
-        "/^\\.github/workflows/.*\\.ya?ml$/"
+        "/^\\.github/workflows/.*\\.ya?ml$/",
+        "/^packages/runtime/scripts/wasm-bindgen\\.ts$/"
       ],
       "matchStrings": [
         "wasm-bindgen-cli --version (?<currentValue>\\d+\\.\\d+\\.\\d+)",
-        "wasm-bindgen (?<currentValue>\\d+\\.\\d+\\.\\d+)\""
+        "wasm-bindgen (?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
+        "WASM_BINDGEN_VERSION = \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""
       ],
       "depNameTemplate": "wasm-bindgen-cli",
       "datasourceTemplate": "crate"
