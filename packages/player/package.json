@@ -36,7 +36,7 @@
   "devDependencies": {
     "@effect/vitest": "catalog:",
     "@lute-lang/runtime": "0.53.2",
-    "@types/bun": "1.4.2",
+    "@types/bun": "1.4.5",
     "effect": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
