@@ -8,7 +8,6 @@
 // path resolution, and domain membership stay in the Lute checker (B3) —
 // never asserted here.
 import { test, expect, describe } from "bun:test";
-import Ajv from "ajv";
 import Ajv2020 from "ajv/dist/2020.js";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -19,13 +18,13 @@ const PLUGIN_SCHEMA_PATH = `${ROOT}/schemas/lute.plugin.json`;
 const PROJECT_SCHEMA_PATH = `${ROOT}/schemas/lute.project.json`;
 
 /** Fresh Ajv instance with all published authoring schemas registered.
- * lute.plugin.json cross-references lute.schema.json's definitions. Draft-07
- * keeps a plain `ajv` import sufficient (no `/dist/2020` submodule needed). */
+ * lute.plugin.json cross-references lute.schema.json's definitions. The
+ * schemas are JSON Schema 2020-12, so the instance is `Ajv2020`. */
 function loadAjv() {
   const declSchema = JSON.parse(readFileSync(DECL_SCHEMA_PATH, "utf8"));
   const pluginSchema = JSON.parse(readFileSync(PLUGIN_SCHEMA_PATH, "utf8"));
   const projectSchema = JSON.parse(readFileSync(PROJECT_SCHEMA_PATH, "utf8"));
-  const ajv = new Ajv({ allErrors: true, strict: false });
+  const ajv = new Ajv2020({ allErrors: true, strict: false });
   ajv.addSchema(declSchema);
   ajv.addSchema(pluginSchema);
   ajv.addSchema(projectSchema);
@@ -69,11 +68,40 @@ function scaffoldProject(template) {
 // --- all files must be valid JSON Schema of their declared dialect ---
 
 describe("shipped schemas are well-formed", () => {
-  test("all files validate against the draft-07 meta-schema they declare", () => {
+  test("all files validate against the 2020-12 meta-schema they declare", () => {
     const { ajv, declSchema, pluginSchema, projectSchema } = loadAjv();
     for (const schema of [declSchema, pluginSchema, projectSchema]) {
-      expect(schema.$schema).toBe("http://json-schema.org/draft-07/schema#");
+      expect(schema.$schema).toBe("https://json-schema.org/draft/2020-12/schema");
       expect(ajv.validateSchema(schema), JSON.stringify(ajv.errors)).toBe(true);
+    }
+  });
+
+  // STD-SCH-1/2: one dialect, a permanent `$id` that is the repository path of
+  // the file, and no reference that leaves the file or the id space.
+  test("every file under schemas/ declares 2020-12 and a `$id` equal to its repository path", () => {
+    const dir = `${ROOT}/schemas`;
+    const files = readdirSync(dir).filter((name) => name.endsWith(".json"));
+    expect(files.length).toBeGreaterThan(0);
+    for (const name of files) {
+      const schema = JSON.parse(readFileSync(`${dir}/${name}`, "utf8"));
+      expect(schema.$schema, name).toBe("https://json-schema.org/draft/2020-12/schema");
+      expect(schema.$id, name).toBe(`https://github.com/monotide-haus/lute/schemas/${name}`);
+      const refs = JSON.stringify(schema).match(/"\$ref":\s*"[^"]*"/g) ?? [];
+      for (const ref of refs) {
+        expect(ref, name).toMatch(/"\$ref":\s*"(#\/\$defs\/|https:\/\/github\.com\/monotide-haus\/lute\/schemas\/)/);
+      }
+    }
+  });
+
+  test("the schema catalog lists every file under schemas/ with the `$id` the file declares", () => {
+    const dir = `${ROOT}/schemas`;
+    const catalog = JSON.parse(readFileSync(`${ROOT}/docs/schema-catalog/lute/schema-catalog.json`, "utf8"));
+    const listed = new Map(catalog.schemas.map((entry) => [entry.path, entry.schemaId]));
+    const files = readdirSync(dir).filter((name) => name.endsWith(".json"));
+    expect([...listed.keys()].sort()).toEqual(files.map((name) => `schemas/${name}`).sort());
+    for (const name of files) {
+      const schema = JSON.parse(readFileSync(`${dir}/${name}`, "utf8"));
+      expect(listed.get(`schemas/${name}`), name).toBe(schema.$id);
     }
   });
 });
@@ -853,9 +881,9 @@ describe("lute check report schema", () => {
   const REPORT_SCHEMA_PATH = `${ROOT}/schemas/lute-check-report-0.48.schema.json`;
 
   function reportValidator() {
-    const ajv = new Ajv({ allErrors: true, strict: false });
+    const ajv = new Ajv2020({ allErrors: true, strict: false });
     const schema = JSON.parse(readFileSync(REPORT_SCHEMA_PATH, "utf8"));
-    expect(schema.$schema).toBe("http://json-schema.org/draft-07/schema#");
+    expect(schema.$schema).toBe("https://json-schema.org/draft/2020-12/schema");
     expect(ajv.validateSchema(schema), JSON.stringify(ajv.errors)).toBe(true);
     return ajv.compile(schema);
   }
