@@ -8,7 +8,7 @@
       "name": "Contract kernel",
       "classification": "core",
       "purpose": "The shared kernel every other context builds on, and the published language engines read: source spans, the typed model of a project's manifests and plugins, and the wire types of the compiled execution IR.",
-      "repos": ["journeyWorker/lute"],
+      "repos": ["monotide-haus/lute"],
       "codePaths": ["crates/lute-core-span", "crates/lute-manifest", "crates/lute-ir"],
       "ownedTerms": [
         {
@@ -55,7 +55,7 @@
       "name": "Scenario language",
       "classification": "core",
       "purpose": "The scenario language and its static semantics: lexing and parsing of .lute documents, CEL conditions, name and cursor resolution, source discovery, the checker and its diagnostics, advisory lints, lowering to the execution IR, and the authoritative project model.",
-      "repos": ["journeyWorker/lute"],
+      "repos": ["monotide-haus/lute"],
       "codePaths": [
         "crates/lute-syntax",
         "crates/lute-cel",
@@ -138,7 +138,7 @@
       "name": "Execution runtime",
       "classification": "core",
       "purpose": "Executes a compiled bundle and returns effects as data: the pure step function, events, snapshots and queries (Rust), the TypeScript runtime for hosts, the tree's one expression evaluator behind play, trace and test, and the conformance suite an engine is checked against.",
-      "repos": ["journeyWorker/lute"],
+      "repos": ["monotide-haus/lute"],
       "codePaths": ["crates/lute-runtime", "crates/lute-trace", "packages/runtime", "conformance"],
       "ownedTerms": [
         {
@@ -179,7 +179,7 @@
       "name": "Visual-novel player",
       "classification": "supporting",
       "purpose": "The renderer-free player core (progression statechart, cue scheduler, saves, read history, backlog, rollback) over the TypeScript runtime, and the PixiJS web player on top of it.",
-      "repos": ["journeyWorker/lute"],
+      "repos": ["monotide-haus/lute"],
       "codePaths": ["packages/player", "packages/player-web"],
       "ownedTerms": [
         {
@@ -220,7 +220,7 @@
       "name": "Tooling and hosts",
       "classification": "supporting",
       "purpose": "Everything an author or an integrator runs: the lute CLI and its npm launchers, the language server, the benchmark harness, the WASM bindings, the editor clients and the tree-sitter grammar.",
-      "repos": ["journeyWorker/lute"],
+      "repos": ["monotide-haus/lute"],
       "codePaths": [
         "crates/lute-runtime-wasm",
         "crates/lute-wasm",
