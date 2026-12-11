@@ -85,10 +85,10 @@ describe("shipped schemas are well-formed", () => {
     for (const name of files) {
       const schema = JSON.parse(readFileSync(`${dir}/${name}`, "utf8"));
       expect(schema.$schema, name).toBe("https://json-schema.org/draft/2020-12/schema");
-      expect(schema.$id, name).toBe(`https://github.com/journeyWorker/lute/schemas/${name}`);
+      expect(schema.$id, name).toBe(`https://github.com/monotide-haus/lute/schemas/${name}`);
       const refs = JSON.stringify(schema).match(/"\$ref":\s*"[^"]*"/g) ?? [];
       for (const ref of refs) {
-        expect(ref, name).toMatch(/"\$ref":\s*"(#\/\$defs\/|https:\/\/github\.com\/journeyWorker\/lute\/schemas\/)/);
+        expect(ref, name).toMatch(/"\$ref":\s*"(#\/\$defs\/|https:\/\/github\.com\/monotide-haus\/lute\/schemas\/)/);
       }
     }
   });

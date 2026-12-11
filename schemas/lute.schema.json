@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/journeyWorker/lute/schemas/lute.schema.json",
+  "$id": "https://github.com/monotide-haus/lute/schemas/lute.schema.json",
   "title": "Lute project declaration document (state/defs/enums/entities)",
   "description": "STRUCTURE-only schema for a Lute project declaration doc (dsl §9.2/§9.3, data-catalog foundation A3/B4): the `.yaml` form (B4) of what is today a kind-less `.lute` frontmatter block imported via `uses:`/`extends:`. Mirrors `crates/lute-check/src/meta.rs::{UNIVERSAL_KEYS,parse_meta_kind}` (top-level keys, `state:`), `crates/lute-manifest/src/entities.rs` (`enums:`/`entities:`), and `crates/lute-manifest/src/types.rs::TypeDef` (the `type:` tagged forms). Does NOT validate CEL body validity, state-path resolution, or domain membership — those stay in the Lute checker (B3).",
   "type": "object",

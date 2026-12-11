@@ -44,7 +44,7 @@ fn release_line() -> String {
 fn main() {
     let line = release_line();
     let id = |name: &str| {
-        format!("https://github.com/journeyWorker/lute/schemas/lute-{name}-{line}.schema.json")
+        format!("https://github.com/monotide-haus/lute/schemas/lute-{name}-{line}.schema.json")
     };
     let mut defs = BTreeMap::new();
     collect::<Input>("Input", &mut defs);

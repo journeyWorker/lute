@@ -1,11 +1,11 @@
 {
   "$schema": "./schema-catalog.schema.json",
   "schemaVersion": 1,
-  "repo": "journeyWorker/lute",
+  "repo": "monotide-haus/lute",
   "schemas": [
     {
       "id": "execution-ir",
-      "schemaId": "https://github.com/journeyWorker/lute/schemas/lute-ir-0.53.schema.json",
+      "schemaId": "https://github.com/monotide-haus/lute/schemas/lute-ir-0.53.schema.json",
       "path": "schemas/lute-ir-0.53.schema.json",
       "origin": "canonical-json-schema",
       "generatorCommand": "cargo run --locked -p lute-runtime --features json-schema --bin lute-contract-schema",
@@ -16,7 +16,7 @@
     },
     {
       "id": "execution-ir-0.37",
-      "schemaId": "https://github.com/journeyWorker/lute/schemas/lute-ir-0.37.schema.json",
+      "schemaId": "https://github.com/monotide-haus/lute/schemas/lute-ir-0.37.schema.json",
       "path": "schemas/lute-ir-0.37.schema.json",
       "origin": "canonical-json-schema",
       "stability": "beta",
@@ -26,7 +26,7 @@
     },
     {
       "id": "execution-ir-0.30",
-      "schemaId": "https://github.com/journeyWorker/lute/schemas/lute-ir-0.30.schema.json",
+      "schemaId": "https://github.com/monotide-haus/lute/schemas/lute-ir-0.30.schema.json",
       "path": "schemas/lute-ir-0.30.schema.json",
       "origin": "canonical-json-schema",
       "stability": "beta",
@@ -36,7 +36,7 @@
     },
     {
       "id": "execution-ir-0.9",
-      "schemaId": "https://github.com/journeyWorker/lute/schemas/lute-ir-0.9.schema.json",
+      "schemaId": "https://github.com/monotide-haus/lute/schemas/lute-ir-0.9.schema.json",
       "path": "schemas/lute-ir-0.9.schema.json",
       "origin": "canonical-json-schema",
       "stability": "beta",
@@ -46,7 +46,7 @@
     },
     {
       "id": "runtime-events",
-      "schemaId": "https://github.com/journeyWorker/lute/schemas/lute-events-0.53.schema.json",
+      "schemaId": "https://github.com/monotide-haus/lute/schemas/lute-events-0.53.schema.json",
       "path": "schemas/lute-events-0.53.schema.json",
       "origin": "derived-schemars",
       "generatorCommand": "cargo run --locked -p lute-runtime --features json-schema --bin lute-contract-schema",
@@ -57,7 +57,7 @@
     },
     {
       "id": "runtime-snapshot",
-      "schemaId": "https://github.com/journeyWorker/lute/schemas/lute-snapshot-0.53.schema.json",
+      "schemaId": "https://github.com/monotide-haus/lute/schemas/lute-snapshot-0.53.schema.json",
       "path": "schemas/lute-snapshot-0.53.schema.json",
       "origin": "derived-schemars",
       "generatorCommand": "cargo run --locked -p lute-runtime --features json-schema --bin lute-contract-schema",
@@ -68,7 +68,7 @@
     },
     {
       "id": "player-bindings",
-      "schemaId": "https://github.com/journeyWorker/lute/schemas/lute-player-bindings-0.53.schema.json",
+      "schemaId": "https://github.com/monotide-haus/lute/schemas/lute-player-bindings-0.53.schema.json",
       "path": "schemas/lute-player-bindings-0.53.schema.json",
       "origin": "derived-schemars",
       "generatorCommand": "cargo run --locked -p lute-runtime --features json-schema --bin lute-contract-schema",
@@ -79,7 +79,7 @@
     },
     {
       "id": "check-report",
-      "schemaId": "https://github.com/journeyWorker/lute/schemas/lute-check-report-0.48.schema.json",
+      "schemaId": "https://github.com/monotide-haus/lute/schemas/lute-check-report-0.48.schema.json",
       "path": "schemas/lute-check-report-0.48.schema.json",
       "origin": "canonical-json-schema",
       "stability": "beta",
@@ -89,7 +89,7 @@
     },
     {
       "id": "project-config",
-      "schemaId": "https://github.com/journeyWorker/lute/schemas/lute.project.json",
+      "schemaId": "https://github.com/monotide-haus/lute/schemas/lute.project.json",
       "path": "schemas/lute.project.json",
       "origin": "canonical-json-schema",
       "stability": "beta",
@@ -99,7 +99,7 @@
     },
     {
       "id": "state-schema",
-      "schemaId": "https://github.com/journeyWorker/lute/schemas/lute.schema.json",
+      "schemaId": "https://github.com/monotide-haus/lute/schemas/lute.schema.json",
       "path": "schemas/lute.schema.json",
       "origin": "canonical-json-schema",
       "stability": "beta",
@@ -109,7 +109,7 @@
     },
     {
       "id": "plugin-manifest",
-      "schemaId": "https://github.com/journeyWorker/lute/schemas/lute.plugin.json",
+      "schemaId": "https://github.com/monotide-haus/lute/schemas/lute.plugin.json",
       "path": "schemas/lute.plugin.json",
       "origin": "canonical-json-schema",
       "stability": "beta",

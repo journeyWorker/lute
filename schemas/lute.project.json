@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/journeyWorker/lute/schemas/lute.project.json",
+  "$id": "https://github.com/monotide-haus/lute/schemas/lute.project.json",
   "title": "Lute project configuration",
   "description": "Configuration for lute.project.yaml. Permission fields are trusted project/host ceilings and are never source- or plugin-authored.",
   "type": "object",
